@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'infrastructure/service_locator.dart';
+import 'ui/screens/public_routes_screen.dart';
+import 'ui/screens/login_screen.dart';
+import 'ui/screens/my_route_screen.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  ServiceLocator.setup();
+  runApp(const App());
+}
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Residuos San Sebastián',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2D6A2D)),
+        useMaterial3: true,
+      ),
+      initialRoute: '/',
+      routes: {
+        '/': (_) => const PublicRoutesScreen(),
+        '/login': (_) => const LoginScreen(),
+        '/my-route': (_) => const MyRouteScreen(),
+      },
+    );
+  }
+}

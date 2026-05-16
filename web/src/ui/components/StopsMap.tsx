@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
+import type { RouteStop } from '../../domain/route-stop';
+
+const CENTER: [number, number] = [-13.5350, -71.9147];
+
+const numberedIcon = (order: number) =>
+  L.divIcon({
+    html: `<div style="width:28px;height:28px;border-radius:50%;background:#2D6A2D;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+      border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${order}</div>`,
+    className: '',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+
+interface ClickHandlerProps {
+  editMode: boolean;
+  adding: boolean;
+  onAdd: (lat: number, lng: number) => void;
+}
+
+function ClickHandler({ editMode, adding, onAdd }: ClickHandlerProps) {
+  useMapEvents({
+    click(e) {
+      if (!editMode || adding) return;
+      onAdd(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+}
+
+interface StopsMapProps {
+  stops: RouteStop[];
+  editMode: boolean;
+  onAddStop: (lat: number, lng: number) => Promise<void>;
+  onDeleteStop: (stopId: string) => Promise<void>;
+}
+
+export function StopsMap({ stops, editMode, onAddStop, onDeleteStop }: StopsMapProps) {
+  const [adding, setAdding] = useState(false);
+
+  const handleAdd = async (lat: number, lng: number) => {
+    setAdding(true);
+    try {
+      await onAddStop(lat, lng);
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const polylinePositions: [number, number][] = stops.map((s) => [s.latitude, s.longitude]);
+
+  return (
+    <div className="space-y-3">
+      <div className="h-72 w-full rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+        <MapContainer
+          center={CENTER}
+          zoom={14}
+          style={{ height: '100%', width: '100%', cursor: editMode ? 'crosshair' : '' }}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          />
+          <ClickHandler editMode={editMode} adding={adding} onAdd={handleAdd} />
+          {stops.length >= 2 && (
+            <Polyline positions={polylinePositions} color="#2D6A2D" weight={3} opacity={0.8} />
+          )}
+          {stops.map((stop) => (
+            <Marker
+              key={stop.id}
+              position={[stop.latitude, stop.longitude]}
+              icon={numberedIcon(stop.order)}
+            />
+          ))}
+        </MapContainer>
+      </div>
+
+      {editMode && (
+        <p className="text-xs text-gray-500 flex items-center gap-1">
+          <span className="inline-block w-2 h-2 rounded-full bg-green-700" />
+          {adding ? 'Agregando parada...' : 'Haz clic en el mapa para agregar una parada'}
+        </p>
+      )}
+
+      {stops.length > 0 && (
+        <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
+          {stops.map((stop) => (
+            <div
+              key={stop.id}
+              className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 text-sm"
+            >
+              <span className="flex items-center gap-2">
+                <span className="bg-green-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                  {stop.order}
+                </span>
+                <span className="text-gray-600 truncate">
+                  {stop.label ?? `Parada ${stop.order}`}
+                </span>
+              </span>
+              {editMode && (
+                <button
+                  type="button"
+                  onClick={() => onDeleteStop(stop.id)}
+                  className="text-red-500 hover:text-red-700 text-xs font-medium ml-2 flex-shrink-0"
+                >
+                  Eliminar
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
