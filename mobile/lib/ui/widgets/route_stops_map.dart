@@ -22,7 +22,17 @@ class RouteStopsMap extends StatelessWidget {
     final points = stops.map((s) => LatLng(s.latitude, s.longitude)).toList();
 
     return FlutterMap(
-      options: MapOptions(initialCenter: _center, initialZoom: zoom),
+      options: MapOptions(
+        initialCenter: _center,
+        initialZoom: zoom,
+        // Si hay paradas, calcula el encuadre óptimo automáticamente con un margen de padding
+        initialCameraFit: points.isNotEmpty
+            ? CameraFit.bounds(
+                bounds: LatLngBounds.fromPoints(points),
+                padding: const EdgeInsets.all(36), // Margen interno para que los marcadores no toquen el borde
+              )
+            : null,
+      ),
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
