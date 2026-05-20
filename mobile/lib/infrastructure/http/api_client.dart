@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 // Android emulator → 10.0.2.2 | dispositivo físico → IP de tu PC
-const _baseUrl = 'http://localhost:3000';
+const baseUrl = 'http://10.110.105.193:3000';
 
 class ApiClient {
   Future<dynamic> get(String path, {String? token}) async {
     final res = await http.get(
-      Uri.parse('$_baseUrl$path'),
+      Uri.parse('$baseUrl$path'),
       headers: _headers(token),
     );
     return _handleResponse(res);
@@ -15,7 +15,7 @@ class ApiClient {
 
   Future<dynamic> post(String path, Map<String, dynamic> body, {String? token}) async {
     final res = await http.post(
-      Uri.parse('$_baseUrl$path'),
+      Uri.parse('$baseUrl$path'),
       headers: _headers(token),
       body: jsonEncode(body),
     );
@@ -24,7 +24,15 @@ class ApiClient {
 
   Future<dynamic> patch(String path, {String? token}) async {
     final res = await http.patch(
-      Uri.parse('$_baseUrl$path'),
+      Uri.parse('$baseUrl$path'),
+      headers: _headers(token),
+    );
+    return _handleResponse(res);
+  }
+
+  Future<dynamic> delete(String path, {String? token}) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl$path'),
       headers: _headers(token),
     );
     return _handleResponse(res);

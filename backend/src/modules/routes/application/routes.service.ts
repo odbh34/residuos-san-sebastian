@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ROUTE_REPOSITORY } from '../domain/route.repository.interface';
 import type { IRouteRepository } from '../domain/route.repository.interface';
 import { Route, RouteStatus } from '../domain/route.entity';
@@ -15,6 +16,7 @@ export class RoutesService {
   constructor(
     @Inject(ROUTE_REPOSITORY)
     private readonly routeRepository: IRouteRepository,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   findAll(): Promise<Route[]> {
@@ -27,8 +29,8 @@ export class RoutesService {
     return route;
   }
 
-  create(dto: CreateRouteDto): Promise<Route> {
-    return this.routeRepository.create({
+  async create(dto: CreateRouteDto): Promise<Route> {
+    const route = await this.routeRepository.create({
       name: dto.name,
       description: dto.description ?? null,
       zoneId: dto.zoneId ?? null,
@@ -37,13 +39,37 @@ export class RoutesService {
       operatorId: dto.operatorId ?? null,
       status: RouteStatus.PENDING,
     });
+
+    if (route.operatorId) {
+      this.eventEmitter.emit('route.created', {
+        routeId: route.id,
+        routeName: route.name,
+        operatorId: route.operatorId,
+      });
+    }
+
+    return route;
   }
 
   async update(id: string, dto: UpdateRouteDto): Promise<Route> {
     const route = await this.routeRepository.findById(id);
     if (!route) throw new NotFoundException('Ruta no encontrada');
+    const prevOperatorId = route.operatorId;
     Object.assign(route, dto);
-    return this.routeRepository.save(route);
+    const saved = await this.routeRepository.save(route);
+
+    if (
+      saved.operatorId &&
+      saved.operatorId !== prevOperatorId
+    ) {
+      this.eventEmitter.emit('route.created', {
+        routeId: saved.id,
+        routeName: saved.name,
+        operatorId: saved.operatorId,
+      });
+    }
+
+    return saved;
   }
 
   async delete(id: string): Promise<void> {
@@ -60,7 +86,16 @@ export class RoutesService {
     if (route.status !== RouteStatus.PENDING)
       throw new ForbiddenException('La ruta no está en estado pendiente');
     route.status = RouteStatus.IN_PROGRESS;
-    return this.routeRepository.save(route);
+    const saved = await this.routeRepository.save(route);
+
+    this.eventEmitter.emit('route.started', {
+      routeId: saved.id,
+      routeName: saved.name,
+      operatorId: saved.operatorId!,
+      operatorName: 'Operador',
+    });
+
+    return saved;
   }
 
   async finishRoute(id: string, operatorId: string): Promise<Route> {
@@ -71,7 +106,15 @@ export class RoutesService {
     if (route.status !== RouteStatus.IN_PROGRESS)
       throw new ForbiddenException('La ruta no está en progreso');
     route.status = RouteStatus.COMPLETED;
-    return this.routeRepository.save(route);
+    const saved = await this.routeRepository.save(route);
+
+    this.eventEmitter.emit('route.completed', {
+      routeId: saved.id,
+      routeName: saved.name,
+      operatorId: saved.operatorId!,
+    });
+
+    return saved;
   }
 
   async findMyRoute(operatorId: string): Promise<Route> {

@@ -1,0 +1,42 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+} from 'typeorm';
+
+export enum NotificationType {
+  ROUTE_ASSIGNED = 'route_assigned',
+  ROUTE_STARTED = 'route_started',
+  ROUTE_COMPLETED = 'route_completed',
+}
+
+@Entity('notifications')
+export class Notification {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'uuid' })
+  userId: string;
+
+  @Column()
+  title: string;
+
+  @Column({ nullable: true })
+  body: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  data: Record<string, unknown> | null;
+
+  @Column({ type: 'enum', enum: NotificationType, nullable: true })
+  type: NotificationType | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  relatedId: string | null;
+
+  @Column({ default: false })
+  isRead: boolean;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}
