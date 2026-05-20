@@ -210,7 +210,7 @@ export function RouteFormPage() {
                   <option value="">-- Sin zona asignada --</option>
                   {zones.map((z) => (
                     <option key={z.id} value={z.id}>
-                      {z.name} — {z.collectionDays} {z.collectionTime}
+                      {z.name} {/*— {z.collectionDays} {z.collectionTime} */}
                     </option>
                   ))}
                 </select>
