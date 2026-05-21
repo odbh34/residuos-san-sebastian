@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 // Android emulator → 10.0.2.2 | dispositivo físico → IP de tu PC
-const baseUrl = 'http://10.110.105.193:3000';
+const baseUrl = 'http://10.0.2.2:3000';
 
 class ApiClient {
   Future<dynamic> get(String path, {String? token}) async {

@@ -4,10 +4,10 @@ import {
   Param,
   Patch,
   Delete,
-  Query,
   UseGuards,
+  Request,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { NotificationsService } from '../application/notifications.service';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 
@@ -21,9 +21,9 @@ export class NotificationsController {
   @Get()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Listar notificaciones de un usuario' })
-  @ApiQuery({ name: 'userId', required: true })
-  findAll(@Query('userId') userId: string) {
+  @ApiOperation({ summary: 'Listar notificaciones del usuario autenticado' })
+  findAll(@Request() req) {
+    const userId = req.user.sub ?? req.user.id ?? req.user.userId;
     return this.notificationsService.findAllByUserId(userId);
   }
 
