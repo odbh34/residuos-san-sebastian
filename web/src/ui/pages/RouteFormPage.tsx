@@ -54,18 +54,11 @@ export function RouteFormPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [zoneData, userRes] = await Promise.all([
-          fetchZones(),
-          axiosClient.get<User[]>('/users'),
-        ]);
+        const [zoneData, userRes] = await Promise.all([fetchZones(), axiosClient.get<User[]>('/users')]);
         setZones(zoneData);
         setOperators(userRes.data.filter((u) => u.role === 'operator'));
-
         if (isEdit) {
-          const [route, stopsData] = await Promise.all([
-            fetchRoute(id),
-            fetchStops(id),
-          ]);
+          const [route, stopsData] = await Promise.all([fetchRoute(id), fetchStops(id)]);
           setForm({
             name: route.name,
             description: route.description ?? '',
@@ -93,7 +86,6 @@ export function RouteFormPage() {
     e.preventDefault();
     setError('');
     setSaving(true);
-
     const payload = {
       name: form.name,
       ...(form.description && { description: form.description }),
@@ -102,7 +94,6 @@ export function RouteFormPage() {
       scheduledTime: form.scheduledTime,
       ...(form.operatorId && { operatorId: form.operatorId }),
     };
-
     try {
       if (isEdit) {
         await patchRoute(id, payload);
@@ -133,260 +124,141 @@ export function RouteFormPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-400">
-        Cargando...
+      <div className="route-form-page items-center justify-center">
+        <div className="spinner-container">
+          <div className="spinner" />
+          <p>Cargando...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-green-800 text-white px-6 py-4 shadow-md">
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="text-green-300 hover:text-white text-xl leading-none px-1"
-            aria-label="Volver"
-          >
-            ←
-          </button>
+    <div className="route-form-page">
+      {/* Header */}
+      <div className="route-form-header">
+        <div className="header-left">
+          <button onClick={() => navigate('/routes')} className="btn-back" aria-label="Volver">←</button>
           <div>
-            <h1 className="text-lg font-bold">{isEdit ? 'Editar ruta' : 'Nueva ruta'}</h1>
-            <p className="text-green-300 text-xs">Panel administrativo</p>
+            <h1 className="form-title">{isEdit ? 'Editar Ruta' : 'Nueva Ruta'}</h1>
+            <p className="form-subtitle">Define los datos generales y las paradas de recolección.</p>
           </div>
-          {/* Step indicator for new route */}
-          {!isEdit && (
-            <div className="ml-auto flex items-center gap-2 text-xs text-green-300">
-              <span className={step === 'form' ? 'text-white font-semibold' : ''}>1. Datos</span>
-              <span>→</span>
-              <span className={step === 'stops' ? 'text-white font-semibold' : ''}>2. Paradas</span>
-            </div>
-          )}
         </div>
-      </header>
+        {!isEdit && (
+          <div className="step-indicator">
+            <span className={step === 'form' ? 'step-active' : ''}>1. Datos</span>
+            <span className="step-divider">→</span>
+            <span className={step === 'stops' ? 'step-active' : ''}>2. Paradas</span>
+          </div>
+        )}
+      </div>
 
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <div className="bg-white rounded-xl shadow p-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
-              {error}
-            </div>
-          )}
+      <div className="route-form-main">
+        <div className="route-form-card">
+          {error && <div className="form-error-sm">{error}</div>}
 
-          {/* STEP 1: Form */}
+          {/* Step 1: Form */}
           {step === 'form' && (
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="form-section">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nombre de la ruta <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={set('name')}
-                  required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                  placeholder="Ruta Norte — Zona 1"
-                />
+                <label className="form-label-sm">Nombre de la ruta <span className="text-red-500">*</span></label>
+                <input type="text" value={form.name} onChange={set('name')} required
+                  className="form-input-sm" placeholder="Ruta Norte — Zona 1" />
               </div>
-
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-                <textarea
-                  value={form.description}
-                  onChange={set('description')}
-                  rows={2}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
-                />
+                <label className="form-label-sm">Descripción</label>
+                <textarea value={form.description} onChange={set('description')} rows={2}
+                  className="form-textarea-sm" />
               </div>
-
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Zona</label>
-                <select
-                  value={form.zoneId}
-                  onChange={set('zoneId')}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-                >
+                <label className="form-label-sm">Zona</label>
+                <select value={form.zoneId} onChange={set('zoneId')} className="form-select-sm">
                   <option value="">-- Sin zona asignada --</option>
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {z.name} {/*— {z.collectionDays} {z.collectionTime} */}
-                    </option>
-                  ))}
+                  {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                 </select>
               </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Fecha programada <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={form.scheduledDate}
-                    onChange={set('scheduledDate')}
-                    required
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                  />
+                  <label className="form-label-sm">Fecha programada <span className="text-red-500">*</span></label>
+                  <input type="date" value={form.scheduledDate} onChange={set('scheduledDate')} required className="form-input-sm" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Hora programada <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="time"
-                    value={form.scheduledTime}
-                    onChange={set('scheduledTime')}
-                    required
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                  />
+                  <label className="form-label-sm">Hora programada <span className="text-red-500">*</span></label>
+                  <input type="time" value={form.scheduledTime} onChange={set('scheduledTime')} required className="form-input-sm" />
                 </div>
               </div>
-
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Operador asignado</label>
-                <select
-                  value={form.operatorId}
-                  onChange={set('operatorId')}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-                >
+                <label className="form-label-sm">Operador asignado</label>
+                <select value={form.operatorId} onChange={set('operatorId')} className="form-select-sm">
                   <option value="">-- Sin asignar --</option>
-                  {operators.map((op) => (
-                    <option key={op.id} value={op.id}>
-                      {op.name} ({op.email})
-                    </option>
-                  ))}
+                  {operators.map((op) => <option key={op.id} value={op.id}>{op.name} ({op.email})</option>)}
                 </select>
               </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className="flex-1 border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2.5 rounded-lg transition-colors text-sm"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex-1 bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"
-                >
+              <div className="form-actions">
+                <button type="button" onClick={() => navigate('/routes')} className="form-btn-secondary">Cancelar</button>
+                <button type="submit" disabled={saving} className="form-btn-primary">
                   {saving ? 'Guardando...' : isEdit ? 'Guardar y continuar' : 'Crear ruta →'}
                 </button>
               </div>
             </form>
           )}
 
-          {/* STEP 2 (edit) or combined form+stops (edit mode) */}
+          {/* Step 2: Stops */}
           {step === 'stops' && (
             <div className="space-y-6">
-              {/* In edit mode, show form above map */}
               {isEdit && (
                 <form onSubmit={handleSubmit} className="space-y-4 pb-4 border-b border-gray-100">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
-                      <input
-                        type="text"
-                        value={form.name}
-                        onChange={set('name')}
-                        required
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                      />
+                      <label className="form-label-sm">Nombre *</label>
+                      <input type="text" value={form.name} onChange={set('name')} required className="form-input-sm" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Zona</label>
-                      <select
-                        value={form.zoneId}
-                        onChange={set('zoneId')}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-                      >
+                      <label className="form-label-sm">Zona</label>
+                      <select value={form.zoneId} onChange={set('zoneId')} className="form-select-sm">
                         <option value="">-- Sin zona --</option>
-                        {zones.map((z) => (
-                          <option key={z.id} value={z.id}>{z.name}</option>
-                        ))}
+                        {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Fecha *</label>
-                      <input
-                        type="date"
-                        value={form.scheduledDate}
-                        onChange={set('scheduledDate')}
-                        required
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                      />
+                      <label className="form-label-sm">Fecha *</label>
+                      <input type="date" value={form.scheduledDate} onChange={set('scheduledDate')} required className="form-input-sm" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Hora *</label>
-                      <input
-                        type="time"
-                        value={form.scheduledTime}
-                        onChange={set('scheduledTime')}
-                        required
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                      />
+                      <label className="form-label-sm">Hora *</label>
+                      <input type="time" value={form.scheduledTime} onChange={set('scheduledTime')} required className="form-input-sm" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Operador</label>
-                      <select
-                        value={form.operatorId}
-                        onChange={set('operatorId')}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-                      >
+                      <label className="form-label-sm">Operador</label>
+                      <select value={form.operatorId} onChange={set('operatorId')} className="form-select-sm">
                         <option value="">-- Sin asignar --</option>
-                        {operators.map((op) => (
-                          <option key={op.id} value={op.id}>{op.name}</option>
-                        ))}
+                        {operators.map((op) => <option key={op.id} value={op.id}>{op.name}</option>)}
                       </select>
                     </div>
                   </div>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-semibold py-2 px-6 rounded-lg transition-colors text-sm"
-                  >
+                  <button type="submit" disabled={saving} className="form-btn-primary" style={{ flex: 'none', width: 'auto', padding: '0.5rem 1.5rem' }}>
                     {saving ? 'Guardando...' : 'Actualizar datos'}
                   </button>
                 </form>
               )}
 
-              {/* Map for stops */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">
-                  Paradas de la ruta ({stops.length})
-                </h3>
-                <StopsMap
-                  stops={stops}
-                  editMode
-                  onAddStop={handleAddStop}
-                  onDeleteStop={handleDeleteStop}
-                />
+                <h3 className="stops-title">Paradas de la ruta ({stops.length})</h3>
+                <StopsMap stops={stops} editMode onAddStop={handleAddStop} onDeleteStop={handleDeleteStop} />
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="form-actions">
                 {!isEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setStep('form')}
-                    className="border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition-colors text-sm"
-                  >
-                    ← Volver
-                  </button>
+                  <button type="button" onClick={() => setStep('form')} className="form-btn-back">← Volver</button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"
-                >
+                <button type="button" onClick={() => navigate('/routes')} className="form-btn-primary">
                   {isEdit ? 'Finalizar edición' : 'Finalizar y volver al panel'}
                 </button>
               </div>
             </div>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

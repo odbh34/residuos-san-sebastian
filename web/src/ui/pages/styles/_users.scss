@@ -1,0 +1,67 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.users-page {
+  flex: 1;
+  min-height: 100vh;
+  background: rgba(249, 250, 251, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.users-header {
+  @include page-header-base;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h1 {
+    @include page-title-base;
+  }
+
+  p {
+    @include page-subtitle-base;
+  }
+}
+
+.users-content {
+  flex: 1;
+  padding: 2.5rem;
+
+  @media (min-width: 1024px) {
+    padding: 3rem;
+  }
+}
+
+.user-avatar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+
+  .avatar-initial {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background: #d1fae5; // emerald-100
+    color: $emerald-darker;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  .user-full-name {
+    font-weight: 700;
+    color: #1f2937;
+    font-size: 1rem;
+  }
+}

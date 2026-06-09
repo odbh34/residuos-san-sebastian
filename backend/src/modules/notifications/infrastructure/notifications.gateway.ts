@@ -9,6 +9,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Notification } from '../domain/notification.entity';
 
+export interface RouteStatusChangedPayload {
+  routeId: string;
+  routeName: string;
+  status: string;
+}
+
 @Injectable()
 @WebSocketGateway({
   namespace: '/notifications',
@@ -38,12 +44,18 @@ export class NotificationsGateway
       }
 
       const payload = this.jwtService.verify(token);
-      const userId = payload.sub;
+      const userId = payload.sub as string;
+      const role = payload.role as string;
 
       client.data.userId = userId;
+      client.data.role = role;
       client.join(`user:${userId}`);
 
-      this.logger.log(`Cliente conectado: user=${userId}, socket=${client.id}`);
+      if (role === 'admin') {
+        client.join('role:admin');
+      }
+
+      this.logger.log(`Cliente conectado: user=${userId}, role=${role}, socket=${client.id}`);
     } catch {
       client.disconnect();
     }
@@ -58,5 +70,10 @@ export class NotificationsGateway
 
   sendNotification(userId: string, notification: Notification) {
     this.server.to(`user:${userId}`).emit('notification:new', notification);
+  }
+
+  emitRouteStatusChanged(payload: RouteStatusChangedPayload) {
+    this.server.to('role:admin').emit('route:status-changed', payload);
+    this.logger.log(`route:status-changed emitido a admins: ruta=${payload.routeId}, estado=${payload.status}`);
   }
 }

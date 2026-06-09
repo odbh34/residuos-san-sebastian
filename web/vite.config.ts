@@ -9,4 +9,8 @@ export default defineConfig({
       '@': resolve(__dirname, './src'),
     },
   },
+  server: {
+    host: true, // Permite que Vite escuche en toda tu red local
+    allowedHosts: true, // Autoriza cualquier dominio local (incluyendo bio-sansebastian.local)
+  },
 });

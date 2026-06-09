@@ -1,0 +1,72 @@
+@use '../../../styles/variables' as *;
+
+.btn-primary {
+  @apply flex items-center gap-2 text-white text-sm font-bold px-5 py-3 rounded-xl transition-all cursor-pointer;
+  background: $emerald-dark;
+  box-shadow: 0 4px 6px -1px rgba(4, 120, 87, 0.1);
+
+  &:hover {
+    background: $emerald-darker;
+    box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.15);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  @apply flex items-center gap-2 text-sm font-semibold px-5 py-3 rounded-xl transition-all cursor-pointer;
+  color: #374151; // gray-700
+  background: #ffffff;
+  border: 1px solid #e5e7eb; // gray-200
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  &:hover {
+    border-color: #d1d5db; // gray-300
+    background: rgba(249, 250, 251, 0.5);
+  }
+}
+
+.btn-ghost {
+  @apply flex items-center gap-1.5 text-sm font-bold cursor-pointer transition-all;
+
+  &:hover {
+    @apply scale-[1.03];
+  }
+
+  &--edit {
+    color: #0369a1; // sky-700
+    &:hover { color: #075985; } // sky-800
+  }
+
+  &--delete {
+    color: #ef4444; // red-500
+    &:hover { color: #b91c1c; } // red-700
+  }
+}
+
+.btn-back {
+  @apply text-xl leading-none p-1 cursor-pointer transition-colors;
+  color: #6b7280; // gray-500
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+
+  &:hover {
+    color: #374151; // gray-700
+    background: #f9fafb;
+  }
+}
+
+.btn-link {
+  @apply text-xs font-bold cursor-pointer transition-all;
+  color: $emerald-darker;
+  background: #ecfdf5; // emerald-50
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+
+  &:hover {
+    background: #d1fae5; // emerald-100
+  }
+}

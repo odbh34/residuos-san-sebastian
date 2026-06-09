@@ -1,0 +1,78 @@
+@use '../../../styles/variables' as *;
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+}
+
+.modal-box {
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  max-width: 32rem;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #f3f4f6;
+  transform: translateZ(0);
+  transition: all 0.3s;
+}
+
+.modal-header {
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: $emerald-darkest;
+  color: #ffffff;
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .modal-subtitle {
+    font-size: 0.75rem;
+    color: $sidebar-email;
+    font-weight: 500;
+    margin-top: 0.125rem;
+  }
+
+  .modal-close {
+    color: $sidebar-text;
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s;
+    background: transparent;
+    border: none;
+    line-height: 1;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+}
+
+.modal-body {
+  padding: 2rem;
+
+  > * + * {
+    margin-top: 1.25rem;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #f3f4f6;
+  margin-top: 1.5rem;
+}

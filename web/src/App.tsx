@@ -3,8 +3,11 @@ import { AuthProvider } from './ui/contexts/AuthContext';
 import { ProtectedRoute } from './ui/components/ProtectedRoute';
 import { LoginPage } from './ui/pages/LoginPage';
 import { DashboardPage } from './ui/pages/DashboardPage';
+import { RoutesPage } from './ui/pages/RoutesPage';
 import { RouteFormPage } from './ui/pages/RouteFormPage';
 import { MapPage } from './ui/pages/MapPage';
+import { UsersPage } from './ui/pages/UsersPage';
+import { AdminLayout } from './ui/components/AdminLayout';
 
 function App() {
   return (
@@ -13,41 +16,21 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
+          {/* Protected Administrative Layout */}
           <Route
-            path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <AdminLayout />
               </ProtectedRoute>
             }
-          />
-
-          <Route
-            path="/routes/new"
-            element={
-              <ProtectedRoute>
-                <RouteFormPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/routes/:id/edit"
-            element={
-              <ProtectedRoute>
-                <RouteFormPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/map"
-            element={
-              <ProtectedRoute>
-                <MapPage />
-              </ProtectedRoute>
-            }
-          />
+          >
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/routes" element={<RoutesPage />} />
+            <Route path="/routes/new" element={<RouteFormPage />} />
+            <Route path="/routes/:id/edit" element={<RouteFormPage />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="/users" element={<UsersPage />} />
+          </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

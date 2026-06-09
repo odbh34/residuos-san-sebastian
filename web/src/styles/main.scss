@@ -1,0 +1,25 @@
+// @use debe declararse antes que cualquier otra regla en SCSS
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Componentes compartidos
+@use '../ui/components/styles/layout';
+@use '../ui/components/styles/buttons';
+@use '../ui/components/styles/forms';
+@use '../ui/components/styles/tables';
+@use '../ui/components/styles/badges';
+@use '../ui/components/styles/cards';
+@use '../ui/components/styles/modals';
+
+// Páginas
+@use '../ui/pages/styles/login';
+@use '../ui/pages/styles/dashboard';
+@use '../ui/pages/styles/routes';
+@use '../ui/pages/styles/users';
+@use '../ui/pages/styles/map';
+@use '../ui/pages/styles/route-form';
+
+// Tailwind (procesado por PostCSS después de compilación SCSS)
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

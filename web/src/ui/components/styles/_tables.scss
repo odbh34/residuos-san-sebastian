@@ -1,0 +1,63 @@
+@use '../../../styles/variables' as *;
+
+.data-table-wrapper {
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #f3f4f6; // gray-100
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
+}
+
+.data-table {
+  width: 100%;
+  font-size: 0.875rem;
+  text-align: left;
+
+  thead {
+    background: rgba(249, 250, 251, 0.7);
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .table-head-cell {
+    padding: 1.125rem 1.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #4b5563; // gray-600 — mejorado desde gray-400
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  tbody {
+    > tr + tr {
+      border-top: 1px solid #f9fafb;
+    }
+  }
+
+  .table-row {
+    transition: background-color 0.15s;
+
+    &:hover {
+      background: rgba(249, 250, 251, 0.3);
+    }
+  }
+
+  .table-cell {
+    padding: 1.375rem 1.75rem;
+  }
+
+  .table-cell-right {
+    padding: 1.375rem 1.75rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.table-actions {
+  display: flex;
+  gap: 1.125rem;
+  justify-content: flex-end;
+}

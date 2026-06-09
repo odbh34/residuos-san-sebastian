@@ -1,0 +1,301 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.dashboard-page {
+  flex: 1;
+  min-height: 100vh;
+  background: rgba(249, 250, 251, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-header {
+  @include page-header-base;
+
+  h1 {
+    @include page-title-base;
+  }
+
+  p {
+    @include page-subtitle-base;
+  }
+}
+
+.dashboard-content {
+  flex: 1;
+  padding: 2.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  width: 100%;
+
+  @media (min-width: 1024px) {
+    padding: 3rem;
+  }
+
+  > * + * {
+    margin-top: 2.5rem;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.progress-card {
+  @include card-base;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  @media (min-width: 1024px) {
+    grid-column: span 2;
+  }
+
+  .progress-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.025em;
+  }
+
+  .progress-subtitle {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: $text-muted;
+    margin-top: 0.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .progress-bar-wrapper {
+    overflow: hidden;
+    height: 1rem;
+    border-radius: 9999px;
+    background: #f3f4f6;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: $emerald-primary;
+    transition: width 0.5s ease;
+  }
+
+  .progress-rate-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    color: $emerald-darker;
+    background: #ecfdf5;
+    border: 1px solid #d1fae5;
+    text-transform: uppercase;
+  }
+
+  .progress-rate-value {
+    font-size: 1rem;
+    font-weight: 800;
+    color: $emerald-darker;
+  }
+
+  .progress-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid #f3f4f6;
+  }
+
+  .breakdown-item {
+    text-align: center;
+
+    &:not(:first-child):not(:last-child) {
+      border-left: 1px solid #f3f4f6;
+      border-right: 1px solid #f3f4f6;
+    }
+
+    .breakdown-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: $text-muted;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breakdown-count {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.625rem;
+    }
+
+    .breakdown-dot {
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 9999px;
+    }
+
+    .breakdown-number {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: #1f2937;
+    }
+  }
+}
+
+.quick-actions-card {
+  @include card-base;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .quick-actions-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.5rem;
+  }
+
+  .quick-actions-list {
+    > * + * {
+      margin-top: 1rem;
+    }
+  }
+}
+
+.upcoming-card {
+  @include card-base;
+  padding: 2rem;
+
+  @media (min-width: 1024px) {
+    grid-column: span 2;
+  }
+
+  .upcoming-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .upcoming-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.025em;
+  }
+
+  .upcoming-empty {
+    text-align: center;
+    padding: 4rem;
+    border: 1px dashed #e5e7eb;
+    border-radius: 1rem;
+  }
+
+  .upcoming-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.125rem;
+    border-radius: 0.75rem;
+    border: 1px solid #f9fafb;
+    transition: all 0.15s;
+    gap: 1rem;
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    &:hover {
+      background: rgba(249, 250, 251, 0.4);
+      border-color: #f3f4f6;
+    }
+
+    + .upcoming-item {
+      margin-top: 1rem;
+    }
+
+    .route-name {
+      font-weight: 700;
+      color: #1f2937;
+      font-size: 0.875rem;
+    }
+
+    .route-schedule {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: $text-muted;
+      margin-top: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+}
+
+.zones-card {
+  @include card-base;
+  padding: 2rem;
+
+  .zones-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.5rem;
+  }
+
+  .zone-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid #f9fafb;
+    font-size: 0.875rem;
+
+    &:last-child { border-bottom: none; }
+
+    .zone-name {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .zone-count {
+      font-weight: 700;
+      color: #1f2937;
+      background: #f3f4f6;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+    }
+  }
+}

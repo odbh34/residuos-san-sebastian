@@ -1,0 +1,36 @@
+// Text
+$text-primary: #111827;    // gray-900
+$text-secondary: #374151;  // gray-700 — subtítulos (mejor contraste que gray-400)
+$text-muted: #6b7280;      // gray-500 — meta labels
+$text-placeholder: #9ca3af; // gray-400 — solo placeholders
+
+// Brand / Primary
+$emerald-primary: #059669;  // emerald-600
+$emerald-dark: #047857;     // emerald-700
+$emerald-darker: #065f46;   // emerald-800
+$emerald-darkest: #022c22;  // emerald-950
+
+// Sidebar
+$sidebar-bg: rgba(2, 44, 34, 0.98);
+$sidebar-border: rgba(6, 78, 59, 0.4);
+$sidebar-text: #a7f3d0;     // emerald-200 — nav inactivo (antes emerald-300/80)
+$sidebar-text-active: #ffffff;
+$sidebar-icon: #6ee7b7;     // emerald-300 — íconos
+$sidebar-email: #6ee7b7;    // emerald-300 — email usuario (antes emerald-400/80)
+$sidebar-accent: #34d399;   // emerald-400 — borde activo
+
+// Status colors (text)
+$status-pending-text: #92400e;  // amber-800
+$status-pending-bg: #fffbeb;    // amber-50
+$status-pending-border: #fde68a; // amber-200
+$status-progress-text: #075985; // sky-800
+$status-progress-bg: #f0f9ff;   // sky-50
+$status-progress-border: #e0f2fe; // sky-100
+$status-done-text: #065f46;     // emerald-800
+$status-done-bg: #ecfdf5;       // emerald-50
+$status-done-border: #d1fae5;   // emerald-100
+
+// Backgrounds
+$bg-page: #f9fafb;     // gray-50
+$bg-card: #ffffff;
+$bg-header: #ffffff;

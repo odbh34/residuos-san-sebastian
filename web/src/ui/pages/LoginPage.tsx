@@ -25,50 +25,40 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-700 to-green-900 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-800">Sistema de Residuos</h1>
-          <p className="text-gray-500 text-sm mt-1">San Sebastián — Cusco, Perú</p>
-          <p className="text-green-700 font-medium text-sm mt-3">Panel Administrativo Municipal</p>
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-heading">
+          <h1>Sistema de Residuos</h1>
+          <p className="login-location">San Sebastián — Cusco, Perú</p>
+          <p className="login-panel-label">Panel Administrativo Municipal</p>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5 text-sm">
-            {error}
-          </div>
-        )}
+        {error && <div className="login-error">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="login-form">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Correo electrónico
-            </label>
+            <label className="form-label-sm">Correo electrónico</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="form-input-sm"
               required
               autoComplete="email"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+            <label className="form-label-sm">Contraseña</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="form-input-sm"
               required
               autoComplete="current-password"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg transition-colors mt-2"
-          >
+          <button type="submit" disabled={loading} className="login-btn">
             {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </button>
         </form>

@@ -1,170 +1,285 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { routeRepository, zoneRepository } from '../../infrastructure/repositories';
-import { getAllRoutes, deleteRoute } from '../../application/use-cases/route.use-cases';
+import { getAllRoutes } from '../../application/use-cases/route.use-cases';
 import { getAllZones } from '../../application/use-cases/zone.use-cases';
-import type { Route, RouteStatus } from '../../domain/route';
+import type { Route } from '../../domain/route';
 import type { Zone } from '../../domain/zone';
 import type { User } from '../../domain/user';
 import axiosClient from '../../infrastructure/http/axiosClient';
-
-const STATUS_LABEL: Record<RouteStatus, string> = {
-  pending: 'Pendiente',
-  in_progress: 'En progreso',
-  completed: 'Completada',
-};
-
-const STATUS_CLASS: Record<RouteStatus, string> = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  in_progress: 'bg-blue-100 text-blue-800',
-  completed: 'bg-green-100 text-green-800',
-};
+import { useRouteSocket } from '../../infrastructure/hooks/useRouteSocket';
 
 const fetchRoutes = getAllRoutes(routeRepository);
 const fetchZones = getAllZones(zoneRepository);
-const removeRoute = deleteRoute(routeRepository);
 
 export function DashboardPage() {
   const [routes, setRoutes] = useState<Route[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
   const [operators, setOperators] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [routeData, zoneData, userRes] = await Promise.all([
-      fetchRoutes(),
-      fetchZones(),
-      axiosClient.get<User[]>('/users'),
-    ]);
-    setRoutes(routeData);
-    setZones(zoneData);
-    setOperators(userRes.data.filter((u) => u.role === 'operator'));
-    setLoading(false);
+    try {
+      const [routeData, zoneData, userRes] = await Promise.all([
+        fetchRoutes(),
+        fetchZones(),
+        axiosClient.get<User[]>('/users'),
+      ]);
+      setRoutes(routeData);
+      setZones(zoneData);
+      setOperators(userRes.data.filter((u) => u.role === 'operator'));
+    } catch (err) {
+      console.error('Error al cargar datos del dashboard:', err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
-  const getZoneName = (zoneId: string | null) =>
-    zoneId ? (zones.find((z) => z.id === zoneId)?.name ?? 'Zona desconocida') : 'Sin zona';
+  useRouteSocket(useCallback(({ routeId, status }) => {
+    setRoutes((prev) =>
+      prev.map((r) => r.id === routeId ? { ...r, status: status as Route['status'] } : r),
+    );
+  }, []));
 
-  const getOperatorName = (operatorId: string | null) =>
-    operatorId ? (operators.find((op) => op.id === operatorId)?.name ?? 'Desconocido') : 'Sin asignar';
+  const stats = useMemo(() => {
+    const total = routes.length;
+    const pending = routes.filter((r) => r.status === 'pending').length;
+    const inProgress = routes.filter((r) => r.status === 'in_progress').length;
+    const completed = routes.filter((r) => r.status === 'completed').length;
+    const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { total, pending, inProgress, completed, completionRate, operatorsCount: operators.length, zonesCount: zones.length };
+  }, [routes, operators, zones]);
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`¿Eliminar la ruta "${name}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await removeRoute(id);
-      setRoutes((prev) => prev.filter((r) => r.id !== id));
-    } catch {
-      alert('Error al eliminar la ruta. Inténtalo de nuevo.');
-    }
-  };
+  const routesPerZone = useMemo(() => {
+    return zones.map((zone) => ({ ...zone, count: routes.filter((r) => r.zoneId === zone.id).length }));
+  }, [zones, routes]);
+
+  const upcomingRoutes = useMemo(() => {
+    return routes.filter((r) => r.status !== 'completed').slice(0, 4);
+  }, [routes]);
+
+  if (loading) {
+    return (
+      <div className="dashboard-page items-center justify-center">
+        <div className="spinner-container">
+          <div className="spinner" />
+          <p>Cargando indicadores...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-green-800 text-white px-6 py-4 shadow-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-bold leading-tight">Sistema de Residuos Sólidos</h1>
-            <p className="text-green-300 text-xs">Municipalidad Distrital de San Sebastián</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-green-200 text-sm hidden sm:block">{user?.name}</span>
-            <button
-              onClick={() => navigate('/map')}
-              className="border border-green-400 hover:bg-green-700 text-white text-sm px-3 py-1.5 rounded-lg transition-colors"
-            >
-              Ver mapa
-            </button>
-            <button
-              onClick={() => { logout(); navigate('/login'); }}
-              className="border border-green-400 hover:bg-green-700 text-white text-sm px-3 py-1.5 rounded-lg transition-colors"
-            >
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="dashboard-page">
+      {/* Header */}
+      <div className="dashboard-header">
+        <h1>Panel de Control</h1>
+        <p>
+          Bienvenido, <span className="font-bold text-emerald-800">{user?.name}</span>. Resumen del estado de la recolección de residuos.
+        </p>
+      </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-800">Rutas de recolección</h2>
-          <button
-            onClick={() => navigate('/routes/new')}
-            className="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-          >
-            + Nueva ruta
-          </button>
-        </div>
-
-        {loading ? (
-          <div className="text-center py-16 text-gray-400">Cargando rutas...</div>
-        ) : routes.length === 0 ? (
-          <div className="bg-white rounded-xl shadow p-12 text-center text-gray-400">
-            <p className="text-lg font-medium">No hay rutas registradas</p>
-            <p className="text-sm mt-1">Crea la primera ruta con el botón de arriba.</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    {['Nombre', 'Fecha', 'Hora', 'Zona', 'Estado', 'Operador', 'Acciones'].map((h) => (
-                      <th key={h} className={`px-4 py-3 font-semibold text-gray-600 ${h === 'Acciones' ? 'text-right' : 'text-left'}`}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {routes.map((route) => (
-                    <tr key={route.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-gray-800">{route.name}</p>
-                        {route.description && (
-                          <p className="text-xs text-gray-400 mt-0.5 truncate max-w-xs">
-                            {route.description}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{route.scheduledDate}</td>
-                      <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{route.scheduledTime}</td>
-                      <td className="px-4 py-3 text-gray-600 text-sm">{getZoneName(route.zoneId)}</td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_CLASS[route.status]}`}>
-                          {STATUS_LABEL[route.status]}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-gray-600 text-sm">{getOperatorName(route.operatorId)}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-3 justify-end">
-                          <button
-                            onClick={() => navigate(`/routes/${route.id}/edit`)}
-                            className="text-blue-600 hover:text-blue-800 font-medium text-sm"
-                          >
-                            Editar
-                          </button>
-                          <button
-                            onClick={() => void handleDelete(route.id, route.name)}
-                            className="text-red-500 hover:text-red-700 font-medium text-sm"
-                          >
-                            Eliminar
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      {/* Content */}
+      <div className="dashboard-content">
+        {/* KPI Cards */}
+        <div className="kpi-grid">
+          <div className="kpi-card">
+            <div className="kpi-icon kpi-icon--emerald">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7">
+                <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+                <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+              </svg>
+            </div>
+            <div>
+              <p className="kpi-label">Rutas Totales</p>
+              <h3 className="kpi-value">{stats.total}</h3>
             </div>
           </div>
-        )}
-      </main>
+
+          <div className="kpi-card">
+            <div className="kpi-icon kpi-icon--sky">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7">
+                <path d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375z" />
+                <path fillRule="evenodd" d="M3.085 9A1.5 1.5 0 001.5 10.5v7.875c0 1.036.84 1.875 1.875 1.875H6.75A2.25 2.25 0 009 18v-.75h6V18a2.25 2.25 0 002.25 2.25h3.375A1.875 1.875 0 0022.5 18.375V10.5A1.5 1.5 0 0020.915 9H3.085zM9 12.75A.75.75 0 019.75 12h4.5a.75.75 0 010 1.5h-4.5a.75.75 0 01-.75-.75z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <p className="kpi-label">En Progreso</p>
+              <h3 className="kpi-value">{stats.inProgress}</h3>
+            </div>
+          </div>
+
+          <div className="kpi-card">
+            <div className="kpi-icon kpi-icon--amber">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7">
+                <path d="M4.5 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM14.25 8.625a3.375 3.375 0 116.75 0 3.375 3.375 0 01-6.75 0zM1.5 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM17.25 19.128l-.001.144a2.25 2.25 0 01-.896 1.795 14.59 14.59 0 01-3.233 1.637 8.62 8.62 0 005.13-5.704 6.375 6.375 0 00-6.23-5.228H15a6.75 6.75 0 016.75 6.75v.004-.002.138z" />
+              </svg>
+            </div>
+            <div>
+              <p className="kpi-label">Operadores</p>
+              <h3 className="kpi-value">{stats.operatorsCount}</h3>
+            </div>
+          </div>
+
+          <div className="kpi-card">
+            <div className="kpi-icon kpi-icon--indigo">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7">
+                <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <p className="kpi-label">Zonas Activas</p>
+              <h3 className="kpi-value">{stats.zonesCount}</h3>
+            </div>
+          </div>
+        </div>
+
+        {/* Analytics */}
+        <div className="analytics-grid">
+          {/* Progress Card */}
+          <div className="progress-card">
+            <div>
+              <h3 className="progress-title">Avance General del Día</h3>
+              <p className="progress-subtitle">Porcentaje de rutas completadas respecto al total programado.</p>
+
+              <div className="relative pt-1">
+                <div className="flex mb-3.5 items-center justify-between">
+                  <span className="progress-rate-label">Tasa de Completado</span>
+                  <span className="progress-rate-value">{stats.completionRate}%</span>
+                </div>
+                <div className="progress-bar-wrapper">
+                  <div className="progress-bar-fill" style={{ width: `${stats.completionRate}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="progress-breakdown">
+              <div className="breakdown-item">
+                <p className="breakdown-label">Pendientes</p>
+                <div className="breakdown-count">
+                  <span className="breakdown-dot bg-amber-400" />
+                  <span className="breakdown-number">{stats.pending}</span>
+                </div>
+              </div>
+              <div className="breakdown-item">
+                <p className="breakdown-label">En Progreso</p>
+                <div className="breakdown-count">
+                  <span className="breakdown-dot bg-sky-400" />
+                  <span className="breakdown-number">{stats.inProgress}</span>
+                </div>
+              </div>
+              <div className="breakdown-item">
+                <p className="breakdown-label">Completadas</p>
+                <div className="breakdown-count">
+                  <span className="breakdown-dot bg-emerald-400" />
+                  <span className="breakdown-number">{stats.completed}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="quick-actions-card">
+            <div>
+              <h3 className="quick-actions-title">Acciones Rápidas</h3>
+              <div className="quick-actions-list">
+                <button onClick={() => navigate('/routes/new')} className="action-quick-btn">
+                  <span className="flex items-center gap-3">
+                    <span className="action-icon bg-emerald-50 text-emerald-700">＋</span>
+                    Crear nueva ruta
+                  </span>
+                  <span className="action-arrow">→</span>
+                </button>
+                <button onClick={() => navigate('/map')} className="action-quick-btn">
+                  <span className="flex items-center gap-3">
+                    <span className="action-icon bg-sky-50 text-sky-700">🗺️</span>
+                    Ver mapa de recolección
+                  </span>
+                  <span className="action-arrow">→</span>
+                </button>
+                <button onClick={() => navigate('/users')} className="action-quick-btn">
+                  <span className="flex items-center gap-3">
+                    <span className="action-icon bg-amber-50 text-amber-700">👤</span>
+                    Gestionar operarios
+                  </span>
+                  <span className="action-arrow">→</span>
+                </button>
+              </div>
+            </div>
+            <div className="note-box">
+              📌 <strong>Nota:</strong> Los datos se sincronizan automáticamente con la central de operaciones de la Municipalidad de San Sebastián.
+            </div>
+          </div>
+        </div>
+
+        {/* Detailed Breakdown */}
+        <div className="analytics-grid">
+          {/* Upcoming Routes */}
+          <div className="upcoming-card">
+            <div className="upcoming-header">
+              <h3 className="upcoming-title">Próximas Rutas Activas</h3>
+              <button onClick={() => navigate('/routes')} className="btn-link">Ver todas</button>
+            </div>
+
+            {upcomingRoutes.length === 0 ? (
+              <div className="text-center py-16 border border-dashed border-gray-200 rounded-2xl">
+                <span className="text-3xl">🎉</span>
+                <p className="text-sm text-gray-600 font-bold mt-3">No hay rutas activas programadas</p>
+                <p className="text-xs text-gray-500 mt-1">Todas las rutas están completadas o sin programar.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {upcomingRoutes.map((route) => (
+                  <div key={route.id} className="upcoming-item">
+                    <div>
+                      <p className="route-name">{route.name}</p>
+                      <p className="route-schedule">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        Programado: {route.scheduledDate} a las {route.scheduledTime}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className={`badge badge--${route.status === 'pending' ? 'pending' : 'progress'}`}>
+                        {route.status === 'pending' ? 'Pendiente' : 'En progreso'}
+                      </span>
+                      <button
+                        onClick={() => navigate(`/routes/${route.id}/edit`)}
+                        className="btn-ghost btn-ghost--edit text-xs"
+                      >
+                        Monitorear
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Zones */}
+          <div className="zones-card">
+            <h3 className="zones-title">Cobertura por Zonas</h3>
+            <div>
+              {routesPerZone.map((zone) => (
+                <div key={zone.id} className="zone-row">
+                  <span className="zone-name">{zone.name}</span>
+                  <span className="zone-count">{zone.count} {zone.count === 1 ? 'ruta' : 'rutas'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

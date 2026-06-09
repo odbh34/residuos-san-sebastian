@@ -73,6 +73,11 @@ export class NotificationsService {
       type: NotificationType.ROUTE_STARTED,
       relatedId: payload.routeId,
     });
+    this.gateway.emitRouteStatusChanged({
+      routeId: payload.routeId,
+      routeName: payload.routeName,
+      status: 'in_progress',
+    });
     this.logger.log(
       `Notificación de inicio enviada al operador ${payload.operatorId}`,
     );
@@ -90,6 +95,11 @@ export class NotificationsService {
       body: `La ruta "${payload.routeName}" se ha completado con éxito.`,
       type: NotificationType.ROUTE_COMPLETED,
       relatedId: payload.routeId,
+    });
+    this.gateway.emitRouteStatusChanged({
+      routeId: payload.routeId,
+      routeName: payload.routeName,
+      status: 'completed',
     });
     this.logger.log(
       `Notificación de finalización enviada al operador ${payload.operatorId}`,
