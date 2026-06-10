@@ -1,0 +1,30 @@
+# dotenv
+.env
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test
+coverage/
+
+# Build
+dist/
+build/
