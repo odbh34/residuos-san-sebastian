@@ -2,7 +2,7 @@ import type { IRouteStopRepository } from '../../application/ports/IRouteStopRep
 import type { RouteStop, CreateRouteStopDto } from '../../domain/route-stop';
 import axiosClient from '../http/axiosClient';
 
-export class RouteStopApiRepository implements IRouteStopRepository {
+export class RouteStopRepository implements IRouteStopRepository {
   async findByRoute(routeId: string): Promise<RouteStop[]> {
     const { data } = await axiosClient.get<RouteStop[]>(`/routes/${routeId}/stops`);
     return data;

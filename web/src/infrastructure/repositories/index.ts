@@ -1,8 +1,7 @@
-import { RouteApiRepository } from './RouteApiRepository';
-import { ZoneApiRepository } from './ZoneApiRepository';
-import { RouteStopApiRepository } from './RouteStopApiRepository';
+import { RouteRepository } from './RouteRepository';
+import { ZoneRepository } from './ZoneRepository';
+import { RouteStopRepository } from './RouteStopRepository';
 
-// Singletons — una instancia por repositorio para toda la app
-export const routeRepository = new RouteApiRepository();
-export const zoneRepository = new ZoneApiRepository();
-export const routeStopRepository = new RouteStopApiRepository();
+export const routeRepository = new RouteRepository();
+export const zoneRepository = new ZoneRepository();
+export const routeStopRepository = new RouteStopRepository();

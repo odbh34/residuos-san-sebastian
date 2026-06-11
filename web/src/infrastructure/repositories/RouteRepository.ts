@@ -2,7 +2,7 @@ import type { IRouteRepository } from '../../application/ports/IRouteRepository'
 import type { Route, CreateRouteDto, UpdateRouteDto } from '../../domain/route';
 import axiosClient from '../http/axiosClient';
 
-export class RouteApiRepository implements IRouteRepository {
+export class RouteRepository implements IRouteRepository {
   async findAll(): Promise<Route[]> {
     const { data } = await axiosClient.get<Route[]>('/routes');
     return data;
