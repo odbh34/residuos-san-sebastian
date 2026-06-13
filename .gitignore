@@ -28,3 +28,8 @@ coverage/
 # Build
 dist/
 build/
+
+
+backend/package-lock.json
+web/package-lock.json
+mobile/pubspec.lock
