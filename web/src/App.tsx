@@ -7,6 +7,7 @@ import { RoutesPage } from './ui/pages/RoutesPage';
 import { RouteFormPage } from './ui/pages/RouteFormPage';
 import { MapPage } from './ui/pages/MapPage';
 import { UsersPage } from './ui/pages/UsersPage';
+import { AssignmentsPage } from './ui/pages/AssignmentsPage';
 import { AdminLayout } from './ui/components/AdminLayout';
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
             <Route path="/routes/:id/edit" element={<RouteFormPage />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/assignments" element={<AssignmentsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

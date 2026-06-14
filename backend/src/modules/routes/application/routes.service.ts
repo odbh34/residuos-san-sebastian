@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -6,21 +7,33 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ROUTE_REPOSITORY } from '../domain/route.repository.interface';
-import type { IRouteRepository } from '../domain/route.repository.interface';
+import type {
+  IRouteRepository,
+  RouteFilters,
+} from '../domain/route.repository.interface';
 import { Route, RouteStatus } from '../domain/route.entity';
 import { CreateRouteDto } from '../infrastructure/dto/create-route.dto';
 import { UpdateRouteDto } from '../infrastructure/dto/update-route.dto';
+import { UsersService } from '../../users/application/users.service';
+import {
+  NOTIFICATION_REPOSITORY,
+  INotificationRepository,
+} from '../../notifications/domain/notification.repository.interface';
+import { NotificationType } from '../../notifications/domain/notification.entity';
 
 @Injectable()
 export class RoutesService {
   constructor(
     @Inject(ROUTE_REPOSITORY)
     private readonly routeRepository: IRouteRepository,
+    @Inject(NOTIFICATION_REPOSITORY)
+    private readonly notificationRepository: INotificationRepository,
+    private readonly usersService: UsersService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  findAll(): Promise<Route[]> {
-    return this.routeRepository.findAll();
+  findAll(filters?: RouteFilters): Promise<Route[]> {
+    return this.routeRepository.findAll(filters);
   }
 
   async findById(id: string): Promise<Route> {
@@ -58,10 +71,7 @@ export class RoutesService {
     Object.assign(route, dto);
     const saved = await this.routeRepository.save(route);
 
-    if (
-      saved.operatorId &&
-      saved.operatorId !== prevOperatorId
-    ) {
+    if (saved.operatorId && saved.operatorId !== prevOperatorId) {
       this.eventEmitter.emit('route.created', {
         routeId: saved.id,
         routeName: saved.name,
@@ -123,8 +133,110 @@ export class RoutesService {
       operatorId,
       today,
     );
-    if (!route)
-      throw new NotFoundException('No tienes ruta asignada para hoy');
+    if (!route) throw new NotFoundException('No tienes ruta asignada para hoy');
     return route;
+  }
+
+  // Asigna un operador a una ruta, verificando conflictos de horario
+  async assignOperator(
+    routeId: string,
+    operatorId: string,
+    adminId: string,
+  ): Promise<Route> {
+    const route = await this.routeRepository.findById(routeId);
+    if (!route) throw new NotFoundException('Ruta no encontrada');
+
+    // Verificar que el operador no tenga otra ruta en el mismo horario
+    const conflict = await this.routeRepository.findConflicting(
+      operatorId,
+      route.scheduledDate,
+      route.scheduledTime,
+      routeId,
+    );
+    if (conflict) {
+      throw new ConflictException({
+        message: 'El operador ya tiene una ruta asignada en este horario',
+        conflict: {
+          routeId: conflict.id,
+          routeName: conflict.name,
+          scheduledDate: conflict.scheduledDate,
+          scheduledTime: conflict.scheduledTime,
+        },
+      });
+    }
+
+    route.operatorId = operatorId;
+    const saved = await this.routeRepository.save(route);
+
+    this.eventEmitter.emit('route.assigned', {
+      routeId: saved.id,
+      routeName: saved.name,
+      operatorId,
+      assignedBy: adminId,
+    });
+
+    return saved;
+  }
+
+  // Desasigna el operador de una ruta y la vuelve a pendiente
+  async unassignOperator(routeId: string, adminId: string): Promise<Route> {
+    const route = await this.routeRepository.findById(routeId);
+    if (!route) throw new NotFoundException('Ruta no encontrada');
+    if (!route.operatorId)
+      throw new ConflictException('La ruta no tiene operador asignado');
+
+    const previousOperatorId = route.operatorId;
+    route.operatorId = null;
+    route.status = RouteStatus.PENDING;
+    const saved = await this.routeRepository.save(route);
+
+    this.eventEmitter.emit('route.unassigned', {
+      routeId: saved.id,
+      routeName: saved.name,
+      operatorId: previousOperatorId,
+      unassignedBy: adminId,
+    });
+
+    return saved;
+  }
+
+  // Obtiene el historial de asignaciones/desasignaciones de una ruta
+  async getAssignmentHistory(routeId: string) {
+    const route = await this.routeRepository.findById(routeId);
+    if (!route) throw new NotFoundException('Ruta no encontrada');
+
+    const notifications =
+      await this.notificationRepository.findByRelatedId(routeId);
+    const history: {
+      id: string;
+      operatorId: string;
+      operatorName: string;
+      type: string;
+      date: Date;
+    }[] = [];
+
+    for (const notif of notifications) {
+      if (
+        notif.type === NotificationType.ROUTE_ASSIGNED ||
+        notif.type === NotificationType.ROUTE_UNASSIGNED
+      ) {
+        let operatorName = 'Desconocido';
+        try {
+          const user = await this.usersService.findById(notif.userId);
+          operatorName = user.name;
+        } catch {
+          // si ya no existe el usuario, dejamos 'Desconocido'
+        }
+        history.push({
+          id: notif.id,
+          operatorId: notif.userId,
+          operatorName,
+          type: notif.type,
+          date: notif.createdAt,
+        });
+      }
+    }
+
+    return history;
   }
 }

@@ -22,6 +22,13 @@ export class NotificationRepository implements INotificationRepository {
     return this.repo.findOneBy({ id });
   }
 
+  findByRelatedId(relatedId: string): Promise<Notification[]> {
+    return this.repo.find({
+      where: { relatedId },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   create(data: Partial<Notification>): Promise<Notification> {
     return this.repo.save(data);
   }

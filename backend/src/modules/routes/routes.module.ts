@@ -5,11 +5,16 @@ import { RouteRepository } from './infrastructure/route.repository';
 import { RoutesService } from './application/routes.service';
 import { RoutesController } from './infrastructure/routes.controller';
 import { ROUTE_REPOSITORY } from './domain/route.repository.interface';
+import { UsersModule } from '../users/users.module';
+import { Notification } from '../../modules/notifications/domain/notification.entity';
+import { NOTIFICATION_REPOSITORY } from '../../modules/notifications/domain/notification.repository.interface';
+import { NotificationRepository } from '../../modules/notifications/infrastructure/notification.repository';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Route])],
+  imports: [TypeOrmModule.forFeature([Route, Notification]), UsersModule],
   providers: [
     { provide: ROUTE_REPOSITORY, useClass: RouteRepository },
+    { provide: NOTIFICATION_REPOSITORY, useClass: NotificationRepository },
     RoutesService,
   ],
   controllers: [RoutesController],

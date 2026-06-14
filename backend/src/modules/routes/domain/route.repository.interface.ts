@@ -1,9 +1,24 @@
 import { Route } from './route.entity';
 
+export interface RouteFilters {
+  zoneId?: string;
+  date?: string;
+  status?: string;
+}
+
 export interface IRouteRepository {
-  findAll(): Promise<Route[]>;
+  findAll(filters?: RouteFilters): Promise<Route[]>;
   findById(id: string): Promise<Route | null>;
-  findByOperatorAndDate(operatorId: string, date: string): Promise<Route | null>;
+  findByOperatorAndDate(
+    operatorId: string,
+    date: string,
+  ): Promise<Route | null>;
+  findConflicting(
+    operatorId: string,
+    scheduledDate: string,
+    scheduledTime: string,
+    excludeRouteId?: string,
+  ): Promise<Route | null>;
   create(data: Partial<Route>): Promise<Route>;
   save(route: Route): Promise<Route>;
   delete(id: string): Promise<void>;

@@ -16,3 +16,19 @@ export const updateRoute =
 
 export const deleteRoute = (repo: IRouteRepository) => (id: string) =>
   repo.remove(id);
+
+export const getAllRoutesFiltered =
+  (repo: IRouteRepository) => (filters: { zoneId?: string; date?: string; status?: string }) =>
+    repo.findAllFiltered(filters);
+
+export const assignOperatorToRoute =
+  (repo: IRouteRepository) => (routeId: string, operatorId: string) =>
+    repo.assignOperator(routeId, operatorId);
+
+export const unassignOperatorFromRoute =
+  (repo: IRouteRepository) => (routeId: string) =>
+    repo.unassignOperator(routeId);
+
+export const getAssignmentHistoryForRoute =
+  (repo: IRouteRepository) => (routeId: string) =>
+    repo.getAssignmentHistory(routeId);

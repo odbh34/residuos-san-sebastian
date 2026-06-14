@@ -1,0 +1,157 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.assignments-page {
+  flex: 1;
+  min-height: 100vh;
+  background: rgba(249, 250, 251, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.assignments-header {
+  @include page-header-base;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h1 {
+    @include page-title-base;
+  }
+
+  p {
+    @include page-subtitle-base;
+  }
+}
+
+.assignments-content {
+  flex: 1;
+  padding: 2.5rem;
+
+  @media (min-width: 1024px) {
+    padding: 3rem;
+  }
+}
+
+.operator-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 1px solid $border-light;
+  background: white;
+  color: $emerald-darker;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+}
+
+.operator-select-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+
+  select {
+    padding: 0.375rem 2rem 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    border: 1px solid $border-light;
+    background: white;
+    color: $text-primary;
+    cursor: pointer;
+    min-width: 9rem;
+    appearance: auto;
+
+    &:focus {
+      outline: 2px solid $emerald-primary;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.assign-btn-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.conflict-modal {
+  .modal-box {
+    max-width: 30rem;
+  }
+
+  .conflict-details {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+
+    p {
+      font-size: 0.875rem;
+      color: #991b1b;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .conflict-item {
+      font-size: 0.8125rem;
+      color: #7f1d1d;
+      padding: 0.25rem 0;
+    }
+  }
+}
+
+.unassign-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 1px solid $border-light;
+  background: white;
+  color: #dc2626;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+}
+
+.history-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 1px solid $border-light;
+  background: white;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+  }
+}

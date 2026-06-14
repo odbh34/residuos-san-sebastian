@@ -77,9 +77,11 @@ export function RoutesPage() {
   };
 
   useRouteSocket(useCallback(({ routeId, status }) => {
-    setRoutes((prev) =>
-      prev.map((r) => r.id === routeId ? { ...r, status: status as RouteStatus } : r),
-    );
+    setRoutes((prev) => {
+      // Solo actualizar si es un estado válido de ruta
+      if (status !== 'pending' && status !== 'in_progress' && status !== 'completed') return prev;
+      return prev.map((r) => r.id === routeId ? { ...r, status: status as RouteStatus } : r);
+    });
   }, []));
 
   const filteredRoutes = useMemo(() => {

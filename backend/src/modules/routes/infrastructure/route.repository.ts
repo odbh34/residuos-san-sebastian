@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Not } from 'typeorm';
 import { Route } from '../domain/route.entity';
-import { IRouteRepository } from '../domain/route.repository.interface';
+import type {
+  IRouteRepository,
+  RouteFilters,
+} from '../domain/route.repository.interface';
 
 @Injectable()
 export class RouteRepository implements IRouteRepository {
@@ -11,8 +14,13 @@ export class RouteRepository implements IRouteRepository {
     private readonly repo: Repository<Route>,
   ) {}
 
-  findAll(): Promise<Route[]> {
+  findAll(filters?: RouteFilters): Promise<Route[]> {
+    const where: Partial<Route> = {};
+    if (filters?.zoneId) where.zoneId = filters.zoneId;
+    if (filters?.date) where.scheduledDate = filters.date;
+    if (filters?.status) where.status = filters.status as Route['status'];
     return this.repo.find({
+      where,
       order: { scheduledDate: 'DESC', scheduledTime: 'ASC' },
     });
   }
@@ -26,6 +34,21 @@ export class RouteRepository implements IRouteRepository {
     date: string,
   ): Promise<Route | null> {
     return this.repo.findOne({ where: { operatorId, scheduledDate: date } });
+  }
+
+  findConflicting(
+    operatorId: string,
+    scheduledDate: string,
+    scheduledTime: string,
+    excludeRouteId?: string,
+  ): Promise<Route | null> {
+    const where: Record<string, unknown> = {
+      operatorId,
+      scheduledDate,
+      scheduledTime,
+    };
+    if (excludeRouteId) where.id = Not(excludeRouteId);
+    return this.repo.findOne({ where });
   }
 
   async create(data: Partial<Route>): Promise<Route> {

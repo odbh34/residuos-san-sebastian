@@ -59,6 +59,54 @@ export class NotificationsService {
     );
   }
 
+  @OnEvent('route.assigned')
+  async handleRouteAssigned(payload: {
+    routeId: string;
+    routeName: string;
+    operatorId: string;
+    assignedBy: string;
+  }) {
+    await this.createAndSend({
+      userId: payload.operatorId,
+      title: 'Nueva ruta asignada',
+      body: `Te han asignado la ruta: ${payload.routeName}`,
+      type: NotificationType.ROUTE_ASSIGNED,
+      relatedId: payload.routeId,
+    });
+    this.gateway.emitRouteStatusChanged({
+      routeId: payload.routeId,
+      routeName: payload.routeName,
+      status: 'assigned',
+    });
+    this.logger.log(
+      `Ruta ${payload.routeId} asignada al operador ${payload.operatorId}`,
+    );
+  }
+
+  @OnEvent('route.unassigned')
+  async handleRouteUnassigned(payload: {
+    routeId: string;
+    routeName: string;
+    operatorId: string;
+    unassignedBy: string;
+  }) {
+    await this.createAndSend({
+      userId: payload.operatorId,
+      title: 'Ruta desasignada',
+      body: `La ruta "${payload.routeName}" ha sido desasignada de tus rutas.`,
+      type: NotificationType.ROUTE_UNASSIGNED,
+      relatedId: payload.routeId,
+    });
+    this.gateway.emitRouteStatusChanged({
+      routeId: payload.routeId,
+      routeName: payload.routeName,
+      status: 'unassigned',
+    });
+    this.logger.log(
+      `Ruta ${payload.routeId} desasignada del operador ${payload.operatorId}`,
+    );
+  }
+
   @OnEvent('route.started')
   async handleRouteStarted(payload: {
     routeId: string;
