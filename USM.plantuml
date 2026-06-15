@@ -1,0 +1,73 @@
+@startuml
+' --- CONFIGURACIÓN DE ESTILO POST-IT ---
+skinparam handwrite false
+skinparam shadowing true
+skinparam roundcorner 0
+
+' Estilo general de las tarjetas (Notas cuadradas)
+skinparam object {
+    BorderColor #D5D8DC
+    FontName "Arial"
+    FontSize 12
+    
+    ' Colores por tipo de nota
+    BackgroundColor<<Actividad>> #3498DB
+    FontColor<<Actividad>> white
+    
+    BackgroundColor<<Paso>> #5DADE2
+    FontColor<<Paso>> white
+    
+    BackgroundColor<<MVP>> #FFF59D
+    FontColor<<MVP>> black
+    
+    BackgroundColor<<Release2>> #FFCC80
+    FontColor<<Release2>> black
+}
+
+' --- FILA 1: ACTIVIDADES (ÉPICAS) ---
+object "1. Cuenta" as A1 <<Actividad>>
+object "2. Buscar" as A2 <<Actividad>>
+object "3. Carrito" as A3 <<Actividad>>
+object "4. Pago" as A4 <<Actividad>>
+
+' --- FILA 2: PASOS DEL USUARIO ---
+object "Paso: Login" as P1 <<Paso>>
+object "Paso: Filtrar" as P2 <<Paso>>
+object "Paso: Revisar" as P3 <<Paso>>
+object "Paso: Pagar" as P4 <<Paso>>
+
+' --- FILA 3: HISTORIAS (RELEASE 1 / MVP) ---
+object "US: Login con Email" as R1_1 <<MVP>>
+object "US: Buscador texto" as R1_2 <<MVP>>
+object "US: Añadir ítem" as R1_3 <<MVP>>
+object "US: Tarjeta Crédito" as R1_4 <<MVP>>
+
+' --- FILA 4: HISTORIAS (RELEASE 2) ---
+object "US: Login con Google" as R2_1 <<Release2>>
+object "US: Filtro precio" as R2_2 <<Release2>>
+object "US: Quitar ítem" as R2_3 <<Release2>>
+object "US: Pago PayPal" as R2_4 <<Release2>>
+
+' --- ALINEACIÓN EN CUADRÍCULA FORZADA ---
+' Horizontal (Actividades)
+A1 -[hidden]r-> A2
+A2 -[hidden]r-> A3
+A3 -[hidden]r-> A4
+
+' Vertical (Columnas limpias)
+A1 -[hidden]d-> P1
+P1 -[hidden]d-> R1_1
+R1_1 -[hidden]d-> R2_1
+
+A2 -[hidden]d-> P2
+P2 -[hidden]d-> R1_2
+R1_2 -[hidden]d-> R2_2
+
+A3 -[hidden]d-> P3
+P3 -[hidden]d-> R1_3
+R1_3 -[hidden]d-> R2_3
+
+A4 -[hidden]d-> P4
+P4 -[hidden]d-> R1_4
+R1_4 -[hidden]d-> R2_4
+@enduml

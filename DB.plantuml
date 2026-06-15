@@ -1,0 +1,155 @@
+@startuml database_diagram
+!theme plain
+
+entity "users" as users {
+  * id : uuid <<PK>>
+  --
+  * name : varchar
+  * email : varchar <<unique>>
+  * password : varchar
+  * role : <<enum: admin, operator, citizen>>
+  * isVerified : boolean
+  * failedLoginAttempts : integer
+  blockedUntil : timestamp
+  * createdAt : timestamp
+}
+
+entity "admin_profiles" as admin_profiles {
+  * id : uuid <<PK>>
+  --
+  * userId : uuid <<FK>>
+  * jobTitle : varchar
+  * phone : varchar
+  * department : varchar
+  * createdAt : timestamp
+}
+
+entity "citizen_profiles" as citizen_profiles {
+  * id : uuid <<PK>>
+  --
+  * userId : uuid <<FK>>
+  * zoneId : uuid <<FK>>
+  * points : integer
+  * createdAt : timestamp
+}
+
+entity "operator_profiles" as operator_profiles {
+  * id : uuid <<PK>>
+  --
+  * userId : uuid <<FK>>
+  licenseNumber : varchar
+  vehiclePlate : varchar
+  * createdAt : timestamp
+}
+
+entity "zones" as zones {
+  * id : uuid <<PK>>
+  --
+  * number : integer
+  * name : varchar
+  * collectionDays : varchar
+  * collectionTime : varchar
+  * shift : <<enum: morning, afternoon, night>>
+  * neighborhoods : text[]
+  * createdAt : timestamp
+  * updatedAt : timestamp
+}
+
+entity "routes" as routes {
+  * id : uuid <<PK>>
+  --
+  * name : varchar
+  description : varchar
+  * zoneId : uuid <<FK>>
+  * operatorId : uuid <<FK>>
+  * scheduledDate : date
+  * scheduledTime : varchar
+  * status : <<enum: pending, in_progress, completed>>
+  startedAt : timestamp
+  finishedAt : timestamp
+  * createdAt : timestamp
+  * updatedAt : timestamp
+}
+
+entity "route_stops" as route_stops {
+  * id : uuid <<PK>>
+  --
+  * routeId : uuid <<FK>>
+  * order : integer
+  * latitude : double
+  * longitude : double
+  label : varchar
+  * createdAt : timestamp
+}
+
+entity "citizen_waste_reports" as citizen_waste_reports {
+  * id : uuid <<PK>>
+  --
+  * citizenId : uuid <<FK>>
+  * zoneId : uuid <<FK>>
+  * latitude : double
+  * longitude : double
+  * photoUrl : varchar
+  description : varchar
+  * status : <<enum: received, in_progress, resolved>>
+  * createdAt : timestamp
+  * updatedAt : timestamp
+}
+
+entity "operator_incident_reports" as operator_incident_reports {
+  * id : uuid <<PK>>
+  --
+  * operatorId : uuid <<FK>>
+  * routeId : uuid <<FK>>
+  * type : <<enum: traffic, breakdown, accident, delay, other>>
+  * description : varchar
+  estimatedDelayMinutes : integer
+  * status : <<enum: open, acknowledged, resolved>>
+  * createdAt : timestamp
+  * updatedAt : timestamp
+}
+
+entity "waste_records" as waste_records {
+  * id : uuid <<PK>>
+  --
+  * routeId : uuid <<FK>>
+  * collectionDate : date
+  * wasteType : <<enum: organic, recyclable, non_recyclable>>
+  * quantityKg : float
+  * createdAt : timestamp
+}
+
+entity "citizen_points_log" as citizen_points_log {
+  * id : uuid <<PK>>
+  --
+  * citizenId : uuid <<FK>>
+  * wasteType : <<enum: organic, recyclable, non_recyclable>>
+  * points : integer
+  * registeredDate : date
+  * createdAt : timestamp
+}
+
+' Herencia de usuarios
+users ||--o| admin_profiles : "tiene perfil"
+users ||--o| citizen_profiles : "tiene perfil"
+users ||--o| operator_profiles : "tiene perfil"
+
+' Zona como eje central
+zones ||--o{ citizen_profiles : "ciudadano pertenece a"
+zones ||--o{ routes : "tiene rutas"
+
+' Relaciones del Operador y Rutas
+operator_profiles ||--o{ routes : "maneja / realiza"
+routes ||--o{ route_stops : "tiene paradas"
+routes ||--o{ waste_records : "registra basura en"
+routes ||--o{ operator_incident_reports : "sufre incidente en"
+
+' Reportes ciudadanos
+citizen_profiles ||--o{ citizen_waste_reports : "reporta acumulacion"
+citizen_profiles ||--o{ citizen_points_log : "acumula puntos"
+zones ||--o{ citizen_waste_reports : "reporte ocurre en zona"
+
+' Reportes operador (Por trazabilidad directa del creador)
+operator_profiles ||--o{ operator_incident_reports : "reporta incidente"
+
+@enduml
