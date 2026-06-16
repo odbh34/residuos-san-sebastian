@@ -31,6 +31,9 @@ export class User {
   @Column({ nullable: true })
   zone: string | null;
 
+  @Column({ unique: true, nullable: true })
+  dni: string | null;
+
   @Column({ default: false })
   isVerified: boolean;
 

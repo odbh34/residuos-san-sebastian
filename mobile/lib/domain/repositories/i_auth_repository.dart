@@ -5,4 +5,12 @@ abstract interface class IAuthRepository {
   Future<void> logout();
   Future<String?> getToken();
   Future<User?> getSavedUser();
+  Future<LoginResponse> register({
+    required String name,
+    required String email,
+    required String password,
+    String? zone,
+    String? dni,
+  });
+  Future<Map<String, dynamic>> queryDni(String dni);
 }

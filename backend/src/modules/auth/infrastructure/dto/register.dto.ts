@@ -37,4 +37,13 @@ export class RegisterDto {
   @IsString()
   @IsOptional()
   zone?: string;
+
+  @ApiProperty({
+    example: '12345678',
+    required: false,
+    description: 'DNI del ciudadano',
+  })
+  @IsString()
+  @IsOptional()
+  dni?: string;
 }

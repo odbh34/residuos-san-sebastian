@@ -41,12 +41,13 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final response = await ServiceLocator.login(email, password);
 
-      if (response.user.role != UserRole.operator) {
-        setState(() => _error = 'Solo los operadores pueden iniciar sesión aquí.');
-        return;
+      if (mounted) {
+        if (response.user.role == UserRole.operator) {
+          Navigator.pushReplacementNamed(context, '/my-route');
+        } else {
+          Navigator.pushReplacementNamed(context, '/');
+        }
       }
-
-      if (mounted) Navigator.pushReplacementNamed(context, '/my-route');
     } catch (e) {
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -61,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.verdeLogin,
         foregroundColor: Colors.white,
-        title: const Text('Acceso operador', style: TextStyle(fontSize: 16)),
+        title: const Text('Iniciar sesión', style: TextStyle(fontSize: 16)),
         leading: const BackButton(),
       ),
       body: Center(
@@ -132,6 +133,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                 'Ingresar',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () => Navigator.pushNamed(context, '/register'),
+                        child: const Text(
+                          '¿No tienes una cuenta? Regístrate aquí',
+                          style: TextStyle(
+                            color: AppColors.verdeLogin,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ],
                   ),

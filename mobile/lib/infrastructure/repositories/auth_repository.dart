@@ -42,4 +42,36 @@ class AuthRepository implements IAuthRepository {
       ),
     );
   }
+
+  @override
+  Future<LoginResponse> register({
+    required String name,
+    required String email,
+    required String password,
+    String? zone,
+    String? dni,
+  }) async {
+    final data = await _client.post('/auth/register', {
+      'name': name,
+      'email': email,
+      'password': password,
+      if (zone != null) 'zone': zone,
+      if (dni != null) 'dni': dni,
+      'role': 'citizen',
+    });
+    final response = LoginResponse.fromJson(data as Map<String, dynamic>);
+    await _storage.save(
+      token: response.accessToken,
+      id: response.user.id,
+      name: response.user.name,
+      role: response.user.role.name,
+    );
+    return response;
+  }
+
+  @override
+  Future<Map<String, dynamic>> queryDni(String dni) async {
+    final data = await _client.get('/auth/dni/$dni');
+    return Map<String, dynamic>.from(data as Map);
+  }
 }

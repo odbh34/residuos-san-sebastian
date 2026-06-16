@@ -3,6 +3,7 @@ import 'infrastructure/service_locator.dart';
 import 'ui/screens/public_routes_screen.dart';
 import 'ui/screens/login_screen.dart';
 import 'ui/screens/my_route_screen.dart';
+import 'ui/screens/register_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,7 @@ class App extends StatelessWidget {
         '/': (_) => const PublicRoutesScreen(),
         '/login': (_) => const LoginScreen(),
         '/my-route': (_) => const MyRouteScreen(),
+        '/register': (_) => const RegisterScreen(),
       },
     );
   }

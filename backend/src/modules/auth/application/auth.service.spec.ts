@@ -14,6 +14,7 @@ const mockUser = (overrides: Partial<User> = {}): User => ({
   password: bcrypt.hashSync('correcta123', 10),
   role: UserRole.CITIZEN,
   zone: null,
+  dni: null,
   isVerified: false,
   failedLoginAttempts: 0,
   blockedUntil: null,
@@ -35,6 +36,7 @@ describe('AuthService', () => {
           useValue: {
             findByEmail: jest.fn(),
             findById: jest.fn(),
+            findByDni: jest.fn(),
             create: jest.fn(),
             save: jest.fn(),
             findAll: jest.fn(),
@@ -74,6 +76,7 @@ describe('AuthService', () => {
         password: expect.any(String),
         role: UserRole.CITIZEN,
         zone: null,
+        dni: null,
       });
       expect(jwtService.sign).toHaveBeenCalledWith({
         sub: user.id,
@@ -82,7 +85,7 @@ describe('AuthService', () => {
       });
       expect(result).toEqual({
         access_token: 'fake-jwt-token',
-        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone },
+        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone, dni: user.dni },
       });
     });
 
@@ -117,7 +120,7 @@ describe('AuthService', () => {
       });
       expect(result).toEqual({
         access_token: 'fake-jwt-token',
-        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone },
+        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone, dni: user.dni },
       });
     });
 

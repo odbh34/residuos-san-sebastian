@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './infrastructure/auth.controller';
 import { AuthService } from './application/auth.service';
+import { DniQueryService } from './application/dni-query.service';
 import { JwtStrategy } from './infrastructure/jwt.strategy';
 import { UsersModule } from '../users/users.module';
 
@@ -23,7 +24,7 @@ import { UsersModule } from '../users/users.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, DniQueryService, JwtStrategy],
   exports: [JwtModule],
 })
 export class AuthModule {}

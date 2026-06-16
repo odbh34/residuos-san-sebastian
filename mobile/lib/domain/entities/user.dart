@@ -5,12 +5,16 @@ class User {
   final String name;
   final String email;
   final UserRole role;
+  final String? zone;
+  final String? dni;
 
   const User({
     required this.id,
     required this.name,
     required this.email,
     required this.role,
+    this.zone,
+    this.dni,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -22,6 +26,8 @@ class User {
         (e) => e.name == json['role'],
         orElse: () => UserRole.citizen,
       ),
+      zone: json['zone'] as String?,
+      dni: json['dni'] as String?,
     );
   }
 }

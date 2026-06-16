@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../domain/entities/route.dart';
+import '../../../domain/entities/user.dart';
 import '../../../infrastructure/service_locator.dart';
 import '../shared/app_colors.dart';
 import '../shared/date_filter.dart';
@@ -23,6 +24,7 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
   DateFilter _selectedFilter = DateFilter.today;
   final PageController _pageController = PageController();
   int _currentViewIndex = 0;
+  User? _currentUser;
 
   @override
   void initState() {
@@ -44,11 +46,19 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
     try {
       final routes = await ServiceLocator.getRoutes();
       if (mounted) setState(() => _routes = routes);
+
+      final user = await ServiceLocator.getSavedUser();
+      if (mounted) setState(() => _currentUser = user);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _logout() async {
+    await ServiceLocator.logout();
+    await _load();
   }
 
   List<RouteEntity> get _filteredRoutes =>
@@ -94,6 +104,32 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
         ),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh, color: Colors.white)),
+          if (_currentUser == null)
+            IconButton(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/login');
+                _load();
+              },
+              icon: const Icon(Icons.login_rounded, color: Colors.white),
+              tooltip: 'Iniciar sesión',
+            )
+          else ...[
+            if (_currentUser!.role == UserRole.operator)
+              IconButton(
+                onPressed: () => Navigator.pushNamed(context, '/my-route'),
+                icon: const Icon(Icons.dashboard_outlined, color: Colors.white),
+                tooltip: 'Mi ruta',
+              ),
+            Text(
+              _currentUser!.name.split(' ')[0],
+              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            IconButton(
+              onPressed: _logout,
+              icon: const Icon(Icons.logout, color: Colors.white),
+              tooltip: 'Cerrar sesión',
+            ),
+          ],
         ],
       ),
       body: Column(
@@ -129,13 +165,6 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.pushNamed(context, '/login'),
-        backgroundColor: AppColors.verdePrimario,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.person),
-        label: const Text('Soy operador', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
     );
   }

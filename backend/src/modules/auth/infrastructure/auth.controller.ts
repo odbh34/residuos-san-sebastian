@@ -1,13 +1,17 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthService } from '../application/auth.service';
+import { DniQueryService } from '../application/dni-query.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly dniQueryService: DniQueryService,
+  ) {}
 
   @Post('register')
   @ApiOperation({ summary: 'Registrar nuevo usuario con zona (HU-01, HU-02)' })
@@ -20,6 +24,7 @@ export class AuthController {
       dto.password,
       dto.role,
       dto.zone,
+      dto.dni,
     );
   }
 
@@ -31,5 +36,13 @@ export class AuthController {
   @ApiResponse({ status: 403, description: 'Cuenta bloqueada (3 intentos)' })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto.email, dto.password);
+  }
+
+  @Get('dni/:dni')
+  @ApiOperation({ summary: 'Consultar información de un DNI para autocompletado' })
+  @ApiResponse({ status: 200, description: 'Datos del DNI encontrados o simulados' })
+  @ApiResponse({ status: 400, description: 'DNI inválido' })
+  queryDni(@Param('dni') dni: string) {
+    return this.dniQueryService.queryDni(dni);
   }
 }

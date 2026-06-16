@@ -14,5 +14,6 @@ export interface AuthResult {
     email: string;
     role: UserRole;
     zone: string | null;
+    dni?: string | null;
   };
 }
