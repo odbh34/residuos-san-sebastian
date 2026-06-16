@@ -19,7 +19,6 @@ export interface CreateRouteDto {
   zoneId?: string;
   scheduledDate: string;
   scheduledTime: string;
-  operatorId?: string;
 }
 
 export type UpdateRouteDto = Partial<CreateRouteDto>;

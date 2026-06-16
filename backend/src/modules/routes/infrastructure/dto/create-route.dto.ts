@@ -24,8 +24,4 @@ export class CreateRouteDto {
 
   @Matches(/^\d{2}:\d{2}$/, { message: 'scheduledTime debe ser HH:mm' })
   scheduledTime: string;
-
-  @IsUUID()
-  @IsOptional()
-  operatorId?: string;
 }

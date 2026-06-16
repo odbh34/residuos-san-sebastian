@@ -8,8 +8,6 @@ import { StopsMap } from '../components/StopsMap';
 import type { Zone } from '../../domain/zone';
 import type { Route } from '../../domain/route';
 import type { RouteStop } from '../../domain/route-stop';
-import type { User } from '../../domain/user';
-import axiosClient from '../../infrastructure/http/axiosClient';
 
 interface FormState {
   name: string;
@@ -17,11 +15,10 @@ interface FormState {
   zoneId: string;
   scheduledDate: string;
   scheduledTime: string;
-  operatorId: string;
 }
 
 const EMPTY: FormState = {
-  name: '', description: '', zoneId: '', scheduledDate: '', scheduledTime: '', operatorId: '',
+  name: '', description: '', zoneId: '', scheduledDate: '', scheduledTime: '',
 };
 
 const fetchRoute = getRouteById(routeRepository);
@@ -41,7 +38,6 @@ export function RouteFormPage() {
 
   const [form, setForm] = useState<FormState>(EMPTY);
   const [zones, setZones] = useState<Zone[]>([]);
-  const [operators, setOperators] = useState<User[]>([]);
   const [stops, setStops] = useState<RouteStop[]>([]);
   const [createdRoute, setCreatedRoute] = useState<Route | null>(null);
   const [step, setStep] = useState<Step>(isEdit ? 'stops' : 'form');
@@ -54,9 +50,8 @@ export function RouteFormPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [zoneData, userRes] = await Promise.all([fetchZones(), axiosClient.get<User[]>('/users')]);
+        const zoneData = await fetchZones();
         setZones(zoneData);
-        setOperators(userRes.data.filter((u) => u.role === 'operator'));
         if (isEdit) {
           const [route, stopsData] = await Promise.all([fetchRoute(id), fetchStops(id)]);
           setForm({
@@ -65,7 +60,6 @@ export function RouteFormPage() {
             zoneId: route.zoneId ?? '',
             scheduledDate: route.scheduledDate,
             scheduledTime: route.scheduledTime,
-            operatorId: route.operatorId ?? '',
           });
           setStops(stopsData);
         }
@@ -92,7 +86,6 @@ export function RouteFormPage() {
       ...(form.zoneId && { zoneId: form.zoneId }),
       scheduledDate: form.scheduledDate,
       scheduledTime: form.scheduledTime,
-      ...(form.operatorId && { operatorId: form.operatorId }),
     };
     try {
       if (isEdit) {
@@ -187,13 +180,6 @@ export function RouteFormPage() {
                   <input type="time" value={form.scheduledTime} onChange={set('scheduledTime')} required className="form-input-sm" />
                 </div>
               </div>
-              <div>
-                <label className="form-label-sm">Operador asignado</label>
-                <select value={form.operatorId} onChange={set('operatorId')} className="form-select-sm">
-                  <option value="">-- Sin asignar --</option>
-                  {operators.map((op) => <option key={op.id} value={op.id}>{op.name} ({op.email})</option>)}
-                </select>
-              </div>
               <div className="form-actions">
                 <button type="button" onClick={() => navigate('/routes')} className="form-btn-secondary">Cancelar</button>
                 <button type="submit" disabled={saving} className="form-btn-primary">
@@ -227,13 +213,6 @@ export function RouteFormPage() {
                     <div>
                       <label className="form-label-sm">Hora *</label>
                       <input type="time" value={form.scheduledTime} onChange={set('scheduledTime')} required className="form-input-sm" />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="form-label-sm">Operador</label>
-                      <select value={form.operatorId} onChange={set('operatorId')} className="form-select-sm">
-                        <option value="">-- Sin asignar --</option>
-                        {operators.map((op) => <option key={op.id} value={op.id}>{op.name}</option>)}
-                      </select>
                     </div>
                   </div>
                   <button type="submit" disabled={saving} className="form-btn-primary" style={{ flex: 'none', width: 'auto', padding: '0.5rem 1.5rem' }}>

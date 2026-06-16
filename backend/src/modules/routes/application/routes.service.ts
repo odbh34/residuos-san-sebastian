@@ -49,17 +49,8 @@ export class RoutesService {
       zoneId: dto.zoneId ?? null,
       scheduledDate: dto.scheduledDate,
       scheduledTime: dto.scheduledTime,
-      operatorId: dto.operatorId ?? null,
       status: RouteStatus.PENDING,
     });
-
-    if (route.operatorId) {
-      this.eventEmitter.emit('route.created', {
-        routeId: route.id,
-        routeName: route.name,
-        operatorId: route.operatorId,
-      });
-    }
 
     return route;
   }
