@@ -32,7 +32,7 @@ export function AssignmentHistoryModal({ routeId, routeName, onClose }: Props) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-box history-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
             <h2 className="modal-title">Historial de asignaciones</h2>

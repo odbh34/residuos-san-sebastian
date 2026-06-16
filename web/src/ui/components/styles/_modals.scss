@@ -63,9 +63,28 @@
 
 .modal-body {
   padding: 2rem;
+  max-height: 60vh;
+  overflow-y: auto;
 
   > * + * {
     margin-top: 1.25rem;
+  }
+}
+
+.history-modal {
+  max-width: 48rem;
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+
+  .table-cell {
+    padding: 1rem 1.25rem;
+    white-space: nowrap;
+  }
+
+  .table-head-cell {
+    white-space: nowrap;
   }
 }
 
