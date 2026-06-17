@@ -5,9 +5,10 @@ import { ZoneRepository } from './infrastructure/zone.repository';
 import { ZonesService } from './application/zones.service';
 import { ZonesController } from './infrastructure/zones.controller';
 import { ZONE_REPOSITORY } from './domain/zone.repository.interface';
+import { RoutesModule } from '../routes/routes.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Zone])],
+  imports: [TypeOrmModule.forFeature([Zone]), RoutesModule],
   providers: [
     { provide: ZONE_REPOSITORY, useClass: ZoneRepository },
     ZonesService,

@@ -51,6 +51,10 @@ export class RouteRepository implements IRouteRepository {
     return this.repo.findOne({ where });
   }
 
+  findByZoneId(zoneId: string): Promise<Route[]> {
+    return this.repo.find({ where: { zoneId } });
+  }
+
   async create(data: Partial<Route>): Promise<Route> {
     const route = this.repo.create(data);
     return this.repo.save(route);

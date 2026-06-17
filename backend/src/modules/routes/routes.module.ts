@@ -18,6 +18,6 @@ import { NotificationRepository } from '../../modules/notifications/infrastructu
     RoutesService,
   ],
   controllers: [RoutesController],
-  exports: [RoutesService],
+  exports: [RoutesService, ROUTE_REPOSITORY],
 })
 export class RoutesModule {}

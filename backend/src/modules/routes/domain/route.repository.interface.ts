@@ -19,6 +19,7 @@ export interface IRouteRepository {
     scheduledTime: string,
     excludeRouteId?: string,
   ): Promise<Route | null>;
+  findByZoneId(zoneId: string): Promise<Route[]>;
   create(data: Partial<Route>): Promise<Route>;
   save(route: Route): Promise<Route>;
   delete(id: string): Promise<void>;

@@ -8,6 +8,8 @@ import { RouteFormPage } from './ui/pages/RouteFormPage';
 import { MapPage } from './ui/pages/MapPage';
 import { UsersPage } from './ui/pages/UsersPage';
 import { AssignmentsPage } from './ui/pages/AssignmentsPage';
+import { ZonesPage } from './ui/pages/ZonesPage';
+import { ZoneFormPage } from './ui/pages/ZoneFormPage';
 import { AdminLayout } from './ui/components/AdminLayout';
 
 function App() {
@@ -32,6 +34,9 @@ function App() {
             <Route path="/map" element={<MapPage />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/assignments" element={<AssignmentsPage />} />
+            <Route path="/zones" element={<ZonesPage />} />
+            <Route path="/zones/new" element={<ZoneFormPage />} />
+            <Route path="/zones/:id/edit" element={<ZoneFormPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

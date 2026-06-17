@@ -9,6 +9,15 @@ import type { Zone } from '../../domain/zone';
 import type { Route } from '../../domain/route';
 import type { RouteStop } from '../../domain/route-stop';
 
+const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+function getDateDayName(dateStr: string): string | null {
+  if (!dateStr) return null;
+  const date = new Date(dateStr + 'T12:00:00');
+  if (isNaN(date.getTime())) return null;
+  return DAYS_ES[date.getDay()];
+}
+
 interface FormState {
   name: string;
   description: string;
@@ -45,6 +54,19 @@ export function RouteFormPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const selectedZone = zones.find((z) => z.id === form.zoneId);
+
+  const selectedDateDay = getDateDayName(form.scheduledDate);
+  const zoneDays = selectedZone
+    ? selectedZone.collectionDays.split(',').map((d) => d.trim())
+    : [];
+  const dateValidForZone = !selectedZone || !selectedDateDay || zoneDays.length === 0
+    ? true
+    : zoneDays.includes(selectedDateDay);
+  const dateError = selectedZone && selectedDateDay && zoneDays.length > 0 && !dateValidForZone
+    ? `La zona "${selectedZone.name}" no recolecciona los ${selectedDateDay}. Días: ${selectedZone.collectionDays}`
+    : '';
+
   const activeRouteId = isEdit ? id : createdRoute?.id;
 
   useEffect(() => {
@@ -76,9 +98,25 @@ export function RouteFormPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
+  const handleZoneChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const zoneId = e.target.value;
+    const zone = zones.find((z) => z.id === zoneId);
+    setForm((prev) => ({
+      ...prev,
+      zoneId,
+      scheduledTime: zone?.collectionTime ?? prev.scheduledTime,
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (dateError) {
+      setError(dateError);
+      return;
+    }
+
     setSaving(true);
     const payload = {
       name: form.name,
@@ -165,15 +203,30 @@ export function RouteFormPage() {
               </div>
               <div>
                 <label className="form-label-sm">Zona</label>
-                <select value={form.zoneId} onChange={set('zoneId')} className="form-select-sm">
+                <select value={form.zoneId} onChange={handleZoneChange} className="form-select-sm">
                   <option value="">-- Sin zona asignada --</option>
                   {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                 </select>
+                {selectedZone && (
+                  <p className="form-hint mt-1">
+                    Esta zona recolecciona los <strong>{selectedZone.collectionDays}</strong> a las <strong>{selectedZone.collectionTime}</strong> (turno {selectedZone.shift === 'morning' ? 'mañana' : selectedZone.shift === 'afternoon' ? 'tarde' : 'noche'})
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="form-label-sm">Fecha programada <span className="text-red-500">*</span></label>
                   <input type="date" value={form.scheduledDate} onChange={set('scheduledDate')} required className="form-input-sm" />
+                  {dateError && (
+                    <p className="text-red-600 text-xs font-semibold mt-1.5">
+                      ⚠️ {dateError}
+                    </p>
+                  )}
+                  {selectedZone && !dateError && selectedDateDay && (
+                    <p className="text-emerald-600 text-xs font-semibold mt-1.5">
+                      ✅ {selectedDateDay} — día válido para esta zona
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="form-label-sm">Hora programada <span className="text-red-500">*</span></label>
@@ -201,14 +254,24 @@ export function RouteFormPage() {
                     </div>
                     <div>
                       <label className="form-label-sm">Zona</label>
-                      <select value={form.zoneId} onChange={set('zoneId')} className="form-select-sm">
+                      <select value={form.zoneId} onChange={handleZoneChange} className="form-select-sm">
                         <option value="">-- Sin zona --</option>
                         {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                       </select>
+                      {selectedZone && (
+                        <p className="form-hint mt-1">
+                          Recolección: <strong>{selectedZone.collectionDays}</strong> a las <strong>{selectedZone.collectionTime}</strong>
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="form-label-sm">Fecha *</label>
                       <input type="date" value={form.scheduledDate} onChange={set('scheduledDate')} required className="form-input-sm" />
+                      {dateError && (
+                        <p className="text-red-600 text-xs font-semibold mt-1.5">
+                          ⚠️ {dateError}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="form-label-sm">Hora *</label>

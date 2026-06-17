@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { ZONE_REPOSITORY } from '../domain/zone.repository.interface';
 import type { IZoneRepository } from '../domain/zone.repository.interface';
+import { ROUTE_REPOSITORY } from '../../routes/domain/route.repository.interface';
+import type { IRouteRepository } from '../../routes/domain/route.repository.interface';
+import { RouteStatus } from '../../routes/domain/route.entity';
 import { Zone } from '../domain/zone.entity';
 import { CreateZoneDto } from '../infrastructure/dto/create-zone.dto';
 import { UpdateZoneDto } from '../infrastructure/dto/update-zone.dto';
@@ -15,6 +18,8 @@ export class ZonesService {
   constructor(
     @Inject(ZONE_REPOSITORY)
     private readonly zoneRepository: IZoneRepository,
+    @Inject(ROUTE_REPOSITORY)
+    private readonly routeRepository: IRouteRepository,
   ) {}
 
   findAll(): Promise<Zone[]> {
@@ -51,6 +56,22 @@ export class ZonesService {
   async delete(id: string): Promise<void> {
     const zone = await this.zoneRepository.findById(id);
     if (!zone) throw new NotFoundException('Zona no encontrada');
+
+    const activeRoutes = await this.routeRepository.findByZoneId(id);
+    const hasActive = activeRoutes.some(
+      (r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS,
+    );
+    if (hasActive) {
+      const routeNames = activeRoutes
+        .filter((r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS)
+        .map((r) => `"${r.name}"`)
+        .join(', ');
+      throw new ConflictException(
+        `No se puede eliminar la zona porque tiene rutas activas: ${routeNames}. ` +
+          `Finaliza o elimina las rutas pendientes antes de eliminar la zona.`,
+      );
+    }
+
     await this.zoneRepository.delete(id);
   }
 }

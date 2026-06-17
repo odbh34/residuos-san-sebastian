@@ -19,6 +19,8 @@
 @use '../ui/pages/styles/map';
 @use '../ui/pages/styles/route-form';
 @use '../ui/pages/styles/assignments';
+@use '../ui/pages/styles/zones';
+@use '../ui/pages/styles/zone-form';
 
 // Tailwind (procesado por PostCSS después de compilación SCSS)
 @tailwind base;

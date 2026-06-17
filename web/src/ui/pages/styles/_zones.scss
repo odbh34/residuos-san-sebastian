@@ -1,0 +1,118 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.flash-banner {
+  margin: 1.5rem 2.5rem 0;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  animation: flashIn 0.3s ease-out;
+}
+
+.flash-banner--success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #d1fae5;
+}
+
+.flash-banner--error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+@keyframes flashIn {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zones-page {
+  flex: 1;
+  min-height: 100vh;
+  background: rgba(249, 250, 251, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.zones-header {
+  @include page-header-base;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h1 {
+    @include page-title-base;
+  }
+
+  p {
+    @include page-subtitle-base;
+  }
+
+  .zones-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+}
+
+.zones-content {
+  flex: 1;
+  padding: 2.5rem;
+
+  @media (min-width: 1024px) {
+    padding: 3rem;
+  }
+}
+
+.zone-number-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: #d1fae5;
+  color: $emerald-darker;
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+.neighborhood-pill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: $emerald-darker;
+  background: #ecfdf5;
+  border: 1px solid #d1fae5;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.badge.shift-badge--morning {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.badge.shift-badge--afternoon {
+  background: #fef9ef;
+  color: #9a7b2e;
+  border: 1px solid #fde68a;
+}
+
+.badge.shift-badge--night {
+  background: #f3f0ff;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
