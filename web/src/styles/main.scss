@@ -10,6 +10,7 @@
 @use '../ui/components/styles/badges';
 @use '../ui/components/styles/cards';
 @use '../ui/components/styles/modals';
+@use '../ui/components/styles/zone-polygon-map';
 
 // Páginas
 @use '../ui/pages/styles/login';
@@ -21,6 +22,7 @@
 @use '../ui/pages/styles/assignments';
 @use '../ui/pages/styles/zones';
 @use '../ui/pages/styles/zone-form';
+@use '../ui/pages/styles/zones-map';
 
 // Tailwind (procesado por PostCSS después de compilación SCSS)
 @tailwind base;

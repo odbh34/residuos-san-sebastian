@@ -7,6 +7,7 @@ export interface CreateZoneDto {
   collectionTime: string;
   shift: 'morning' | 'afternoon' | 'night';
   neighborhoods: string[];
+  geometry?: Record<string, unknown>;
 }
 
 export type UpdateZoneDto = Partial<CreateZoneDto>;

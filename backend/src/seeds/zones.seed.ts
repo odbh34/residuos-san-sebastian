@@ -10,6 +10,7 @@ interface ZoneSeed {
   collectionTime: string;
   shift: Shift;
   neighborhoods: string[];
+  geometry?: Record<string, unknown>;
 }
 
 const ZONES: ZoneSeed[] = [

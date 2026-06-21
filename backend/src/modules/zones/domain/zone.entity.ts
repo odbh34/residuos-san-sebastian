@@ -35,6 +35,9 @@ export class Zone {
   @Column({ type: 'text', array: true })
   neighborhoods: string[];
 
+  @Column({ type: 'jsonb', nullable: true })
+  geometry: Record<string, unknown> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

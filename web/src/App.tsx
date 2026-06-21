@@ -10,6 +10,7 @@ import { UsersPage } from './ui/pages/UsersPage';
 import { AssignmentsPage } from './ui/pages/AssignmentsPage';
 import { ZonesPage } from './ui/pages/ZonesPage';
 import { ZoneFormPage } from './ui/pages/ZoneFormPage';
+import { ZonesMapPage } from './ui/pages/ZonesMapPage';
 import { AdminLayout } from './ui/components/AdminLayout';
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
             <Route path="/zones" element={<ZonesPage />} />
             <Route path="/zones/new" element={<ZoneFormPage />} />
             <Route path="/zones/:id/edit" element={<ZoneFormPage />} />
+            <Route path="/zones/map" element={<ZonesMapPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -88,6 +88,13 @@ export function ZonesPage() {
           <p>Administra las zonas de recolección del distrito de San Sebastián.</p>
         </div>
         <div className="zones-header-actions">
+          <button onClick={() => navigate('/zones/map')} className="btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+              <path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+              <path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0z" />
+            </svg>
+            Mapa de Zonas
+          </button>
           <button onClick={() => navigate('/zones/new')} className="btn-primary">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
               <path fillRule="evenodd" d="M12 3.75a.75.75 0 01.75.75v6.75h6.75a.75.75 0 010 1.5h-6.75v6.75a.75.75 0 01-1.5 0v-6.75H4.5a.75.75 0 010-1.5h6.75V4.5a.75.75 0 01.75-.75z" clipRule="evenodd" />

@@ -8,6 +8,7 @@ export interface Zone {
   collectionTime: string;
   shift: Shift;
   neighborhoods: string[];
+  geometry: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
 }

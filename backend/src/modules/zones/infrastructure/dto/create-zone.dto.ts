@@ -3,6 +3,8 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsObject,
+  IsOptional,
   IsString,
   Max,
   Min,
@@ -33,4 +35,8 @@ export class CreateZoneDto {
   @IsArray()
   @IsString({ each: true })
   neighborhoods: string[];
+
+  @IsOptional()
+  @IsObject()
+  geometry?: Record<string, unknown>;
 }

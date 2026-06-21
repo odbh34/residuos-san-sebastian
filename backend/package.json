@@ -24,7 +24,8 @@
     "migration:revert": "typeorm-ts-node-commonjs -d src/data-source.ts migration:revert",
     "migration:show": "typeorm-ts-node-commonjs -d src/data-source.ts migration:show",
     "seed": "ts-node src/seeds/seed.ts",
-    "seed:zones": "ts-node src/seeds/zones.seed.ts"
+    "seed:zones": "ts-node src/seeds/zones.seed.ts",
+    "seed:zones-geometry": "ts-node src/seeds/patch-zones-geometry.seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

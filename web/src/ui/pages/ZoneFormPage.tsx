@@ -4,6 +4,7 @@ import { zoneRepository } from '../../infrastructure/repositories';
 import { getAllZones, getZoneById, createZone, updateZone } from '../../application/use-cases/zone.use-cases';
 import type { CreateZoneDto } from '../../application/ports/IZoneRepository';
 import type { Zone } from '../../domain/zone';
+import { ZonePolygonMap } from '../components/ZonePolygonMap';
 
 const DAYS_OF_WEEK = [
   { value: 'Lunes', label: 'Lunes' },
@@ -58,6 +59,7 @@ export function ZoneFormPage() {
     collectionTime: '',
     shift: 'morning',
     neighborhoods: [],
+    geometry: undefined,
   });
 
   const [neighborhoodsInput, setNeighborhoodsInput] = useState('');
@@ -75,6 +77,7 @@ export function ZoneFormPage() {
           collectionTime: zone.collectionTime,
           shift: zone.shift,
           neighborhoods: zone.neighborhoods,
+          geometry: zone.geometry ?? undefined,
         });
         setNeighborhoodsInput(zone.neighborhoods.join(', '));
       } else {
@@ -88,6 +91,7 @@ export function ZoneFormPage() {
           collectionTime: '',
           shift: 'morning',
           neighborhoods: [],
+          geometry: undefined,
         });
       }
     } catch {
@@ -281,6 +285,11 @@ export function ZoneFormPage() {
               <p className="form-hint">Ingresa los barrios separados por coma.</p>
             </div>
           </div>
+
+          <ZonePolygonMap
+            geometry={form.geometry ?? null}
+            onChange={(geo) => setForm((prev) => ({ ...prev, geometry: geo ?? undefined }))}
+          />
 
           <div className="form-actions">
             <button
