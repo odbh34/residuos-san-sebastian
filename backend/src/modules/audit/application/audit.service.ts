@@ -11,6 +11,8 @@ export class AuditService {
     private readonly repository: IAuditLogRepository,
   ) {}
 
+  /** Guarda un registro de auditoría en la base de datos.
+   *  "changedBy" es el ID del usuario que hizo la acción (viene del JWT). */
   async log(params: {
     entityType: string;
     entityId: string;

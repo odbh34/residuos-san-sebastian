@@ -1,5 +1,7 @@
+/** Turno de recolección: mañana, tarde o noche. */
 export type Shift = 'morning' | 'afternoon' | 'night';
 
+/** Representa una zona de recolección en el frontend. */
 export interface Zone {
   id: string;
   number: number;

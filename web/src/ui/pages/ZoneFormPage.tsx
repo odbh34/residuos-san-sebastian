@@ -5,6 +5,7 @@ import { getAllZones, getZoneById, createZone, updateZone } from '../../applicat
 import type { CreateZoneDto } from '../../application/ports/IZoneRepository';
 import type { Zone } from '../../domain/zone';
 import { ZonePolygonMap } from '../components/ZonePolygonMap';
+import { SHIFT_LABEL } from '../map-constants';
 
 const DAYS_OF_WEEK = [
   { value: 'Lunes', label: 'Lunes' },
@@ -16,6 +17,8 @@ const DAYS_OF_WEEK = [
   { value: 'Domingo', label: 'Domingo' },
 ] as const;
 
+/** Según la hora (formato 24h), asigna el turno:
+ *  5-11 → mañana, 12-17 → tarde, 18-4 → noche. */
 function getShiftFromTime(time: string): 'morning' | 'afternoon' | 'night' {
   if (!time) return 'morning';
   const hour = parseInt(time.split(':')[0], 10);
@@ -24,16 +27,12 @@ function getShiftFromTime(time: string): 'morning' | 'afternoon' | 'night' {
   return 'night';
 }
 
-const SHIFT_LABEL: Record<string, string> = {
-  morning: 'Mañana',
-  afternoon: 'Tarde',
-  night: 'Noche',
-};
-
+/** Convierte un string de días separados por coma en un arreglo. */
 function parseDaysString(days: string): string[] {
   return days.split(',').map((d) => d.trim()).filter(Boolean);
 }
 
+/** Une un arreglo de días en un string separado por coma. */
 function daysToString(days: string[]): string {
   return days.join(', ');
 }
@@ -266,7 +265,7 @@ export function ZoneFormPage() {
               <label className="form-label">Turno</label>
               <div className="mt-2">
                 <span className={`badge shift-badge--${form.shift}`}>
-                  {SHIFT_LABEL[form.shift] ?? form.shift}
+                  {SHIFT_LABEL[form.shift]}
                 </span>
               </div>
               <p className="form-hint">Se calcula automáticamente según la hora.</p>

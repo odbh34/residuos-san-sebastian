@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
-
-const CENTER: [number, number] = [-13.5350, -71.9147];
+import { CENTER, TILE_URL, ATTRIBUTION } from '../map-constants';
 
 interface ZonePolygonMapProps {
   geometry: Record<string, unknown> | null;
@@ -10,12 +9,15 @@ interface ZonePolygonMapProps {
   readonly?: boolean;
 }
 
+/** Si el objeto es un Feature de GeoJSON, extrae solo la geometría.
+ *  Si ya es una geometría directa, la devuelve sin cambios. */
 const getGeometry = (g: Record<string, unknown> | null): Record<string, unknown> | null => {
   if (!g) return null;
   if (g.type === 'Feature') return (g as any).geometry as Record<string, unknown>;
   return g;
 };
 
+/** Configura los controles de dibujo (leaflet-draw). Permite dibujar, editar o borrar un polígono y notifica los cambios al formulario. */
 function DrawControl({ geometry, onChange, readonly }: ZonePolygonMapProps) {
   const map = useMap();
   const drawnRef = useRef<L.FeatureGroup | null>(null);
@@ -131,14 +133,12 @@ function DrawControl({ geometry, onChange, readonly }: ZonePolygonMapProps) {
   return null;
 }
 
+/** Renderiza el mapa con el control para dibujar polígonos. Si está en modo solo lectura, no muestra el control de dibujo. */
 export function ZonePolygonMap(props: ZonePolygonMapProps) {
   return (
     <div className="zone-polygon-map">
       <MapContainer center={CENTER} zoom={14} className="zone-polygon-map-container">
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        />
+        <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
         <DrawControl {...props} />
       </MapContainer>
       {!props.readonly && (

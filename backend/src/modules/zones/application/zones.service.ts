@@ -24,16 +24,35 @@ export class ZonesService {
     private readonly auditService: AuditService,
   ) {}
 
+  /** Devuelve todas las zonas ordenadas por número. */
   findAll(): Promise<Zone[]> {
     return this.zoneRepository.findAll();
   }
 
+  /** Busca una zona por su ID. Lanza error si no existe. */
   async findById(id: string): Promise<Zone> {
     const zone = await this.zoneRepository.findById(id);
     if (!zone) throw new NotFoundException('Zona no encontrada');
     return zone;
   }
 
+  /** Revisa si la zona tiene rutas pendientes o en progreso.
+   *  Si las tiene, lanza un error y no permite modificar ni eliminar la zona. */
+  private async checkActiveRoutes(zoneId: string, zoneName: string): Promise<void> {
+    const routes = await this.routeRepository.findByZoneId(zoneId);
+    const active = routes.filter(
+      (r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS,
+    );
+    if (active.length > 0) {
+      const names = active.map((r) => `"${r.name}"`).join(', ');
+      throw new ConflictException(
+        `No se puede modificar la zona "${zoneName}" porque tiene rutas activas: ${names}. ` +
+          'Finaliza o cancela las rutas antes de continuar.',
+      );
+    }
+  }
+
+  /** Crea una zona. Verifica que el número no esté repetido y registra auditoría. */
   async create(dto: CreateZoneDto, changedBy?: string): Promise<Zone> {
     const existing = await this.zoneRepository.findByNumber(dto.number);
     if (existing)
@@ -57,6 +76,7 @@ export class ZonesService {
     return zone;
   }
 
+  /** Actualiza los datos de una zona. Si cambió el horario, valida que no tenga rutas activas. Registra auditoría de los cambios. */
   async update(id: string, dto: UpdateZoneDto, changedBy?: string): Promise<Zone> {
     const zone = await this.zoneRepository.findById(id);
     if (!zone) throw new NotFoundException('Zona no encontrada');
@@ -73,19 +93,7 @@ export class ZonesService {
       (dto.shift !== undefined && dto.shift !== zone.shift);
 
     if (scheduleChanged) {
-      const activeRoutes = await this.routeRepository.findByZoneId(id);
-      const hasActive = activeRoutes.some(
-        (r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS,
-      );
-      if (hasActive) {
-        const routeNames = activeRoutes
-          .filter((r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS)
-          .map((r) => `"${r.name}"`)
-          .join(', ');
-        throw new ConflictException(
-          `No se puede cambiar el horario de la zona "${zone.name}" porque tiene rutas activas: ${routeNames}. Finaliza o cancela las rutas antes de modificar el horario.`,
-        );
-      }
+      await this.checkActiveRoutes(id, zone.name);
     }
 
     Object.assign(zone, dto);
@@ -127,24 +135,12 @@ export class ZonesService {
     return updated;
   }
 
-  async delete(id: string, changedBy?: string): Promise<void> {
+  /** Elimina una zona. Valida que no tenga rutas activas, registra auditoría y la borra de la base de datos. */
+  async remove(id: string, changedBy?: string): Promise<void> {
     const zone = await this.zoneRepository.findById(id);
     if (!zone) throw new NotFoundException('Zona no encontrada');
 
-    const activeRoutes = await this.routeRepository.findByZoneId(id);
-    const hasActive = activeRoutes.some(
-      (r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS,
-    );
-    if (hasActive) {
-      const routeNames = activeRoutes
-        .filter((r) => r.status === RouteStatus.PENDING || r.status === RouteStatus.IN_PROGRESS)
-        .map((r) => `"${r.name}"`)
-        .join(', ');
-      throw new ConflictException(
-        `No se puede eliminar la zona porque tiene rutas activas: ${routeNames}. ` +
-          `Finaliza o elimina las rutas pendientes antes de eliminar la zona.`,
-      );
-    }
+    await this.checkActiveRoutes(id, zone.name);
 
     await this.auditService.log({
       entityType: 'zone',

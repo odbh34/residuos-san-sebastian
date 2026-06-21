@@ -1,36 +1,46 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { zoneRepository } from '../../infrastructure/repositories';
+import { zoneRepository, routeRepository } from '../../infrastructure/repositories';
 import { getAllZones } from '../../application/use-cases/zone.use-cases';
+import { getAllRoutes } from '../../application/use-cases/route.use-cases';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { ZoneGeoLayer } from '../components/ZoneGeoLayer';
 import type { Zone } from '../../domain/zone';
-
-const CENTER: [number, number] = [-13.5350, -71.9147];
-
-const SHIFT_LABEL: Record<string, string> = {
-  morning: 'Mañana',
-  afternoon: 'Tarde',
-  night: 'Noche',
-};
+import type { Route } from '../../domain/route';
+import { CENTER, TILE_URL, ATTRIBUTION, SHIFT_LABEL } from '../map-constants';
 
 const fetchAllZones = getAllZones(zoneRepository);
+const fetchAllRoutes = getAllRoutes(routeRepository);
 
 export function ZonesMapPage() {
   const [zones, setZones] = useState<Zone[]>([]);
+  const [routes, setRoutes] = useState<Route[]>([]);
   const [selected, setSelected] = useState<Zone | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const load = async () => {
-      const data = await fetchAllZones();
-      setZones(data);
+      const [zoneData, routeData] = await Promise.all([fetchAllZones(), fetchAllRoutes()]);
+      setZones(zoneData);
+      setRoutes(routeData);
       setLoading(false);
     };
     void load();
   }, []);
 
+  /** Rutas activas (pendientes o en progreso) agrupadas por zona. */
+  const activeRoutesByZone = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const r of routes) {
+      if ((r.status === 'pending' || r.status === 'in_progress') && r.zoneId) {
+        map[r.zoneId] = (map[r.zoneId] ?? 0) + 1;
+      }
+    }
+    return map;
+  }, [routes]);
+
+  /** Selecciona o deselecciona una zona del listado al hacer clic en el mapa o en la lista lateral. */
   const handleZoneClick = useCallback((zone: Zone) => {
     setSelected((prev) => (prev?.id === zone.id ? null : zone));
   }, []);
@@ -60,12 +70,9 @@ export function ZonesMapPage() {
             <div className="map-loading">Cargando mapa...</div>
           ) : (
             <MapContainer center={CENTER} zoom={13} style={{ height: '100%', width: '100%' }}>
-              <TileLayer
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              />
+              <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
               {zonesWithGeom.length > 0 && (
-                <ZoneGeoLayer zones={zonesWithGeom} onZoneClick={handleZoneClick} />
+                <ZoneGeoLayer zones={zonesWithGeom} onZoneClick={handleZoneClick} activeRoutesByZone={activeRoutesByZone} />
               )}
             </MapContainer>
           )}
@@ -95,7 +102,7 @@ export function ZonesMapPage() {
                         <div className="zone-item-meta">
                           <span>{SHIFT_LABEL[zone.shift]}</span>
                           <span className="dot-sep">·</span>
-                          <span>{zone.neighborhoods.length} barrio(s)</span>
+                          <span>{activeRoutesByZone[zone.id] ?? 0} ruta(s)</span>
                         </div>
                       </div>
                     </div>
@@ -126,6 +133,10 @@ export function ZonesMapPage() {
                 <div className="zone-detail-row">
                   <span className="zone-detail-label">Barrios</span>
                   <span className="zone-detail-value">{selected.neighborhoods.length}</span>
+                </div>
+                <div className="zone-detail-row">
+                  <span className="zone-detail-label">Rutas activas</span>
+                  <span className="zone-detail-value">{activeRoutesByZone[selected.id] ?? 0}</span>
                 </div>
               </div>
             </div>

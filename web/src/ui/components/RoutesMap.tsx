@@ -3,8 +3,7 @@ import { MapContainer, TileLayer, Marker, Polyline, Popup } from 'react-leaflet'
 import L from 'leaflet';
 import type { Route } from '../../domain/route';
 import type { RouteStop } from '../../domain/route-stop';
-
-const CENTER: [number, number] = [-13.5350, -71.9147];
+import { CENTER, TILE_URL, ATTRIBUTION } from '../map-constants';
 
 const ROUTE_COLORS = [
   '#ef4444', '#3b82f6', '#22c55e', '#f59e0b',
@@ -31,10 +30,7 @@ interface RoutesMapProps {
 export function RoutesMap({ routes, routeStops, onRouteClick }: RoutesMapProps) {
   return (
     <MapContainer center={CENTER} zoom={13} style={{ height: '100%', width: '100%' }}>
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      />
+      <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
 
       {routes.map((route, i) => {
         const stops = routeStops[route.id] ?? [];

@@ -7,6 +7,7 @@ import { ZonesController } from './infrastructure/zones.controller';
 import { ZONE_REPOSITORY } from './domain/zone.repository.interface';
 import { RoutesModule } from '../routes/routes.module';
 
+/** Módulo de zonas. Importa RoutesModule para validar dependencias con rutas. */
 @Module({
   imports: [TypeOrmModule.forFeature([Zone]), RoutesModule],
   providers: [

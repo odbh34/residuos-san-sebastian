@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import L from 'leaflet'
-;(window as any).L = L
+;((window as unknown as { L: typeof L }).L = L)
 import 'leaflet-draw/dist/leaflet.draw.js'
 import './styles/main.scss'
 import 'leaflet/dist/leaflet.css'

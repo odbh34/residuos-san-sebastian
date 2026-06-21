@@ -1,5 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
+/** Crea la tabla audit_logs con sus índices para el módulo de auditoría. */
 export class CreateAuditLogTable1783000000000 implements MigrationInterface {
   name = 'CreateAuditLogTable1783000000000';
 

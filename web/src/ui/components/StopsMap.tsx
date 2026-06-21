@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import type { RouteStop } from '../../domain/route-stop';
+import { CENTER, TILE_URL, ATTRIBUTION } from '../map-constants';
 
-const CENTER: [number, number] = [-13.5350, -71.9147];
-
+/** Verifica si un punto está dentro de un polígono (algoritmo ray-casting).
+ *  El polígono se pasa como pares de coordenadas [latitud, longitud]. */
 function pointInPolygon(lat: number, lng: number, polygon: number[][]): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -17,6 +18,8 @@ function pointInPolygon(lat: number, lng: number, polygon: number[][]): boolean 
   return inside;
 }
 
+/** Convierte un polígono de GeoJSON (formato [longitud, latitud])
+ *  al formato que Leaflet usa ( [latitud, longitud] ). */
 function getPolygonLatLngs(geometry: Record<string, unknown> | null): number[][] | null {
   if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) return null;
   const coords = (geometry.coordinates as number[][][])[0];
@@ -24,6 +27,7 @@ function getPolygonLatLngs(geometry: Record<string, unknown> | null): number[][]
   return coords.map(([lng, lat]) => [lat, lng]);
 }
 
+/** Crea un ícono circular numerado para marcar las paradas en el mapa. */
 const numberedIcon = (order: number) =>
   L.divIcon({
     html: `<div style="width:28px;height:28px;border-radius:50%;background:#2D6A2D;color:#fff;
@@ -40,6 +44,7 @@ interface ClickHandlerProps {
   onAdd: (lat: number, lng: number) => void;
 }
 
+/** Captura los clics en el mapa cuando está en modo edición y agrega una parada en esa posición. */
 function ClickHandler({ editMode, adding, onAdd }: ClickHandlerProps) {
   useMapEvents({
     click(e) {
@@ -50,6 +55,7 @@ function ClickHandler({ editMode, adding, onAdd }: ClickHandlerProps) {
   return null;
 }
 
+/** Dibuja el polígono de la zona como fondo en el mapa de paradas. */
 function ZoneBackground({ geometry }: { geometry: Record<string, unknown> | null }) {
   const map = useMap();
   const layerRef = useRef<L.Polygon | null>(null);
@@ -127,10 +133,7 @@ export function StopsMap({ stops, editMode, onAddStop, onDeleteStop, zoneGeometr
           zoom={14}
           style={{ height: '100%', width: '100%', cursor: editMode ? 'crosshair' : '' }}
         >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          />
+          <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
           <ZoneBackground geometry={zoneGeometry ?? null} />
           <ClickHandler editMode={editMode} adding={adding} onAdd={handleAdd} />
           {stops.length >= 2 && (

@@ -251,6 +251,7 @@ const ZONES: ZoneSeed[] = [
   },
 ];
 
+/** Crea las 17 zonas de recolección en la base de datos si no existen. */
 async function seedZones() {
   console.log('Conectando a la base de datos...');
   await AppDataSource.initialize();

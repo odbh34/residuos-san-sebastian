@@ -6,12 +6,14 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+/** Turno de recolección: mañana, tarde o noche. */
 export enum Shift {
   MORNING = 'morning',
   AFTERNOON = 'afternoon',
   NIGHT = 'night',
 }
 
+/** Representa una zona de recolección en la base de datos (tabla "zones"). */
 @Entity('zones')
 export class Zone {
   @PrimaryGeneratedColumn('uuid')

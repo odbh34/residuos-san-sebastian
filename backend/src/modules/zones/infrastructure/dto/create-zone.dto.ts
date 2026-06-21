@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { Shift } from '../../domain/zone.entity';
 
+/** Datos necesarios para crear una zona. Incluye validación automática con class-validator. */
 export class CreateZoneDto {
   @IsInt()
   @Min(1)

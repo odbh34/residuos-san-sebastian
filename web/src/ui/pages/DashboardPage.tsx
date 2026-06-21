@@ -18,6 +18,8 @@ export function DashboardPage() {
   const [zones, setZones] = useState<Zone[]>([]);
   const [operators, setOperators] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [zonePage, setZonePage] = useState(0);
+  const ZONES_PER_PAGE = 5;
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -62,6 +64,9 @@ export function DashboardPage() {
   const routesPerZone = useMemo(() => {
     return zones.map((zone) => ({ ...zone, count: routes.filter((r) => r.zoneId === zone.id).length }));
   }, [zones, routes]);
+
+  const totalPages = Math.ceil(routesPerZone.length / ZONES_PER_PAGE);
+  const currentZones = routesPerZone.slice(zonePage * ZONES_PER_PAGE, (zonePage + 1) * ZONES_PER_PAGE);
 
   const upcomingRoutes = useMemo(() => {
     return routes.filter((r) => r.status !== 'completed').slice(0, 4);
@@ -270,12 +275,27 @@ export function DashboardPage() {
           <div className="zones-card">
             <h3 className="zones-title">Cobertura por Zonas</h3>
             <div>
-              {routesPerZone.map((zone) => (
+              {currentZones.map((zone) => (
                 <div key={zone.id} className="zone-row">
                   <span className="zone-name">{zone.name}</span>
                   <span className="zone-count">{zone.count} {zone.count === 1 ? 'ruta' : 'rutas'}</span>
                 </div>
               ))}
+              {routesPerZone.length > ZONES_PER_PAGE && (
+                <div className="zone-pagination">
+                  <button
+                    onClick={() => setZonePage((p) => Math.max(0, p - 1))}
+                    disabled={zonePage === 0}
+                    className="zone-page-btn"
+                  >←</button>
+                  <span className="zone-page-indicator">{zonePage + 1}/{totalPages}</span>
+                  <button
+                    onClick={() => setZonePage((p) => Math.min(totalPages - 1, p + 1))}
+                    disabled={zonePage >= totalPages - 1}
+                    className="zone-page-btn"
+                  >→</button>
+                </div>
+              )}
             </div>
           </div>
         </div>

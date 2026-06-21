@@ -2,7 +2,8 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { zoneRepository } from '../../infrastructure/repositories';
 import { getAllZones, deleteZone } from '../../application/use-cases/zone.use-cases';
-import type { Zone } from '../../domain/zone';
+import type { Zone, Shift } from '../../domain/zone';
+import { SHIFT_LABEL } from '../map-constants';
 
 const fetchZones = getAllZones(zoneRepository);
 const removeZone = deleteZone(zoneRepository);
@@ -12,7 +13,7 @@ export function ZonesPage() {
   const [loading, setLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [shiftFilter, setShiftFilter] = useState<string>('all');
+  const [shiftFilter, setShiftFilter] = useState<Shift | 'all'>('all');
 
   const [flash, setFlash] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -35,6 +36,7 @@ export function ZonesPage() {
     void load();
   }, [load]);
 
+  /** Muestra un mensaje flotante por unos segundos (verde para éxito, rojo para error). */
   const showFlash = (text: string, type: 'success' | 'error' = 'success') => {
     setFlash({ text, type });
     setTimeout(() => setFlash(null), 4000);
@@ -52,6 +54,7 @@ export function ZonesPage() {
     }
   }, [location.state]);
 
+  /** Pide confirmación y elimina una zona. Actualiza la lista sin recargar la página. */
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`¿Eliminar la zona "${name}"? Esta acción no se puede deshacer.`)) return;
     try {
@@ -73,12 +76,6 @@ export function ZonesPage() {
       return matchesSearch && matchesShift;
     });
   }, [zones, searchTerm, shiftFilter]);
-
-  const shiftLabel: Record<string, string> = {
-    morning: 'Mañana',
-    afternoon: 'Tarde',
-    night: 'Noche',
-  };
 
   return (
     <div className="zones-page">
@@ -128,7 +125,7 @@ export function ZonesPage() {
               />
             </div>
             <div className="filter-select-wrap">
-              <select value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value)} className="form-select">
+               <select value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value as Shift | 'all')} className="form-select">
                 <option value="all">Todos los turnos</option>
                 <option value="morning">Mañana</option>
                 <option value="afternoon">Tarde</option>
@@ -185,7 +182,7 @@ export function ZonesPage() {
                       <td className="table-cell text-gray-600 font-medium">{zone.collectionTime}</td>
                       <td className="table-cell">
                         <span className={`badge shift-badge--${zone.shift}`}>
-                          {shiftLabel[zone.shift] ?? zone.shift}
+                          {SHIFT_LABEL[zone.shift]}
                         </span>
                       </td>
                       <td className="table-cell">

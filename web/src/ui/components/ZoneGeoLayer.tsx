@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { Zone } from '../../domain/zone';
+import { SHIFT_LABEL } from '../map-constants';
 
 interface ZoneGeoLayerProps {
   zones: Zone[];
   onZoneClick?: (zone: Zone) => void;
+  activeRoutesByZone?: Record<string, number>;
 }
 
 const PALETTE = [
@@ -15,7 +17,9 @@ const PALETTE = [
   '#15803d', '#831843',
 ];
 
-export function ZoneGeoLayer({ zones, onZoneClick }: ZoneGeoLayerProps) {
+/** Dibuja todas las zonas en el mapa. Cada zona se pinta con un color distinto.
+ *  Al hacer clic en una zona se muestra un popup con su información y se ejecuta onZoneClick si está definido. */
+export function ZoneGeoLayer({ zones, onZoneClick, activeRoutesByZone }: ZoneGeoLayerProps) {
   const map = useMap();
   const layerRef = useRef<L.GeoJSON | null>(null);
 
@@ -56,7 +60,8 @@ export function ZoneGeoLayer({ zones, onZoneClick }: ZoneGeoLayerProps) {
                 <div style="margin-top:0.375rem;font-size:0.8rem;color:#374151">
                   <div>Días: ${zone.collectionDays}</div>
                   <div>Horario: ${zone.collectionTime}</div>
-                  <div>Turno: ${zone.shift === 'morning' ? 'Mañana' : zone.shift === 'afternoon' ? 'Tarde' : 'Noche'}</div>
+                  <div>Turno: ${SHIFT_LABEL[zone.shift]}</div>
+                  <div>Rutas activas: ${activeRoutesByZone?.[zone.id] ?? 0}</div>
                 </div>
               </div>
             `);

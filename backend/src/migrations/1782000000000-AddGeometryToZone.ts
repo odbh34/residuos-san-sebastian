@@ -1,5 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
+/** Agrega la columna "geometry" (jsonb) a la tabla zones para almacenar polígonos GeoJSON. */
 export class AddGeometryToZone1782000000000 implements MigrationInterface {
   name = 'AddGeometryToZone1782000000000';
 

@@ -198,6 +198,7 @@ const PATCHES: ZonePatch[] = [
   },
 ];
 
+/** Asigna polígonos GeoJSON aproximados a cada zona existente. */
 async function patchZoneGeometries() {
   console.log('Conectando a la base de datos...');
   await AppDataSource.initialize();
