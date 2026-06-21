@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from 'react-leaflet';
+import { useEffect, useRef, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import type { RouteStop } from '../../domain/route-stop';
 
@@ -31,14 +31,51 @@ function ClickHandler({ editMode, adding, onAdd }: ClickHandlerProps) {
   return null;
 }
 
+function ZoneBackground({ geometry }: { geometry: Record<string, unknown> | null }) {
+  const map = useMap();
+  const layerRef = useRef<L.Polygon | null>(null);
+
+  useEffect(() => {
+    if (layerRef.current) {
+      map.removeLayer(layerRef.current);
+      layerRef.current = null;
+    }
+
+    const geo = geometry;
+    if (!geo || (geo.type !== 'Polygon' && geo.type !== 'MultiPolygon')) return;
+
+    const coords = (geo.coordinates as number[][][])[0];
+    const latlngs = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+    const polygon = L.polygon(latlngs, {
+      color: '#2563eb',
+      weight: 2,
+      opacity: 0.5,
+      fillColor: '#2563eb',
+      fillOpacity: 0.05,
+    });
+    polygon.addTo(map);
+    layerRef.current = polygon;
+
+    return () => {
+      if (layerRef.current) {
+        map.removeLayer(layerRef.current);
+        layerRef.current = null;
+      }
+    };
+  }, [geometry, map]);
+
+  return null;
+}
+
 interface StopsMapProps {
   stops: RouteStop[];
   editMode: boolean;
   onAddStop: (lat: number, lng: number) => Promise<void>;
   onDeleteStop: (stopId: string) => Promise<void>;
+  zoneGeometry?: Record<string, unknown> | null;
 }
 
-export function StopsMap({ stops, editMode, onAddStop, onDeleteStop }: StopsMapProps) {
+export function StopsMap({ stops, editMode, onAddStop, onDeleteStop, zoneGeometry }: StopsMapProps) {
   const [adding, setAdding] = useState(false);
 
   const handleAdd = async (lat: number, lng: number) => {
@@ -64,6 +101,7 @@ export function StopsMap({ stops, editMode, onAddStop, onDeleteStop }: StopsMapP
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
+          <ZoneBackground geometry={zoneGeometry ?? null} />
           <ClickHandler editMode={editMode} adding={adding} onAdd={handleAdd} />
           {stops.length >= 2 && (
             <Polyline positions={polylinePositions} color="#2D6A2D" weight={3} opacity={0.8} />

@@ -1,0 +1,29 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  AUDIT_LOG_REPOSITORY,
+  type IAuditLogRepository,
+} from '../domain/audit-log.repository.interface';
+
+@Injectable()
+export class AuditService {
+  constructor(
+    @Inject(AUDIT_LOG_REPOSITORY)
+    private readonly repository: IAuditLogRepository,
+  ) {}
+
+  async log(params: {
+    entityType: string;
+    entityId: string;
+    action: 'CREATE' | 'UPDATE' | 'DELETE';
+    changes?: Record<string, unknown> | null;
+    changedBy?: string | null;
+  }): Promise<void> {
+    await this.repository.create({
+      entityType: params.entityType,
+      entityId: params.entityId,
+      action: params.action,
+      changes: params.changes ?? null,
+      changedBy: params.changedBy ?? null,
+    });
+  }
+}

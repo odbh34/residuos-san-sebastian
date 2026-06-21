@@ -286,7 +286,7 @@ export function RouteFormPage() {
 
               <div>
                 <h3 className="stops-title">Paradas de la ruta ({stops.length})</h3>
-                <StopsMap stops={stops} editMode onAddStop={handleAddStop} onDeleteStop={handleDeleteStop} />
+                <StopsMap stops={stops} editMode onAddStop={handleAddStop} onDeleteStop={handleDeleteStop} zoneGeometry={selectedZone?.geometry ?? null} />
               </div>
 
               <div className="form-actions">

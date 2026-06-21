@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { ZonesService } from '../application/zones.service';
@@ -35,22 +36,25 @@ export class ZonesController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  create(@Body() dto: CreateZoneDto) {
-    return this.zonesService.create(dto);
+  create(@Body() dto: CreateZoneDto, @Req() req: any) {
+    const userId = req.user.sub ?? req.user.id ?? req.user.userId;
+    return this.zonesService.create(dto, userId);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  update(@Param('id') id: string, @Body() dto: UpdateZoneDto) {
-    return this.zonesService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateZoneDto, @Req() req: any) {
+    const userId = req.user.sub ?? req.user.id ?? req.user.userId;
+    return this.zonesService.update(id, dto, userId);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
-  delete(@Param('id') id: string) {
-    return this.zonesService.delete(id);
+  delete(@Param('id') id: string, @Req() req: any) {
+    const userId = req.user.sub ?? req.user.id ?? req.user.userId;
+    return this.zonesService.delete(id, userId);
   }
 }
