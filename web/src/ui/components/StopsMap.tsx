@@ -1,9 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import type { RouteStop } from '../../domain/route-stop';
 
 const CENTER: [number, number] = [-13.5350, -71.9147];
+
+function pointInPolygon(lat: number, lng: number, polygon: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [yi, xi] = polygon[i];
+    const [yj, xj] = polygon[j];
+    if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function getPolygonLatLngs(geometry: Record<string, unknown> | null): number[][] | null {
+  if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) return null;
+  const coords = (geometry.coordinates as number[][][])[0];
+  if (!coords || coords.length < 3) return null;
+  return coords.map(([lng, lat]) => [lat, lng]);
+}
 
 const numberedIcon = (order: number) =>
   L.divIcon({
@@ -77,15 +96,26 @@ interface StopsMapProps {
 
 export function StopsMap({ stops, editMode, onAddStop, onDeleteStop, zoneGeometry }: StopsMapProps) {
   const [adding, setAdding] = useState(false);
+  const [outsideWarning, setOutsideWarning] = useState<string | null>(null);
 
-  const handleAdd = async (lat: number, lng: number) => {
+  const zoneLatLngs = useMemo(() => getPolygonLatLngs(zoneGeometry ?? null), [zoneGeometry]);
+
+  useEffect(() => {
+    setOutsideWarning(null);
+  }, [zoneGeometry]);
+
+  const handleAdd = useCallback(async (lat: number, lng: number) => {
     setAdding(true);
+    setOutsideWarning(null);
     try {
       await onAddStop(lat, lng);
+      if (zoneLatLngs && !pointInPolygon(lat, lng, zoneLatLngs)) {
+        setOutsideWarning('⚠️ Esta parada está fuera del polígono de la zona.');
+      }
     } finally {
       setAdding(false);
     }
-  };
+  }, [onAddStop, zoneLatLngs]);
 
   const polylinePositions: [number, number][] = stops.map((s) => [s.latitude, s.longitude]);
 
@@ -120,6 +150,12 @@ export function StopsMap({ stops, editMode, onAddStop, onDeleteStop, zoneGeometr
         <p className="text-xs text-gray-500 flex items-center gap-1">
           <span className="inline-block w-2 h-2 rounded-full bg-green-700" />
           {adding ? 'Agregando parada...' : 'Haz clic en el mapa para agregar una parada'}
+        </p>
+      )}
+
+      {outsideWarning && (
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {outsideWarning}
         </p>
       )}
 
