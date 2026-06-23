@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from '../application/auth.service';
 import { DniQueryService } from '../application/dni-query.service';
 import { RegisterDto } from './dto/register.dto';
@@ -14,6 +15,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Registrar nuevo usuario con zona (HU-01, HU-02)' })
   @ApiResponse({ status: 201, description: 'Usuario registrado, devuelve JWT' })
   @ApiResponse({ status: 409, description: 'Correo ya registrado' })

@@ -20,6 +20,7 @@ import '../domain/use_cases/delete_notification.dart';
 import '../domain/use_cases/get_zones.dart';
 import '../domain/use_cases/register_user.dart';
 import '../domain/use_cases/query_dni.dart';
+import '../domain/use_cases/update_user_zone.dart';
 
 class ServiceLocator {
   ServiceLocator._();
@@ -40,6 +41,7 @@ class ServiceLocator {
   static late final GetZones getZones;
   static late final RegisterUser registerUser;
   static late final QueryDni queryDni;
+  static late final UpdateUserZone updateUserZone;
 
   static void setup() {
     final client = ApiClient();
@@ -67,5 +69,6 @@ class ServiceLocator {
     getZones = GetZones(zoneRepo);
     registerUser = RegisterUser(authRepo);
     queryDni = QueryDni(authRepo);
+    updateUserZone = UpdateUserZone(authRepo);
   }
 }

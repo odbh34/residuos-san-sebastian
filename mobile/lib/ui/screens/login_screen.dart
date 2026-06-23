@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (response.user.role == UserRole.operator) {
           Navigator.pushReplacementNamed(context, '/my-route');
         } else {
-          Navigator.pushReplacementNamed(context, '/');
+          Navigator.pushReplacementNamed(context, '/dashboard');
         }
       }
     } catch (e) {

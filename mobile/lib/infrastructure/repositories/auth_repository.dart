@@ -18,6 +18,8 @@ class AuthRepository implements IAuthRepository {
       id: response.user.id,
       name: response.user.name,
       role: response.user.role.name,
+      email: response.user.email,
+      zone: response.user.zone,
     );
     return response;
   }
@@ -35,11 +37,12 @@ class AuthRepository implements IAuthRepository {
     return User(
       id: info['id']!,
       name: info['name'] ?? '',
-      email: '',
+      email: info['email'] ?? '',
       role: UserRole.values.firstWhere(
         (e) => e.name == info['role'],
         orElse: () => UserRole.operator,
       ),
+      zone: info['zone'],
     );
   }
 
@@ -56,7 +59,6 @@ class AuthRepository implements IAuthRepository {
       'email': email,
       'password': password,
       if (zone != null) 'zone': zone,
-      if (dni != null) 'dni': dni,
       'role': 'citizen',
     });
     final response = LoginResponse.fromJson(data as Map<String, dynamic>);
@@ -65,6 +67,8 @@ class AuthRepository implements IAuthRepository {
       id: response.user.id,
       name: response.user.name,
       role: response.user.role.name,
+      email: response.user.email,
+      zone: response.user.zone,
     );
     return response;
   }
@@ -74,4 +78,12 @@ class AuthRepository implements IAuthRepository {
     final data = await _client.get('/auth/dni/$dni');
     return Map<String, dynamic>.from(data as Map);
   }
+
+  @override
+  Future<void> updateZone(String userId, String zone) async {
+    final token = await _storage.getToken();
+    await _client.patch('/users/me/zone', token: token, body: {'zone': zone});
+    await _storage.saveZone(zone);
+  }
+
 }

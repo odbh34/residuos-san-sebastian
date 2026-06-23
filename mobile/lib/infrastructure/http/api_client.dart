@@ -26,10 +26,11 @@ class ApiClient {
     return _handleResponse(res);
   }
 
-  Future<dynamic> patch(String path, {String? token}) async {
+  Future<dynamic> patch(String path, {String? token, Map<String, dynamic>? body}) async {
     final res = await http.patch(
       Uri.parse('$baseUrl$path'),
       headers: _headers(token),
+      body: body != null ? jsonEncode(body) : null,
     );
     return _handleResponse(res);
   }

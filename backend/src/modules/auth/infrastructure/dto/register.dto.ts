@@ -19,9 +19,9 @@ export class RegisterDto {
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'contraseña123', minLength: 6 })
+  @ApiProperty({ example: 'MiContraseña1', minLength: 8 })
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   password: string;
 
   @ApiProperty({ enum: UserRole, default: UserRole.CITIZEN, required: false })

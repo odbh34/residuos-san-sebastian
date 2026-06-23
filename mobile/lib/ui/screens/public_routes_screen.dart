@@ -8,8 +8,17 @@ import '../shared/route_card.dart';
 import '../widgets/error_widget.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/custom_tab_selector.dart';
+import '../widgets/app_drawer.dart';
 import '../map/routes_map.dart';
 
+/// Pantalla pública de horarios de rutas de recolección.
+///
+/// Muestra las rutas programadas en vista de lista o mapa, con filtros
+/// por fecha (hoy / esta semana / este mes).
+///
+/// Cuando el usuario está autenticado, muestra el [AppDrawer] con el
+/// menú hamburguesa y el botón de cerrar sesión. Cuando no, muestra
+/// un botón de iniciar sesión.
 class PublicRoutesScreen extends StatefulWidget {
   const PublicRoutesScreen({super.key});
 
@@ -79,32 +88,19 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.fondoPantalla,
+      // Drawer solo visible para usuarios autenticados
+      drawer: _currentUser != null
+          ? AppDrawer(user: _currentUser, currentRoute: '/')
+          : null,
       appBar: AppBar(
         backgroundColor: AppColors.verdePrimario,
         elevation: 0,
         foregroundColor: Colors.white,
-        title: Row(
-          children: [
-            const Icon(Icons.local_shipping_outlined, color: Colors.white, size: 24),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Rutas de recolección',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-                Text(
-                  'Municipalidad de San Sebastián',
-                  style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.6)),
-                ),
-              ],
-            ),
-          ],
-        ),
+        title: const Text('Rutas de recolección'),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh, color: Colors.white)),
           if (_currentUser == null)
+            // Usuario anónimo: botón para iniciar sesión
             IconButton(
               onPressed: () async {
                 await Navigator.pushNamed(context, '/login');
@@ -114,16 +110,13 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
               tooltip: 'Iniciar sesión',
             )
           else ...[
+            // Operador: acceso directo a su ruta asignada
             if (_currentUser!.role == UserRole.operator)
               IconButton(
                 onPressed: () => Navigator.pushNamed(context, '/my-route'),
                 icon: const Icon(Icons.dashboard_outlined, color: Colors.white),
                 tooltip: 'Mi ruta',
               ),
-            Text(
-              _currentUser!.name.split(' ')[0],
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-            ),
             IconButton(
               onPressed: _logout,
               icon: const Icon(Icons.logout, color: Colors.white),

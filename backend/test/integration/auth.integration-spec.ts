@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -10,6 +10,7 @@ import { DataSource } from 'typeorm';
 import { AuthController } from '../../src/modules/auth/infrastructure/auth.controller';
 import { AuthService } from '../../src/modules/auth/application/auth.service';
 import { JwtStrategy } from '../../src/modules/auth/infrastructure/jwt.strategy';
+import { DniQueryService } from '../../src/modules/auth/application/dni-query.service';
 import { UsersModule } from '../../src/modules/users/users.module';
 import { User } from '../../src/modules/users/domain/user.entity';
 import { Zone } from '../../src/modules/zones/domain/zone.entity';
@@ -42,10 +43,11 @@ describe('Auth (integration)', () => {
         }),
       ],
       controllers: [AuthController],
-      providers: [AuthService, JwtStrategy],
+      providers: [AuthService, DniQueryService, JwtStrategy],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
   });
 
@@ -75,6 +77,15 @@ describe('Auth (integration)', () => {
       expect(res.body.access_token).toBeDefined();
       expect(res.body.user.email).toBe('juan@example.com');
       expect(res.body.user.role).toBe('citizen');
+    });
+
+    it('debe retornar 400 si la contraseña tiene menos de 8 caracteres', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send({ ...validUser, password: 'abc123' })
+        .expect(400);
+
+      expect(res.body.message).toBeDefined();
     });
 
     it('debe retornar 409 si el email ya está registrado', async () => {

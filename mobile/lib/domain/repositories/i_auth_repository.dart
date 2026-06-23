@@ -13,4 +13,5 @@ abstract interface class IAuthRepository {
     String? dni,
   });
   Future<Map<String, dynamic>> queryDni(String dni);
+  Future<void> updateZone(String userId, String zone);
 }
