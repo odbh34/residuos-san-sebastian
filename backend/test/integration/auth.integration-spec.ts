@@ -31,7 +31,7 @@ describe('Auth (integration)', () => {
           port: Number(process.env.DB_PORT) ?? 5432,
           username: process.env.DB_USER ?? 'residuos',
           password: process.env.DB_PASSWORD ?? 'residuos123',
-          database: process.env.DB_NAME ?? 'residuos_db',
+          database: process.env.TEST_DB_NAME ?? 'residuos_db_test',
           entities: [User, Zone, Route, RouteStop, Notification],
           synchronize: true,
         }),
@@ -55,6 +55,9 @@ describe('Auth (integration)', () => {
     await app.close();
   });
 
+  // Nota: usa una BD separada (residuos_db_test) para no afectar datos de desarrollo.
+  // Crealá con: CREATE DATABASE residuos_db_test;
+  // O configurala via TEST_DB_NAME en .env
   afterEach(async () => {
     const conn = app.get(DataSource);
     await conn.query('TRUNCATE TABLE users CASCADE');
