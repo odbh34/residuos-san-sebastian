@@ -6,6 +6,8 @@ import 'ui/screens/my_route_screen.dart';
 import 'ui/screens/register_screen.dart';
 import 'ui/screens/dashboard_screen.dart';
 import 'ui/screens/profile_screen.dart';
+import 'ui/screens/report_screen.dart';
+import 'ui/screens/historial_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +35,8 @@ class App extends StatelessWidget {
         '/register': (_) => const RegisterScreen(),
         '/dashboard': (_) => const DashboardScreen(),
         '/profile': (_) => const ProfileScreen(),
+        '/report': (_) => const ReportScreen(),
+        '/historial': (_) => const HistorialScreen(),
       },
     );
   }

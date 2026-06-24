@@ -5,6 +5,7 @@ import 'repositories/auth_repository.dart';
 import 'repositories/route_repository.dart';
 import 'repositories/route_stop_repository.dart';
 import 'repositories/notification_repository.dart';
+import 'repositories/report_repository.dart';
 import 'repositories/zone_repository.dart';
 import '../domain/use_cases/get_routes.dart';
 import '../domain/use_cases/get_my_route.dart';
@@ -42,6 +43,7 @@ class ServiceLocator {
   static late final RegisterUser registerUser;
   static late final QueryDni queryDni;
   static late final UpdateUserZone updateUserZone;
+  static late final ReportRepository reportRepo;
 
   static void setup() {
     final client = ApiClient();
@@ -54,6 +56,7 @@ class ServiceLocator {
     final routeStopRepo = RouteStopRepository(client);
     final authRepo = AuthRepository(client, storage);
     final zoneRepo = ZoneRepository(client);
+    reportRepo = ReportRepository(client, storage);
 
     getRoutes = GetRoutes(routeRepo);
     getMyRoute = GetMyRoute(routeRepo);

@@ -1,11 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 
 // Usar --dart-define-from-file=.env o definir variable en el IDE
 // Emulador: http://10.0.2.2:3000 | Físico: IP de tu PC
 const baseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000',
+  defaultValue: 'http://localhost:3000',
 );
 
 class ApiClient {
@@ -17,7 +18,11 @@ class ApiClient {
     return _handleResponse(res);
   }
 
-  Future<dynamic> post(String path, Map<String, dynamic> body, {String? token}) async {
+  Future<dynamic> post(
+    String path,
+    Map<String, dynamic> body, {
+    String? token,
+  }) async {
     final res = await http.post(
       Uri.parse('$baseUrl$path'),
       headers: _headers(token),
@@ -26,7 +31,11 @@ class ApiClient {
     return _handleResponse(res);
   }
 
-  Future<dynamic> patch(String path, {String? token, Map<String, dynamic>? body}) async {
+  Future<dynamic> patch(
+    String path, {
+    String? token,
+    Map<String, dynamic>? body,
+  }) async {
     final res = await http.patch(
       Uri.parse('$baseUrl$path'),
       headers: _headers(token),
@@ -47,6 +56,26 @@ class ApiClient {
     'Content-Type': 'application/json',
     if (token != null) 'Authorization': 'Bearer $token',
   };
+
+  Map<String, String> _authHeaders(String? token) => {
+    if (token != null) 'Authorization': 'Bearer $token',
+  };
+
+  Future<dynamic> multipartPost(
+    String path,
+    Map<String, String> fields,
+    String fileField,
+    File file, {
+    String? token,
+  }) async {
+    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
+    request.headers.addAll(_authHeaders(token));
+    request.fields.addAll(fields);
+    request.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+    final streamed = await request.send();
+    final res = await http.Response.fromStream(streamed);
+    return _handleResponse(res);
+  }
 
   dynamic _handleResponse(http.Response res) {
     final body = jsonDecode(res.body);

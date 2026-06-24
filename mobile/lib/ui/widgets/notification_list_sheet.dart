@@ -6,10 +6,7 @@ import '../shared/app_colors.dart';
 class NotificationListSheet extends StatefulWidget {
   final String userId;
 
-  const NotificationListSheet({
-    super.key,
-    required this.userId,
-  });
+  const NotificationListSheet({super.key, required this.userId});
 
   @override
   State<NotificationListSheet> createState() => _NotificationListSheetState();
@@ -73,7 +70,9 @@ class _NotificationListSheetState extends State<NotificationListSheet> {
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
@@ -84,7 +83,10 @@ class _NotificationListSheetState extends State<NotificationListSheet> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.notifications_outlined, color: AppColors.verdePrimario),
+                const Icon(
+                  Icons.notifications_outlined,
+                  color: AppColors.verdePrimario,
+                ),
                 const SizedBox(width: 8),
                 const Text(
                   'Notificaciones',
@@ -103,86 +105,104 @@ class _NotificationListSheetState extends State<NotificationListSheet> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _notifications.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.notifications_off_outlined,
-                                size: 48, color: Colors.grey.shade300),
-                            const SizedBox(height: 8),
-                            Text('Sin notificaciones',
-                                style: TextStyle(color: Colors.grey.shade400)),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.notifications_off_outlined,
+                          size: 48,
+                          color: Colors.grey.shade300,
                         ),
-                      )
-                    : ListView.builder(
-                        controller: scrollController,
-                        padding: const EdgeInsets.only(bottom: 20),
-                        itemCount: _notifications.length,
-                        itemBuilder: (_, i) {
-                          final n = _notifications[i];
-                          return Dismissible(
-                            key: Key(n.id),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              color: Colors.red.shade100,
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              child: const Icon(Icons.delete_outline, color: Colors.red),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Sin notificaciones',
+                          style: TextStyle(color: Colors.grey.shade400),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    controller: scrollController,
+                    padding: const EdgeInsets.only(bottom: 20),
+                    itemCount: _notifications.length,
+                    itemBuilder: (_, i) {
+                      final n = _notifications[i];
+                      return Dismissible(
+                        key: Key(n.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          color: Colors.red.shade100,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 20),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                          ),
+                        ),
+                        onDismissed: (_) => _delete(n.id),
+                        child: ListTile(
+                          onTap: n.isRead ? null : () => _markAsRead(n.id),
+                          leading: CircleAvatar(
+                            backgroundColor: n.isRead
+                                ? Colors.grey.shade200
+                                : AppColors.verdePrimario.withOpacity(0.2),
+                            radius: 20,
+                            child: Icon(
+                              _iconForType(n.type),
+                              color: n.isRead
+                                  ? Colors.grey
+                                  : AppColors.verdePrimario,
+                              size: 20,
                             ),
-                            onDismissed: (_) => _delete(n.id),
-                            child: ListTile(
-                              onTap: n.isRead ? null : () => _markAsRead(n.id),
-                              leading: CircleAvatar(
-                                backgroundColor: n.isRead
-                                    ? Colors.grey.shade200
-                                    : AppColors.verdePrimario.withOpacity(0.2),
-                                radius: 20,
-                                child: Icon(
-                                  _iconForType(n.type),
-                                  color: n.isRead ? Colors.grey : AppColors.verdePrimario,
-                                  size: 20,
-                                ),
-                              ),
-                              title: Text(
-                                n.title,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: n.isRead ? FontWeight.normal : FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: n.body != null
-                                  ? Text(
-                                      n.body!,
-                                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    )
-                                  : null,
-                              trailing: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _timeAgo(n.createdAt),
-                                    style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
+                          ),
+                          title: Text(
+                            n.title,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: n.isRead
+                                  ? FontWeight.normal
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: n.body != null
+                              ? Text(
+                                  n.body!,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade600,
                                   ),
-                                  if (!n.isRead) ...[
-                                    const SizedBox(height: 4),
-                                    Container(
-                                      width: 8,
-                                      height: 8,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.verdePrimario,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : null,
+                          trailing: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _timeAgo(n.createdAt),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey.shade400,
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                              if (!n.isRead) ...[
+                                const SizedBox(height: 4),
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.verdePrimario,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -197,6 +217,8 @@ class _NotificationListSheetState extends State<NotificationListSheet> {
         return Icons.play_arrow_outlined;
       case 'route_completed':
         return Icons.check_circle_outline;
+      case 'report_status_changed':
+        return Icons.report_problem_outlined;
       default:
         return Icons.notifications_outlined;
     }

@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { routeRepository, zoneRepository } from '../../infrastructure/repositories';
 import { getAllRoutes } from '../../application/use-cases/route.use-cases';
 import { getAllZones } from '../../application/use-cases/zone.use-cases';
+import type { Report } from '../../domain/report';
 import type { Route } from '../../domain/route';
 import type { Zone } from '../../domain/zone';
 import type { User } from '../../domain/user';
@@ -17,6 +18,7 @@ export function DashboardPage() {
   const [routes, setRoutes] = useState<Route[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
   const [operators, setOperators] = useState<User[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [zonePage, setZonePage] = useState(0);
   const ZONES_PER_PAGE = 5;
@@ -26,14 +28,16 @@ export function DashboardPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [routeData, zoneData, userRes] = await Promise.all([
+      const [routeData, zoneData, userRes, reportsRes] = await Promise.all([
         fetchRoutes(),
         fetchZones(),
         axiosClient.get<User[]>('/users'),
+        axiosClient.get<Report[]>('/reports'),
       ]);
       setRoutes(routeData);
       setZones(zoneData);
       setOperators(userRes.data.filter((u) => u.role === 'operator'));
+      setReports(reportsRes.data);
     } catch (err) {
       console.error('Error al cargar datos del dashboard:', err);
     } finally {
@@ -58,8 +62,12 @@ export function DashboardPage() {
     const inProgress = routes.filter((r) => r.status === 'in_progress').length;
     const completed = routes.filter((r) => r.status === 'completed').length;
     const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
-    return { total, pending, inProgress, completed, completionRate, operatorsCount: operators.length, zonesCount: zones.length };
-  }, [routes, operators, zones]);
+    const reportsTotal = reports.length;
+    const reportsPendiente = reports.filter((r) => r.status === 'pendiente').length;
+    const reportsEnProceso = reports.filter((r) => r.status === 'en_proceso').length;
+    const reportsResuelto = reports.filter((r) => r.status === 'resuelto').length;
+    return { total, pending, inProgress, completed, completionRate, operatorsCount: operators.length, zonesCount: zones.length, reportsTotal, reportsPendiente, reportsEnProceso, reportsResuelto };
+  }, [routes, operators, zones, reports]);
 
   const routesPerZone = useMemo(() => {
     return zones.map((zone) => ({ ...zone, count: routes.filter((r) => r.zoneId === zone.id).length }));
@@ -146,6 +154,7 @@ export function DashboardPage() {
               <h3 className="kpi-value">{stats.zonesCount}</h3>
             </div>
           </div>
+
         </div>
 
         {/* Analytics */}
@@ -269,6 +278,40 @@ export function DashboardPage() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Reports */}
+          <div className="zones-card">
+            <h3 className="zones-title">Reportes Ciudadanos</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between py-2 border-b border-gray-50">
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                  Pendientes
+                </span>
+                <span className="bg-amber-50 text-amber-700 font-bold text-sm px-3 py-1 rounded-lg">
+                  {stats.reportsPendiente}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-gray-50">
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block" />
+                  En Proceso
+                </span>
+                <span className="bg-blue-50 text-blue-700 font-bold text-sm px-3 py-1 rounded-lg">
+                  {stats.reportsEnProceso}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+                  Resueltos
+                </span>
+                <span className="bg-emerald-50 text-emerald-700 font-bold text-sm px-3 py-1 rounded-lg">
+                  {stats.reportsResuelto}
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Zones */}

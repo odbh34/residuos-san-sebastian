@@ -1,0 +1,49 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.reports-page {
+  flex: 1;
+  min-height: 100vh;
+  background: rgba(249, 250, 251, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.reports-header {
+  @include page-header-base;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h1 {
+    @include page-title-base;
+  }
+
+  p {
+    @include page-subtitle-base;
+  }
+}
+
+.reports-content {
+  flex: 1;
+  padding: 2.5rem;
+
+  @media (min-width: 1024px) {
+    padding: 3rem;
+  }
+}
+
+.report-thumb {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  display: block;
+}

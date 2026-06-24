@@ -9,6 +9,7 @@ import '../shared/app_colors.dart';
 /// - Dashboard
 /// - Horarios de Rutas
 /// - Mi Perfil
+/// - Historial
 /// - Cerrar Sesión
 ///
 /// La opción activa se marca según [currentRoute].
@@ -21,10 +22,16 @@ class AppDrawer extends StatelessWidget {
   /// Retorna el índice de la opción seleccionada según la ruta actual.
   int get _selectedIndex {
     switch (currentRoute) {
-      case '/dashboard': return 0;
-      case '/': return 1;
-      case '/profile': return 2;
-      default: return 0;
+      case '/dashboard':
+        return 0;
+      case '/':
+        return 1;
+      case '/profile':
+        return 2;
+      case '/historial':
+        return 3;
+      default:
+        return 0;
     }
   }
 
@@ -82,11 +89,22 @@ class AppDrawer extends StatelessWidget {
               Navigator.pushReplacementNamed(context, '/profile');
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: const Text('Historial'),
+            selected: _selectedIndex == 3,
+            onTap: () {
+              Navigator.pushReplacementNamed(context, '/historial');
+            },
+          ),
           const Spacer(),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
+            title: const Text(
+              'Cerrar Sesión',
+              style: TextStyle(color: Colors.red),
+            ),
             onTap: () => _logout(context),
           ),
           const SizedBox(height: 12),

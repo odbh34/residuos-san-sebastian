@@ -153,4 +153,30 @@ export class NotificationsService {
       `Notificación de finalización enviada al operador ${payload.operatorId}`,
     );
   }
+
+  @OnEvent('report.status.changed')
+  async handleReportStatusChanged(payload: {
+    reportId: string;
+    citizenId: string;
+    oldStatus: string;
+    newStatus: string;
+    changedBy?: string;
+  }) {
+    const labels: Record<string, string> = {
+      pendiente: 'Pendiente',
+      en_proceso: 'En Proceso',
+      resuelto: 'Resuelto',
+    };
+    const label = labels[payload.newStatus] ?? payload.newStatus;
+    await this.createAndSend({
+      userId: payload.citizenId,
+      title: 'Estado de tu reporte actualizado',
+      body: `Tu reporte ha cambiado a: ${label}`,
+      type: NotificationType.REPORT_STATUS_CHANGED,
+      relatedId: payload.reportId,
+    });
+    this.logger.log(
+      `Notificación de cambio de estado enviada al ciudadano ${payload.citizenId} para el reporte ${payload.reportId}`,
+    );
+  }
 }
