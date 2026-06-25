@@ -30,6 +30,4 @@ dist/
 build/
 
 # Diagramas de sprint
-Sprint_1.plantUML
-Sprint_2.plantUML
-Sprint_3.plantUML
+Sprint_*.plantUML
