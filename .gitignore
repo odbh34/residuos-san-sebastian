@@ -28,3 +28,6 @@ coverage/
 # Build
 dist/
 build/
+
+# Diagramas de sprint
+Sprint_*.plantUML
