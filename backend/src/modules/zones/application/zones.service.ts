@@ -96,9 +96,6 @@ export class ZonesService {
       await this.checkActiveRoutes(id, zone.name);
     }
 
-    Object.assign(zone, dto);
-    const updated = await this.zoneRepository.save(zone);
-
     const changedFields: Record<string, unknown> = {};
     if (dto.number !== undefined && dto.number !== zone.number) {
       changedFields.number = { from: zone.number, to: dto.number };
@@ -121,6 +118,9 @@ export class ZonesService {
     if (dto.geometry !== undefined && JSON.stringify(dto.geometry) !== JSON.stringify(zone.geometry)) {
       changedFields.geometry = { from: zone.geometry, to: dto.geometry };
     }
+
+    Object.assign(zone, dto);
+    const updated = await this.zoneRepository.save(zone);
 
     if (Object.keys(changedFields).length > 0) {
       await this.auditService.log({
