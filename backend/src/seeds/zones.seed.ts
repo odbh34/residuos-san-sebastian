@@ -52,7 +52,7 @@ const ZONES: ZoneSeed[] = [
   {
     number: 3,
     name: 'Zona 03',
-    collectionDays: 'Miercoles, Sabado',
+    collectionDays: 'Miércoles, Sábado',
     collectionTime: '06:00',
     shift: Shift.MORNING,
     neighborhoods: [
@@ -69,7 +69,7 @@ const ZONES: ZoneSeed[] = [
   {
     number: 4,
     name: 'Zona 04',
-    collectionDays: 'Miercoles, Sabado',
+    collectionDays: 'Miércoles, Sábado',
     collectionTime: '06:00',
     shift: Shift.MORNING,
     neighborhoods: [
@@ -146,7 +146,7 @@ const ZONES: ZoneSeed[] = [
   {
     number: 9,
     name: 'Zona 09',
-    collectionDays: 'Miercoles, Sabado',
+    collectionDays: 'Miércoles, Sábado',
     collectionTime: '06:00',
     shift: Shift.MORNING,
     neighborhoods: [
@@ -169,7 +169,7 @@ const ZONES: ZoneSeed[] = [
   {
     number: 11,
     name: 'Zona 11',
-    collectionDays: 'Miercoles, Sabado',
+    collectionDays: 'Miércoles, Sábado',
     collectionTime: '06:00',
     shift: Shift.MORNING,
     neighborhoods: [
@@ -218,7 +218,7 @@ const ZONES: ZoneSeed[] = [
   {
     number: 15,
     name: 'Zona 15',
-    collectionDays: 'Miercoles, Sabado',
+    collectionDays: 'Miércoles, Sábado',
     collectionTime: '06:00',
     shift: Shift.MORNING,
     neighborhoods: [

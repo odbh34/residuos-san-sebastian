@@ -16,6 +16,16 @@ class RouteRepository implements IRouteRepository {
   }
 
   @override
+  Future<List<RouteEntity>> findByZone(String zoneId, {String? date, String? status}) async {
+    final token = await _storage.getToken();
+    var query = '/routes?zoneId=$zoneId';
+    if (date != null) query += '&date=$date';
+    if (status != null) query += '&status=$status';
+    final data = await _client.get(query, token: token) as List;
+    return data.map((e) => RouteEntity.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
   Future<RouteEntity> findMyRoute() async {
     final token = await _storage.getToken();
     final data = await _client.get('/routes/operator/my-route', token: token);

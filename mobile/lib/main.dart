@@ -8,6 +8,7 @@ import 'ui/screens/dashboard_screen.dart';
 import 'ui/screens/profile_screen.dart';
 import 'ui/screens/report_screen.dart';
 import 'ui/screens/historial_screen.dart';
+import 'ui/screens/report_detail_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,7 @@ class App extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2D6A2D)),
         useMaterial3: true,
       ),
+      navigatorObservers: [routeObserver],
       initialRoute: '/',
       routes: {
         '/': (_) => const PublicRoutesScreen(),
@@ -37,6 +39,7 @@ class App extends StatelessWidget {
         '/profile': (_) => const ProfileScreen(),
         '/report': (_) => const ReportScreen(),
         '/historial': (_) => const HistorialScreen(),
+        '/report-detail': (_) => const ReportDetailScreen(),
       },
     );
   }

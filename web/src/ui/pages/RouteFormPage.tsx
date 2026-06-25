@@ -11,6 +11,10 @@ import type { RouteStop } from '../../domain/route-stop';
 
 const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+function normalize(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 function getDateDayName(dateStr: string): string | null {
   if (!dateStr) return null;
   const date = new Date(dateStr + 'T12:00:00');
@@ -58,11 +62,11 @@ export function RouteFormPage() {
 
   const selectedDateDay = getDateDayName(form.scheduledDate);
   const zoneDays = selectedZone
-    ? selectedZone.collectionDays.split(',').map((d) => d.trim())
+    ? selectedZone.collectionDays.split(',').map((d) => normalize(d.trim()))
     : [];
   const dateValidForZone = !selectedZone || !selectedDateDay || zoneDays.length === 0
     ? true
-    : zoneDays.includes(selectedDateDay);
+    : zoneDays.includes(normalize(selectedDateDay));
   const dateError = selectedZone && selectedDateDay && zoneDays.length > 0 && !dateValidForZone
     ? `La zona "${selectedZone.name}" no recolecciona los ${selectedDateDay}. Días: ${selectedZone.collectionDays}`
     : '';

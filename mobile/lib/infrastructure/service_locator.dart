@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'http/api_client.dart';
 import 'auth/token_storage.dart';
 import 'websocket/websocket_service.dart';
@@ -23,6 +24,8 @@ import '../domain/use_cases/register_user.dart';
 import '../domain/use_cases/query_dni.dart';
 import '../domain/use_cases/update_user_zone.dart';
 
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+
 class ServiceLocator {
   ServiceLocator._();
 
@@ -43,6 +46,7 @@ class ServiceLocator {
   static late final RegisterUser registerUser;
   static late final QueryDni queryDni;
   static late final UpdateUserZone updateUserZone;
+  static late final RouteRepository routeRepo;
   static late final ReportRepository reportRepo;
 
   static void setup() {
@@ -52,7 +56,7 @@ class ServiceLocator {
     wsService = WebSocketService();
     notificationRepo = NotificationRepository(client, storage);
 
-    final routeRepo = RouteRepository(client, storage);
+    routeRepo = RouteRepository(client, storage);
     final routeStopRepo = RouteStopRepository(client);
     final authRepo = AuthRepository(client, storage);
     final zoneRepo = ZoneRepository(client);

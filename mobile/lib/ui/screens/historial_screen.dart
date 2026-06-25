@@ -170,14 +170,21 @@ class _HistorialScreenState extends State<HistorialScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final report = _reports![index];
-          return Card(
-            elevation: 1,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+          return InkWell(
+            onTap: () => Navigator.pushNamed(
+              context,
+              '/report-detail',
+              arguments: report,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
+            borderRadius: BorderRadius.circular(12),
+            child: Card(
+              elevation: 1,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildPhoto(report.photoUrl),
@@ -245,7 +252,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
                 ],
               ),
             ),
-          );
+          ),
+        );
         },
       ),
     );
