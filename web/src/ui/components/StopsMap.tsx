@@ -55,6 +55,21 @@ function ClickHandler({ editMode, adding, onAdd }: ClickHandlerProps) {
   return null;
 }
 
+/** Enfoca el mapa en los límites del polígono de la zona cuando cambia la geometría. */
+function ZoneMapFitter({ geometry }: { geometry: Record<string, unknown> | null | undefined }) {
+  const map = useMap();
+  const latLngs = useMemo(() => getPolygonLatLngs(geometry ?? null), [geometry]);
+
+  useEffect(() => {
+    if (latLngs && latLngs.length > 0) {
+      const bounds = L.latLngBounds(latLngs);
+      map.fitBounds(bounds.pad(0.1));
+    }
+  }, [latLngs, map]);
+
+  return null;
+}
+
 /** Dibuja el polígono de la zona como fondo en el mapa de paradas. */
 function ZoneBackground({ geometry }: { geometry: Record<string, unknown> | null }) {
   const map = useMap();
@@ -134,6 +149,7 @@ export function StopsMap({ stops, editMode, onAddStop, onDeleteStop, zoneGeometr
           style={{ height: '100%', width: '100%', cursor: editMode ? 'crosshair' : '' }}
         >
           <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
+          <ZoneMapFitter geometry={zoneGeometry} />
           <ZoneBackground geometry={zoneGeometry ?? null} />
           <ClickHandler editMode={editMode} adding={adding} onAdd={handleAdd} />
           {stops.length >= 2 && (
