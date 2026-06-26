@@ -69,11 +69,17 @@ export function RouteFormPage() {
 
   const activeRouteId = isEdit ? id : createdRoute?.id;
 
+  const refetchZones = useCallback(async () => {
+    try {
+      const zoneData = await fetchZones();
+      setZones(zoneData);
+    } catch { /* ignore */ }
+  }, []);
+
   useEffect(() => {
     const load = async () => {
       try {
-        const zoneData = await fetchZones();
-        setZones(zoneData);
+        await refetchZones();
         if (isEdit) {
           const [route, stopsData] = await Promise.all([fetchRoute(id), fetchStops(id)]);
           setForm({
@@ -93,6 +99,11 @@ export function RouteFormPage() {
     };
     void load();
   }, [id, isEdit]);
+
+  useEffect(() => {
+    window.addEventListener('focus', refetchZones);
+    return () => window.removeEventListener('focus', refetchZones);
+  }, [refetchZones]);
 
   const set = (key: keyof FormState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
