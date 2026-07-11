@@ -1,9 +1,27 @@
+import bgImage from '../../assets/images/san_sebas.png';
+
 export function PrivacyPage() {
   return (
     <div className="privacy-page">
+      {/* ─── Header ─── */}
+      <section className="privacy-header" style={{ backgroundImage: `url(${bgImage})` }}>
+        <div className="privacy-header-overlay" />
+        <div className="privacy-header-content">
+          <h1 className="privacy-header-title">Política de Privacidad</h1>
+          <p className="privacy-header-sub">
+            Información sobre el tratamiento de datos personales en el Sistema de Recolección de Residuos Sólidos
+          </p>
+        </div>
+      </section>
+
       <div className="privacy-body">
-        <h1 className="privacy-title">Política de Privacidad</h1>
-        <p className="privacy-date">Última actualización: julio de 2026</p>
+        <div className="privacy-meta">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="privacy-meta-icon">
+            <path d="M12.75 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM7.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.25 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.75 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.5 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM12.75 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM14.25 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" />
+            <path fillRule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clipRule="evenodd" />
+          </svg>
+          <span>Última actualización: julio de 2026</span>
+        </div>
 
         <section className="privacy-section">
           <h2 className="privacy-section-title">1. Introducción</h2>
@@ -11,7 +29,7 @@ export function PrivacyPage() {
             La Municipalidad Distrital de San Sebastián, en adelante "la Municipalidad",
             se compromete a proteger la privacidad de los datos personales de los
             ciudadanos que utilizan el Sistema de Recolección de Residuos Sólidos, en
-            cumplimiento de la Ley N.° 29733 — Ley de Protección de Datos Personales
+            cumplimiento de la <strong>Ley N.° 29733 — Ley de Protección de Datos Personales</strong>
             y su Reglamento aprobado por Decreto Supremo N.° 003-2013-JUS.
           </p>
         </section>
