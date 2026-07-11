@@ -1,7 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './ui/contexts/AuthContext';
 import { ProtectedRoute } from './ui/components/ProtectedRoute';
+import { PublicLayout } from './ui/components/PublicLayout';
 import { LoginPage } from './ui/pages/LoginPage';
+import { HomePage } from './ui/pages/HomePage';
+import { AboutPage } from './ui/pages/AboutPage';
+import { PrivacyPage } from './ui/pages/PrivacyPage';
 import { DashboardPage } from './ui/pages/DashboardPage';
 import { RoutesPage } from './ui/pages/RoutesPage';
 import { RouteFormPage } from './ui/pages/RouteFormPage';
@@ -20,6 +24,13 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Public pages */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+          </Route>
+
           <Route path="/login" element={<LoginPage />} />
 
           {/* Protected Administrative Layout */}
@@ -45,7 +56,7 @@ function App() {
             <Route path="/reports/map" element={<ReportsMapPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
