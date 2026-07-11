@@ -183,17 +183,19 @@
 
 /* ─── Stats ─── */
 .about-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
 
   @media (min-width: 640px) {
-    grid-template-columns: repeat(4, 1fr);
     gap: 1.5rem;
   }
 }
 
 .about-stat {
+  flex: 1 1 8rem;
+  max-width: 12rem;
   background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
   border: 1px solid #d1fae5;
   border-radius: 1rem;
