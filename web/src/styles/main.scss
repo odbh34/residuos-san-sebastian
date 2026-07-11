@@ -4,6 +4,7 @@
 
 // Componentes compartidos
 @use '../ui/components/styles/layout';
+@use '../ui/components/styles/public-layout';
 @use '../ui/components/styles/buttons';
 @use '../ui/components/styles/forms';
 @use '../ui/components/styles/tables';
@@ -14,6 +15,7 @@
 
 // Páginas
 @use '../ui/pages/styles/login';
+@use '../ui/pages/styles/home';
 @use '../ui/pages/styles/dashboard';
 @use '../ui/pages/styles/routes';
 @use '../ui/pages/styles/users';
@@ -25,6 +27,8 @@
 @use '../ui/pages/styles/zones-map';
 @use '../ui/pages/styles/reports';
 @use '../ui/pages/styles/reports-map';
+@use '../ui/pages/styles/about';
+@use '../ui/pages/styles/privacy';
 
 // Tailwind (procesado por PostCSS después de compilación SCSS)
 @tailwind base;
