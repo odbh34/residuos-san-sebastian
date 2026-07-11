@@ -78,7 +78,8 @@ export function AboutPage() {
           <section className="about-card">
             <div className="about-card-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-8 h-8">
-                <path d="M12 2.25a.75.75 0 01.75.75v.756a49.106 49.106 0 019.152 1 .75.75 0 01-.152 1.485 47.556 47.556 0 00-6.233-.738A.75.75 0 0115 4.5a47.66 47.66 0 00-6 0 .75.75 0 01-.729-.802 47.534 47.534 0 00-6.22.738.75.75 0 01-.152-1.485 49.106 49.106 0 019.152-1V3a.75.75 0 01.75-.75zm4.612 8.632a.75.75 0 01.23.553l-.023 2.172 1.982-.423a.75.75 0 01.527 1.443l-2.75.587a.75.75 0 01-.872-.65l-.574-3.444a.75.75 0 011.48-.238zm-9.224 0a.75.75 0 011.48.238l-.574 3.444a.75.75 0 01-.872.65l-2.75-.587a.75.75 0 01.527-1.443l1.982.423-.023-2.172a.75.75 0 01.23-.553zM21.68 16.585a.75.75 0 01.096.707c-.495 1.126-1.284 2.07-2.262 2.79a.75.75 0 01-.852-1.233 5.243 5.243 0 001.522-1.88.75.75 0 011.496.616zM3.596 16.585a.75.75 0 011.496-.616 5.243 5.243 0 001.522 1.88.75.75 0 01-.852 1.233 6.739 6.739 0 01-2.262-2.79.75.75 0 01.096-.707z" />
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 0 1 0-1.113ZM17.25 12a5.25 5.25 0 1 1-10.5 0 5.25 5.25 0 0 1 10.5 0Z" clipRule="evenodd" />
               </svg>
             </div>
             <h3 className="about-card-title">Visión</h3>
@@ -110,7 +111,7 @@ export function AboutPage() {
             </div>
             <div className="about-stat">
               <span className="about-stat-number">3</span>
-              <span className="about-stat-label">Roles de Usuario</span>
+              <span className="about-stat-label">Aplicaciones</span>
             </div>
             <div className="about-stat">
               <span className="about-stat-number">App</span>
