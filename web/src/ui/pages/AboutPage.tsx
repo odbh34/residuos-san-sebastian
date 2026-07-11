@@ -109,10 +109,7 @@ export function AboutPage() {
               <span className="about-stat-number">3</span>
               <span className="about-stat-label">Turnos Diarios</span>
             </div>
-            <div className="about-stat">
-              <span className="about-stat-number">3</span>
-              <span className="about-stat-label">Aplicaciones</span>
-            </div>
+
             <div className="about-stat">
               <span className="about-stat-number">App</span>
               <span className="about-stat-label">Móvil + Web</span>
