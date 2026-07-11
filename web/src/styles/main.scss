@@ -27,6 +27,8 @@
 @use '../ui/pages/styles/zones-map';
 @use '../ui/pages/styles/reports';
 @use '../ui/pages/styles/reports-map';
+@use '../ui/pages/styles/about';
+@use '../ui/pages/styles/privacy';
 
 // Tailwind (procesado por PostCSS después de compilación SCSS)
 @tailwind base;
