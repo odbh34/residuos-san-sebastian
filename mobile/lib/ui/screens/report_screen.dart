@@ -27,6 +27,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final ImagePicker _picker = ImagePicker();
 
   bool _submitting = false;
+  bool _declared = false;
 
   LatLng? get _location => _userLatLng ?? _manualLatLng;
 
@@ -80,6 +81,13 @@ class _ReportScreenState extends State<ReportScreen> {
       _showSnackBar('Toma o selecciona una foto.', Colors.orange);
       return;
     }
+    if (!_declared) {
+      _showSnackBar(
+        'Debes aceptar la declaración jurada para enviar el reporte.',
+        Colors.orange,
+      );
+      return;
+    }
 
     setState(() => _submitting = true);
 
@@ -108,6 +116,7 @@ class _ReportScreenState extends State<ReportScreen> {
         _manualLatLng = null;
         _selectedImage = null;
         _submitting = false;
+        _declared = false;
         _descCtrl.clear();
       });
     } catch (e) {
@@ -189,6 +198,8 @@ class _ReportScreenState extends State<ReportScreen> {
           _buildPhotoSection(),
           const SizedBox(height: 20),
           _buildDescriptionSection(),
+          const SizedBox(height: 20),
+          _buildDeclarationCheckbox(),
           const SizedBox(height: 24),
           _buildSubmitButton(),
         ],
@@ -508,9 +519,56 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 
+  Widget _buildDeclarationCheckbox() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.amber.shade200),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Checkbox(
+            value: _declared,
+            onChanged: _submitting
+                ? null
+                : (value) {
+                    setState(() => _declared = value ?? false);
+                  },
+            activeColor: AppColors.verdeLogin,
+          ),
+          Expanded(
+            child: Padding(
+              // CAMBIO CLAVE: Usamos .only o .fromLTRB para definir márgenes específicos
+              padding: const EdgeInsets.only(
+                left: 3.0,    // Reducimos el espacio izquierdo para pegarlo al checkbox
+                top: 12.0,    // Mantenemos espacio superior
+                right: 16.0,   // Mantenemos espacio derecho
+                bottom: 12.0, // Mantenemos espacio inferior (para que no esté pegado abajo)
+              ),
+              child: Text(
+                'Declaro que la información es verdadera y corresponden a un hecho real, bajo el Principio de Presunción de Veracidad (Art. IV, numeral 1.7 de la Ley N° 27444).',
+                // Mantenemos los estilos anteriores
+                textAlign: TextAlign.justify,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                  height: 1.25,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSubmitButton() {
     return ElevatedButton(
-      onPressed: _submitting ? null : _submit,
+      onPressed: (_submitting || !_declared) ? null : _submit,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.verdeLogin,
         foregroundColor: Colors.white,
