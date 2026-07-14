@@ -6,7 +6,7 @@ import { CENTER, TILE_URL, ATTRIBUTION } from '../map-constants';
 
 /** Verifica si un punto está dentro de un polígono (algoritmo ray-casting).
  *  El polígono se pasa como pares de coordenadas [latitud, longitud]. */
-function pointInPolygon(lat: number, lng: number, polygon: number[][]): boolean {
+function pointInPolygon(lat: number, lng: number, polygon: [number, number][]): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [yi, xi] = polygon[i];
@@ -20,11 +20,11 @@ function pointInPolygon(lat: number, lng: number, polygon: number[][]): boolean 
 
 /** Convierte un polígono de GeoJSON (formato [longitud, latitud])
  *  al formato que Leaflet usa ( [latitud, longitud] ). */
-function getPolygonLatLngs(geometry: Record<string, unknown> | null): number[][] | null {
+function getPolygonLatLngs(geometry: Record<string, unknown> | null): [number, number][] | null {
   if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) return null;
   const coords = (geometry.coordinates as number[][][])[0];
   if (!coords || coords.length < 3) return null;
-  return coords.map(([lng, lat]) => [lat, lng]);
+  return coords.map(([lng, lat]) => [lat, lng] as [number, number]);
 }
 
 /** Crea un ícono circular numerado para marcar las paradas en el mapa. */
