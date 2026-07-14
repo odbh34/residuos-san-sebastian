@@ -11,7 +11,7 @@ export class CreateAuditLogTable1783000000000 implements MigrationInterface {
         CREATE TABLE "audit_logs" (
           "id" uuid NOT NULL DEFAULT gen_random_uuid(),
           "entityType" character varying NOT NULL,
-          "entityId" uuid NOT NULL,
+          "entityId" character varying NOT NULL,
           "action" character varying NOT NULL,
           "changes" jsonb,
           "changedBy" uuid,
