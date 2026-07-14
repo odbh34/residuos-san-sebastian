@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import LogoSebastian from '../../assets/images/LOGO-OFICIAL-2048x1439.png';
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
@@ -75,9 +76,9 @@ export function AdminLayout() {
           {/* Header */}
           <div className="sidebar-brand">
             <div className="flex items-center gap-3">
-              <div className="brand-logo">♻️</div>
+              <img src={LogoSebastian} alt="Logo San Sebastián" className="brand-logo" />
               <div>
-                <h1 className="brand-title">San Sebastián</h1>
+
                 <p className="brand-subtitle">Residuos Sólidos</p>
               </div>
             </div>
