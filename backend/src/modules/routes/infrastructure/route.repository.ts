@@ -36,6 +36,42 @@ export class RouteRepository implements IRouteRepository {
     return this.repo.findOne({ where: { operatorId, scheduledDate: date } });
   }
 
+  findByOperatorAndDateAll(
+    operatorId: string,
+    date: string,
+  ): Promise<Route[]> {
+    return this.repo.find({
+      where: { operatorId, scheduledDate: date },
+      order: { scheduledTime: 'ASC' },
+    });
+  }
+
+  findCompletedByOperator(
+    operatorId: string,
+    limit = 10,
+  ): Promise<Route[]> {
+    return this.repo.find({
+      where: { operatorId, status: 'completed' as Route['status'] },
+      order: { updatedAt: 'DESC' },
+      take: limit,
+    });
+  }
+
+  findUpcomingByOperator(
+    operatorId: string,
+    fromDate: string,
+    toDate: string,
+  ): Promise<Route[]> {
+    return this.repo
+      .createQueryBuilder('route')
+      .where('route.operatorId = :operatorId', { operatorId })
+      .andWhere('route.scheduledDate >= :fromDate', { fromDate })
+      .andWhere('route.scheduledDate <= :toDate', { toDate })
+      .orderBy('route.scheduledDate', 'ASC')
+      .addOrderBy('route.scheduledTime', 'ASC')
+      .getMany();
+  }
+
   findConflicting(
     operatorId: string,
     scheduledDate: string,

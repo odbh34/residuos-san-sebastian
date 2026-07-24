@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 
 /** Acciones que se pueden auditar. */
-export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
+export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'ACCESS';
 
 /** Registro de auditoría. Guarda quién, cuándo y qué cambió en una entidad. */
 @Entity('audit_logs')

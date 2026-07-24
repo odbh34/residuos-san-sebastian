@@ -16,7 +16,7 @@ export class AuditService {
   async log(params: {
     entityType: string;
     entityId: string;
-    action: 'CREATE' | 'UPDATE' | 'DELETE';
+    action: 'CREATE' | 'UPDATE' | 'DELETE' | 'ACCESS';
     changes?: Record<string, unknown> | null;
     changedBy?: string | null;
   }): Promise<void> {

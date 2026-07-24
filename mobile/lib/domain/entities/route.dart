@@ -9,6 +9,7 @@ class RouteEntity {
   final String scheduledTime;
   final RouteStatus status;
   final String? operatorId;
+  final String? updatedAt;
 
   const RouteEntity({
     required this.id,
@@ -19,6 +20,7 @@ class RouteEntity {
     required this.scheduledTime,
     required this.status,
     this.operatorId,
+    this.updatedAt,
   });
 
   factory RouteEntity.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class RouteEntity {
       scheduledTime: json['scheduledTime'] as String,
       status: _parseStatus(json['status'] as String),
       operatorId: json['operatorId'] as String?,
+      updatedAt: json['updatedAt'] as String?,
     );
   }
 

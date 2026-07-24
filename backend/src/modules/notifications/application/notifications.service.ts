@@ -77,7 +77,7 @@ export class NotificationsService {
       routeId: payload.routeId,
       routeName: payload.routeName,
       status: 'assigned',
-    });
+    }, payload.operatorId);
     this.logger.log(
       `Ruta ${payload.routeId} asignada al operador ${payload.operatorId}`,
     );
@@ -101,7 +101,7 @@ export class NotificationsService {
       routeId: payload.routeId,
       routeName: payload.routeName,
       status: 'unassigned',
-    });
+    }, payload.operatorId);
     this.logger.log(
       `Ruta ${payload.routeId} desasignada del operador ${payload.operatorId}`,
     );
@@ -125,7 +125,7 @@ export class NotificationsService {
       routeId: payload.routeId,
       routeName: payload.routeName,
       status: 'in_progress',
-    });
+    }, payload.operatorId);
     this.logger.log(
       `Notificación de inicio enviada al operador ${payload.operatorId}`,
     );
@@ -148,7 +148,7 @@ export class NotificationsService {
       routeId: payload.routeId,
       routeName: payload.routeName,
       status: 'completed',
-    });
+    }, payload.operatorId);
     this.logger.log(
       `Notificación de finalización enviada al operador ${payload.operatorId}`,
     );

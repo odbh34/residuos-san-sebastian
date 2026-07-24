@@ -58,6 +58,38 @@ export class RoutesController {
     return this.routesService.findMyRoute(user.id);
   }
 
+  @Get('operator/today')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.OPERATOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Rutas del operador para una fecha (por defecto hoy)' })
+  @ApiQuery({ name: 'date', required: false })
+  async findMyRoutesToday(
+    @CurrentUser() user: { id: string },
+    @Query('date') date?: string,
+  ) {
+    await this.routesService.logDashboardAccess(user.id);
+    return this.routesService.findMyRoutesToday(user.id, date);
+  }
+
+  @Get('operator/history')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.OPERATOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Historial de rutas completadas del operador' })
+  findMyHistory(@CurrentUser() user: { id: string }) {
+    return this.routesService.findMyHistory(user.id);
+  }
+
+  @Get('operator/upcoming')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.OPERATOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Próximas rutas del operador (7 días)' })
+  findMyUpcoming(@CurrentUser() user: { id: string }) {
+    return this.routesService.findMyUpcoming(user.id);
+  }
+
   @Get(':id/assignment-history')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
