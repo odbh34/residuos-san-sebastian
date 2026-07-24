@@ -20,6 +20,7 @@ import {
   INotificationRepository,
 } from '../../notifications/domain/notification.repository.interface';
 import { NotificationType } from '../../notifications/domain/notification.entity';
+import { AuditService } from '../../audit/application/audit.service';
 
 @Injectable()
 export class RoutesService {
@@ -30,6 +31,7 @@ export class RoutesService {
     private readonly notificationRepository: INotificationRepository,
     private readonly usersService: UsersService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly auditService: AuditService,
   ) {}
 
   findAll(filters?: RouteFilters): Promise<Route[]> {
@@ -126,6 +128,44 @@ export class RoutesService {
     );
     if (!route) throw new NotFoundException('No tienes ruta asignada para hoy');
     return route;
+  }
+
+  async findMyRoutesToday(
+    operatorId: string,
+    date?: string,
+  ): Promise<Route[]> {
+    const targetDate = date ?? new Date().toISOString().substring(0, 10);
+    return this.routeRepository.findByOperatorAndDateAll(operatorId, targetDate);
+  }
+
+  async findMyHistory(
+    operatorId: string,
+    limit?: number,
+  ): Promise<Route[]> {
+    return this.routeRepository.findCompletedByOperator(operatorId, limit);
+  }
+
+  async findMyUpcoming(operatorId: string): Promise<Route[]> {
+    const today = new Date();
+    const fromDate = today.toISOString().substring(0, 10);
+    const toDate = new Date(today);
+    toDate.setDate(toDate.getDate() + 7);
+    const toStr = toDate.toISOString().substring(0, 10);
+    return this.routeRepository.findUpcomingByOperator(
+      operatorId,
+      fromDate,
+      toStr,
+    );
+  }
+
+  async logDashboardAccess(operatorId: string): Promise<void> {
+    await this.auditService.log({
+      entityType: 'dashboard',
+      entityId: `operator:${operatorId}`,
+      action: 'ACCESS',
+      changes: { accessedAt: new Date().toISOString() },
+      changedBy: operatorId,
+    });
   }
 
   // Asigna un operador a una ruta, verificando conflictos de horario

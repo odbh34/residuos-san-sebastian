@@ -19,9 +19,11 @@ class AppDrawer extends StatelessWidget {
 
   const AppDrawer({super.key, required this.user, required this.currentRoute});
 
-  /// Retorna el índice de la opción seleccionada según la ruta actual.
+  bool get _isOperator => user?.role == UserRole.operator;
+
   int get _selectedIndex {
     switch (currentRoute) {
+      case '/operator-dashboard':
       case '/dashboard':
         return 0;
       case '/':
@@ -29,6 +31,7 @@ class AppDrawer extends StatelessWidget {
       case '/profile':
         return 2;
       case '/historial':
+      case '/my-route':
         return 3;
       default:
         return 0;
@@ -49,8 +52,8 @@ class AppDrawer extends StatelessWidget {
         children: [
           UserAccountsDrawerHeader(
             decoration: const BoxDecoration(color: AppColors.verdePrimario),
-            accountName: Text(user?.name ?? 'Ciudadano'),
-            accountEmail: Text(user?.email ?? ''),
+            accountName: Text(user?.name ?? 'Usuario'),
+            accountEmail: Text(_isOperator ? 'Operador' : (user?.email ?? '')),
             currentAccountPicture: CircleAvatar(
               backgroundColor: Colors.white,
               child: Text(
@@ -70,17 +73,21 @@ class AppDrawer extends StatelessWidget {
             title: const Text('Dashboard'),
             selected: _selectedIndex == 0,
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/dashboard');
+              Navigator.pushReplacementNamed(
+                context,
+                _isOperator ? '/operator-dashboard' : '/dashboard',
+              );
             },
           ),
-          ListTile(
-            leading: const Icon(Icons.route_outlined),
-            title: const Text('Horarios de Rutas'),
-            selected: _selectedIndex == 1,
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/');
-            },
-          ),
+          if (!_isOperator)
+            ListTile(
+              leading: const Icon(Icons.route_outlined),
+              title: const Text('Horarios de Rutas'),
+              selected: _selectedIndex == 1,
+              onTap: () {
+                Navigator.pushReplacementNamed(context, '/');
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Mi Perfil'),
@@ -90,11 +97,14 @@ class AppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.history),
-            title: const Text('Historial'),
+            leading: Icon(_isOperator ? Icons.local_shipping_outlined : Icons.history),
+            title: Text(_isOperator ? 'Mis Rutas' : 'Historial'),
             selected: _selectedIndex == 3,
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/historial');
+              Navigator.pushReplacementNamed(
+                context,
+                _isOperator ? '/my-route' : '/historial',
+              );
             },
           ),
           const Spacer(),

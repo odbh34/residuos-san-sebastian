@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (mounted) {
         if (response.user.role == UserRole.operator) {
-          Navigator.pushReplacementNamed(context, '/my-route');
+          Navigator.pushReplacementNamed(context, '/operator-dashboard');
         } else {
           Navigator.pushReplacementNamed(context, '/dashboard');
         }

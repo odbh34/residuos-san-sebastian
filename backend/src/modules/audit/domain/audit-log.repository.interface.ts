@@ -4,7 +4,7 @@ import type { AuditLog } from './audit-log.entity';
 export interface CreateAuditLogDto {
   entityType: string;
   entityId: string;
-  action: 'CREATE' | 'UPDATE' | 'DELETE';
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'ACCESS';
   changes?: Record<string, unknown> | null;
   changedBy?: string | null;
 }

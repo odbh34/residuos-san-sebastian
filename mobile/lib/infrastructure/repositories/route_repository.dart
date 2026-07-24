@@ -33,6 +33,36 @@ class RouteRepository implements IRouteRepository {
   }
 
   @override
+  Future<List<RouteEntity>> findMyRoutesToday() async {
+    final token = await _storage.getToken();
+    final data = await _client.get('/routes/operator/today', token: token) as List;
+    return data.map((e) => RouteEntity.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<List<RouteEntity>> findMyHistory({int? limit}) async {
+    final token = await _storage.getToken();
+    var query = '/routes/operator/history';
+    if (limit != null) query += '?limit=$limit';
+    final data = await _client.get(query, token: token) as List;
+    return data.map((e) => RouteEntity.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<List<RouteEntity>> findMyUpcoming() async {
+    final token = await _storage.getToken();
+    final data = await _client.get('/routes/operator/upcoming', token: token) as List;
+    return data.map((e) => RouteEntity.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<List<RouteEntity>> findMyRoutesByDate(String date) async {
+    final token = await _storage.getToken();
+    final data = await _client.get('/routes/operator/today?date=$date', token: token) as List;
+    return data.map((e) => RouteEntity.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
   Future<RouteEntity> start(String id) async {
     final token = await _storage.getToken();
     final data = await _client.patch('/routes/$id/start', token: token);

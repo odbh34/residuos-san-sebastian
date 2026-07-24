@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/route.dart';
+import '../../domain/entities/user.dart';
 import '../../infrastructure/service_locator.dart';
 import '../../infrastructure/http/api_client.dart';
 import '../../infrastructure/auth/token_storage.dart';
 import '../shared/app_colors.dart';
 import '../shared/date_filter.dart';
 import '../shared/route_card.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/error_widget.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/notification_bell.dart';
@@ -23,8 +25,7 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
   List<RouteEntity> _routes = [];
   bool _loading = true;
   String? _error;
-  String _userName = '';
-  String _userId = '';
+  User? _user;
   bool _wsInitialized = false;
   DateFilter _selectedFilter = DateFilter.today;
 
@@ -38,10 +39,7 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
     try {
       final user = await ServiceLocator.getSavedUser();
       if (mounted && user != null) {
-        setState(() {
-          _userName = user.name;
-          _userId = user.id;
-        });
+        setState(() => _user = user);
         _connectWebSocket(user.id);
       }
     } catch (_) {}
@@ -62,14 +60,14 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
       _error = null;
     });
     try {
-      final allRoutes = await ServiceLocator.getRoutes();
-      final currentUser = await ServiceLocator.getSavedUser();
+      final todayRoutes = await ServiceLocator.routeRepo.findMyRoutesToday();
+      final upcoming = await ServiceLocator.routeRepo.findMyUpcoming();
       if (mounted) {
-        setState(() {
-          _routes = currentUser == null
-              ? []
-              : allRoutes.where((r) => r.operatorId == currentUser.id).toList();
-        });
+        final all = <RouteEntity>[...todayRoutes];
+        for (final r in upcoming) {
+          if (!all.any((x) => x.id == r.id)) all.add(r);
+        }
+        setState(() => _routes = all);
       }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
@@ -102,11 +100,11 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.fondoPantalla,
+      drawer: AppDrawer(user: _user, currentRoute: '/my-route'),
       appBar: AppBar(
         backgroundColor: AppColors.verdePrimario,
         elevation: 0,
         foregroundColor: Colors.white,
-        automaticallyImplyLeading: false,
         title: Row(
           children: [
             const Icon(Icons.local_shipping_outlined, color: Colors.white, size: 24),
@@ -119,7 +117,7 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
                 Text(
-                  _userName.isEmpty ? 'Operador' : _userName,
+                  (_user?.name ?? '').isEmpty ? 'Operador' : _user!.name,
                   style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.7)),
                 ),
               ],
@@ -129,7 +127,7 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
         actions: [
           NotificationBell(
             wsService: ServiceLocator.wsService,
-            userId: _userId,
+            userId: _user?.id ?? '',
           ),
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh, color: Colors.white)),
           IconButton(onPressed: _logout, icon: const Icon(Icons.logout, color: Colors.white)),
@@ -156,10 +154,14 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
                       : Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: filteredList.isEmpty
-                              ? const Center(
+                              ? Center(
                                   child: Text(
-                                    'No tienes rutas para el día de hoy',
-                                    style: TextStyle(color: Colors.grey),
+                                    _selectedFilter == DateFilter.today
+                                        ? 'No tienes rutas para hoy'
+                                        : _selectedFilter == DateFilter.thisWeek
+                                            ? 'No tienes rutas para esta semana'
+                                            : 'No tienes rutas para este mes',
+                                    style: const TextStyle(color: Colors.grey),
                                   ),
                                 )
                               : RefreshIndicator(

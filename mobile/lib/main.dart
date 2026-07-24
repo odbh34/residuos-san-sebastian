@@ -5,6 +5,7 @@ import 'ui/screens/login_screen.dart';
 import 'ui/screens/my_route_screen.dart';
 import 'ui/screens/register_screen.dart';
 import 'ui/screens/dashboard_screen.dart';
+import 'ui/screens/operator_dashboard_screen.dart';
 import 'ui/screens/profile_screen.dart';
 import 'ui/screens/report_screen.dart';
 import 'ui/screens/historial_screen.dart';
@@ -36,6 +37,7 @@ class App extends StatelessWidget {
         '/my-route': (_) => const MyRouteScreen(),
         '/register': (_) => const RegisterScreen(),
         '/dashboard': (_) => const DashboardScreen(),
+        '/operator-dashboard': (_) => const OperatorDashboardScreen(),
         '/profile': (_) => const ProfileScreen(),
         '/report': (_) => const ReportScreen(),
         '/historial': (_) => const HistorialScreen(),

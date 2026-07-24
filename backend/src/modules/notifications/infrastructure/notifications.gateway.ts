@@ -72,8 +72,13 @@ export class NotificationsGateway
     this.server.to(`user:${userId}`).emit('notification:new', notification);
   }
 
-  emitRouteStatusChanged(payload: RouteStatusChangedPayload) {
+  emitRouteStatusChanged(payload: RouteStatusChangedPayload, operatorId?: string) {
     this.server.to('role:admin').emit('route:status-changed', payload);
-    this.logger.log(`route:status-changed emitido a admins: ruta=${payload.routeId}, estado=${payload.status}`);
+    if (operatorId) {
+      this.server.to(`user:${operatorId}`).emit('route:status-changed', payload);
+    }
+    this.logger.log(
+      `route:status-changed emitido: ruta=${payload.routeId}, estado=${payload.status}${operatorId ? `, operador=${operatorId}` : ''}`,
+    );
   }
 }
