@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '../../domain/utils/point_in_polygon.dart';
 import '../widgets/zone_map_preview.dart';
 import '../widgets/password_strength_indicator.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Pantalla de registro de ciudadano en dos pasos.
 ///
@@ -41,6 +42,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _confirmPassCtrl = TextEditingController();
 
   int _step = 0;
   List<Zone> _zones = [];
@@ -52,6 +54,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _searchingDni = false;
   bool _isNameAutocompleted = false;
   bool _dniFailed = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+  bool _acceptedTerms = false;
   String? _error;
   bool _locationAttempted = false;
   /// Coordenadas del usuario obtenidas vía GPS. Se descartan al salir del paso 2.
@@ -81,6 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _confirmPassCtrl.dispose();
     super.dispose();
   }
 
@@ -533,16 +539,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Contraseña (mín. 8 caracteres) con indicador de fortaleza
+          // Contraseña (mín. 8 caracteres) con visibilidad alternable
           TextFormField(
             controller: _passCtrl,
-            obscureText: true,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _enterStep2(),
-            decoration: const InputDecoration(
+            obscureText: _obscurePassword,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
               labelText: 'Contraseña (mín. 8 caracteres)',
-              prefixIcon: Icon(Icons.lock_outline),
-              border: OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.lock_outline),
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+              ),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) return 'Ingresa tu contraseña.';
@@ -550,11 +561,97 @@ class _RegisterScreenState extends State<RegisterScreen> {
               return null;
             },
           ),
+          const SizedBox(height: 14),
+
+          // Confirmar contraseña con visibilidad alternable
+          TextFormField(
+            controller: _confirmPassCtrl,
+            obscureText: _obscureConfirmPassword,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _enterStep2(),
+            decoration: InputDecoration(
+              labelText: 'Confirmar contraseña',
+              prefixIcon: const Icon(Icons.lock_outline),
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () => setState(
+                    () => _obscureConfirmPassword = !_obscureConfirmPassword),
+              ),
+            ),
+            validator: (v) {
+              if (v == null || v.isEmpty) return 'Confirma tu contraseña.';
+              if (v != _passCtrl.text) return 'Las contraseñas no coinciden.';
+              return null;
+            },
+          ),
           PasswordStrengthIndicator(password: _passCtrl.text),
+          const SizedBox(height: 8),
+
+          // Términos y condiciones
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Checkbox(
+                  value: _acceptedTerms,
+                  onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
+                  activeColor: AppColors.verdeLogin,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: RichText(
+                    textScaler: MediaQuery.textScalerOf(context),
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                        height: 1.4,
+                      ),
+                      children: [
+                        const TextSpan(
+                          text: 'He leído y acepto los ',
+                        ),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.baseline,
+                          baseline: TextBaseline.alphabetic,
+                          child: GestureDetector(
+                            onTap: () => launchUrl(
+                              Uri.parse(
+                                  'https://residuos-san-sebastian-orpin.vercel.app/privacy'),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            child: const Text(
+                              'Términos y Condiciones',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.blue,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const TextSpan(
+                          text:
+                              '. Autorizo la consulta de mi DNI a través de la API de Decolecta para validar mis datos personales, conforme a la Ley de Protección de Datos Personales (Ley N.° 29733).',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 24),
 
           ElevatedButton(
-            onPressed: _enterStep2,
+            onPressed: _acceptedTerms ? _enterStep2 : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.verdeLogin,
               foregroundColor: Colors.white,

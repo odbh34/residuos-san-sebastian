@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 // Emulador: http://10.0.2.2:3000 | Físico: IP de tu PC
 const baseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:3000',
+  defaultValue: 'http://10.0.2.2:3000',
 );
 
 class ApiClient {
