@@ -72,6 +72,7 @@ class ZoneMapPreview extends StatelessWidget {
   final String? selectedZoneName;
   final LatLng? userPosition;
   final void Function(LatLng point)? onZoneTapped;
+  final bool showFill;
 
   const ZoneMapPreview({
     super.key,
@@ -79,6 +80,7 @@ class ZoneMapPreview extends StatelessWidget {
     this.selectedZoneName,
     this.userPosition,
     this.onZoneTapped,
+    this.showFill = true,
   });
 
   @override
@@ -101,7 +103,9 @@ class ZoneMapPreview extends StatelessWidget {
 
       polygons.add(Polygon(
         points: _geoRingToLatLngs(ring),
-        color: isSelected ? color.withOpacity(0.35) : color.withOpacity(0.12),
+        color: showFill
+            ? (isSelected ? color.withOpacity(0.35) : color.withOpacity(0.12))
+            : Colors.transparent,
         borderColor: isSelected ? color : color.withOpacity(0.5),
         borderStrokeWidth: isSelected ? 3.5 : 1.5,
       ));

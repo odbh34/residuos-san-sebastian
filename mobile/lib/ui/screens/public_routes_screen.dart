@@ -101,13 +101,13 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh, color: Colors.white)),
           if (_currentUser == null)
             // Usuario anónimo: botón para iniciar sesión
-            IconButton(
+            TextButton.icon(
               onPressed: () async {
                 await Navigator.pushNamed(context, '/login');
                 _load();
               },
-              icon: const Icon(Icons.login_rounded, color: Colors.white),
-              tooltip: 'Iniciar sesión',
+              icon: const Icon(Icons.login_rounded, color: Colors.white, size: 20),
+              label: const Text('Iniciar sesión', style: TextStyle(color: Colors.white)),
             )
           else ...[
             // Operador: acceso directo a su ruta asignada

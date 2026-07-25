@@ -33,15 +33,38 @@ class AppDrawer extends StatelessWidget {
       case '/historial':
       case '/my-route':
         return 3;
+      case '/zone-detail':
+        return 4;
       default:
         return 0;
     }
   }
 
   Future<void> _logout(BuildContext context) async {
-    await ServiceLocator.logout();
-    if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Cerrar Sesión'),
+        content: const Text('¿Estás seguro que deseas cerrar sesión?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmar', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await ServiceLocator.logout();
+      if (context.mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
+      }
     }
   }
 
@@ -86,6 +109,15 @@ class AppDrawer extends StatelessWidget {
               selected: _selectedIndex == 1,
               onTap: () {
                 Navigator.pushReplacementNamed(context, '/');
+              },
+            ),
+          if (!_isOperator)
+            ListTile(
+              leading: const Icon(Icons.map_outlined),
+              title: const Text('Detalles de Zona'),
+              selected: _selectedIndex == 4,
+              onTap: () {
+                Navigator.pushReplacementNamed(context, '/zone-detail');
               },
             ),
           ListTile(
