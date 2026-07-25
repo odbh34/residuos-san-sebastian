@@ -990,9 +990,21 @@ class _DashboardScreenState extends State<DashboardScreen>
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(16),
                       child: Column(
-                        children: [
-                          _buildWelcomeCard(),
-                          const SizedBox(height: 16),
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                if (_userZone != null) {
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/my-zone',
+                                    arguments: _userZone!.id,
+                                  );
+                                }
+                              },
+                              borderRadius: BorderRadius.circular(16),
+                              child: _buildWelcomeCard(),
+                            ),
+                            const SizedBox(height: 16),
                           _buildCollectionCard(),
                           const SizedBox(height: 16),
                           _buildReportsCard(),

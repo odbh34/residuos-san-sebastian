@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../domain/entities/route.dart';
+import '../../domain/entities/route.dart';
 import 'app_colors.dart';
 
 /// Badge de estado (PENDIENTE / EN CURSO / COMPLETADO) reutilizable.
