@@ -26,15 +26,17 @@ class AppDrawer extends StatelessWidget {
       case '/operator-dashboard':
       case '/dashboard':
         return 0;
-      case '/':
+      case '/my-zone':
         return 1;
-      case '/profile':
+      case '/':
         return 2;
+      case '/profile':
+        return 3;
       case '/historial':
       case '/my-route':
-        return 3;
-      case '/zone-detail':
         return 4;
+      case '/zone-detail':
+        return 5;
       default:
         return 0;
     }
@@ -104,9 +106,18 @@ class AppDrawer extends StatelessWidget {
           ),
           if (!_isOperator)
             ListTile(
+              leading: const Icon(Icons.person_pin_circle_outlined),
+              title: const Text('Mi Zona'),
+              selected: _selectedIndex == 1,
+              onTap: () {
+                Navigator.pushReplacementNamed(context, '/my-zone');
+              },
+            ),
+          if (!_isOperator)
+            ListTile(
               leading: const Icon(Icons.route_outlined),
               title: const Text('Horarios de Rutas'),
-              selected: _selectedIndex == 1,
+              selected: _selectedIndex == 2,
               onTap: () {
                 Navigator.pushReplacementNamed(context, '/');
               },
@@ -115,7 +126,7 @@ class AppDrawer extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.map_outlined),
               title: const Text('Detalles de Zona'),
-              selected: _selectedIndex == 4,
+              selected: _selectedIndex == 5,
               onTap: () {
                 Navigator.pushReplacementNamed(context, '/zone-detail');
               },
@@ -123,7 +134,7 @@ class AppDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Mi Perfil'),
-            selected: _selectedIndex == 2,
+            selected: _selectedIndex == 3,
             onTap: () {
               Navigator.pushReplacementNamed(context, '/profile');
             },
@@ -131,7 +142,7 @@ class AppDrawer extends StatelessWidget {
           ListTile(
             leading: Icon(_isOperator ? Icons.local_shipping_outlined : Icons.history),
             title: Text(_isOperator ? 'Mis Rutas' : 'Historial'),
-            selected: _selectedIndex == 3,
+            selected: _selectedIndex == 4,
             onTap: () {
               Navigator.pushReplacementNamed(
                 context,

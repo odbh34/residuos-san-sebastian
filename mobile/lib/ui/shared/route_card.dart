@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../domain/entities/route.dart';
+import '../../domain/entities/route.dart';
 import 'status_badge.dart';
 
 /// Tarjeta de ruta reutilizable para listas públicas y del operador.

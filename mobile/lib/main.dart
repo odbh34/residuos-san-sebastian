@@ -11,6 +11,7 @@ import 'ui/screens/report_screen.dart';
 import 'ui/screens/historial_screen.dart';
 import 'ui/screens/report_detail_screen.dart';
 import 'ui/screens/zone_detail_screen.dart';
+import 'ui/screens/my_zone_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,7 @@ class App extends StatelessWidget {
         '/historial': (_) => const HistorialScreen(),
         '/report-detail': (_) => const ReportDetailScreen(),
         '/zone-detail': (_) => const ZoneDetailScreen(),
+        '/my-zone': (_) => const MyZoneScreen(),
       },
     );
   }

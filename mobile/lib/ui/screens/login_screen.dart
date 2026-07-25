@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../domain/entities/user.dart';
-import '../../../infrastructure/service_locator.dart';
+import '../../domain/entities/user.dart';
+import '../../infrastructure/service_locator.dart';
 import '../shared/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {

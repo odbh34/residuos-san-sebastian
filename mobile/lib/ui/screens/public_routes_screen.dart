@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../domain/entities/route.dart';
-import '../../../domain/entities/user.dart';
-import '../../../infrastructure/service_locator.dart';
+import '../../domain/entities/route.dart';
+import '../../domain/entities/user.dart';
+import '../../infrastructure/service_locator.dart';
 import '../shared/app_colors.dart';
 import '../shared/date_filter.dart';
 import '../shared/route_card.dart';
@@ -180,7 +180,16 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
               child: ListView.builder(
                 padding: const EdgeInsets.only(bottom: 80),
                 itemCount: routes.length,
-                itemBuilder: (_, i) => RouteCard(route: routes[i]),
+                itemBuilder: (_, i) => RouteCard(
+                  route: routes[i],
+                  onTap: routes[i].zoneId != null
+                      ? () => Navigator.pushNamed(
+                            context,
+                            '/my-zone',
+                            arguments: routes[i].zoneId,
+                          )
+                      : null,
+                ),
               ),
             ),
     );

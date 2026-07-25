@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import '../../../domain/entities/route.dart';
-import '../../../domain/entities/route_stop.dart';
-import '../../../infrastructure/service_locator.dart';
+import '../../domain/entities/route.dart';
+import '../../domain/entities/route_stop.dart';
+import '../../infrastructure/service_locator.dart';
 import '../shared/app_colors.dart';
 import 'selected_route_card.dart';
 
