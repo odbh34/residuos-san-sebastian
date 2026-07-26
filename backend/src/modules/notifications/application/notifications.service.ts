@@ -154,6 +154,16 @@ export class NotificationsService {
     );
   }
 
+  @OnEvent('vehicle.location.updated')
+  async handleVehicleLocationUpdated(payload: {
+    routeId: string;
+    latitude: number;
+    longitude: number;
+    createdAt: Date;
+  }) {
+    this.gateway.emitVehicleLocationUpdate(payload);
+  }
+
   @OnEvent('report.status.changed')
   async handleReportStatusChanged(payload: {
     reportId: string;

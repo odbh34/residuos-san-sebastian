@@ -125,7 +125,7 @@ class AppDrawer extends StatelessWidget {
           if (!_isOperator)
             ListTile(
               leading: const Icon(Icons.map_outlined),
-              title: const Text('Detalles de Zona'),
+              title: const Text('Seguimiento en Tiempo Real'),
               selected: _selectedIndex == 5,
               onTap: () {
                 Navigator.pushReplacementNamed(context, '/zone-detail');

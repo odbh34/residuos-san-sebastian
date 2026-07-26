@@ -1,6 +1,9 @@
 import {
   WebSocketGateway,
   WebSocketServer,
+  SubscribeMessage,
+  MessageBody,
+  ConnectedSocket,
   OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
@@ -74,11 +77,34 @@ export class NotificationsGateway
 
   emitRouteStatusChanged(payload: RouteStatusChangedPayload, operatorId?: string) {
     this.server.to('role:admin').emit('route:status-changed', payload);
+    this.server.to(`vehicle:${payload.routeId}`).emit('route:status-changed', payload);
     if (operatorId) {
       this.server.to(`user:${operatorId}`).emit('route:status-changed', payload);
     }
     this.logger.log(
       `route:status-changed emitido: ruta=${payload.routeId}, estado=${payload.status}${operatorId ? `, operador=${operatorId}` : ''}`,
     );
+  }
+
+  @SubscribeMessage('join:vehicle')
+  handleJoinVehicle(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() routeId: string,
+  ) {
+    client.join(`vehicle:${routeId}`);
+    this.logger.log(`Cliente ${client.id} suscrito a vehicle:${routeId}`);
+  }
+
+  @SubscribeMessage('leave:vehicle')
+  handleLeaveVehicle(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() routeId: string,
+  ) {
+    client.leave(`vehicle:${routeId}`);
+    this.logger.log(`Cliente ${client.id} desuscripto de vehicle:${routeId}`);
+  }
+
+  emitVehicleLocationUpdate(payload: { routeId: string; latitude: number; longitude: number; createdAt: Date }) {
+    this.server.to(`vehicle:${payload.routeId}`).emit('vehicle:location-updated', payload);
   }
 }

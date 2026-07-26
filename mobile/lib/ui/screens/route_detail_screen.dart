@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/route_stop.dart';
+import '../../infrastructure/http/api_client.dart';
+import '../../infrastructure/auth/token_storage.dart';
+import '../../infrastructure/route_simulation.dart';
 import '../../infrastructure/service_locator.dart';
 import '../widgets/route_stops_map.dart';
 import '../shared/app_colors.dart';
@@ -21,12 +24,33 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
   List<RouteStop> _stops = [];
   bool _loading = true;
   bool _actionLoading = false;
+  SimulationUpdate? _simUpdate;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _simUpdate = RouteSimulation.instance.updateNotifier.value;
+    RouteSimulation.instance.updateNotifier.addListener(_onSimUpdate);
+    RouteSimulation.instance.statusNotifier.addListener(_onSimStatus);
     _loadDetails();
+  }
+
+  void _onSimUpdate() {
+    if (mounted) setState(() => _simUpdate = RouteSimulation.instance.updateNotifier.value);
+  }
+
+  void _onSimStatus() {
+    if (!RouteSimulation.instance.isRunning && mounted) {
+      setState(() => _simUpdate = null);
+    }
+  }
+
+  @override
+  void dispose() {
+    RouteSimulation.instance.updateNotifier.removeListener(_onSimUpdate);
+    RouteSimulation.instance.statusNotifier.removeListener(_onSimStatus);
+    super.dispose();
   }
 
   Future<void> _loadDetails() async {
@@ -51,10 +75,21 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
   Future<void> _startRoute() async {
     if (_route == null) return;
+
     setState(() => _actionLoading = true);
     try {
       final updated = await ServiceLocator.startRoute(_route!.id);
       if (mounted) setState(() => _route = updated);
+      final token = await TokenStorage().getToken();
+      RouteSimulation.instance.start(_stops, onSavePosition: (lat, lng) async {
+        try {
+          await ApiClient().post('/vehicle-locations', {
+            'routeId': widget.routeId,
+            'latitude': lat,
+            'longitude': lng,
+          }, token: token);
+        } catch (_) {}
+      });
     } catch (e) {
       _showSnack(e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -64,6 +99,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
   Future<void> _finishRoute() async {
     if (_route == null) return;
+    RouteSimulation.instance.stop();
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
@@ -141,6 +177,10 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
           _buildInfoCard(route),
           const SizedBox(height: 20),
           if (_stops.isNotEmpty) _buildMapSection(),
+          if (_simUpdate != null) ...[
+            const SizedBox(height: 12),
+            _buildSimulationInfoCard(),
+          ],
           const SizedBox(height: 24),
           if (isPending) _buildStartButton(),
           if (isInProgress) _buildFinishButton(),
@@ -209,7 +249,75 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
           borderRadius: BorderRadius.circular(16),
           child: SizedBox(
             height: 280,
-            child: RouteStopsMap(stops: _stops),
+            child: RouteStopsMap(
+              stops: _stops,
+              simulate: RouteSimulation.instance.isRunning,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSimulationInfoCard() {
+    final u = _simUpdate!;
+    final etaSec = (u.etaMinutes * 60).round();
+    final etaStr = etaSec >= 60
+        ? '${etaSec ~/ 60}m ${etaSec % 60}s'
+        : '${etaSec}s';
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: AppColors.verdeIniciado.withValues(alpha: 0.15),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.navigation_rounded, size: 18, color: AppColors.verdePrimario),
+                const SizedBox(width: 8),
+                Text(
+                  'Simulación en curso',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.verdePrimario,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 18),
+            _infoRow(Icons.flag_rounded, 'Próxima parada', 'Parada #${u.nextStopOrder}'),
+            const SizedBox(height: 6),
+            _infoRow(Icons.straighten_rounded, 'Distancia', '${u.distanceKm.toStringAsFixed(2)} km'),
+            const SizedBox(height: 6),
+            _infoRow(Icons.timer_rounded, 'Tiempo estimado', etaStr),
+            const SizedBox(height: 6),
+            _infoRow(Icons.location_on_rounded, 'Coordenadas',
+                '${u.currentLat.toStringAsFixed(4)}, ${u.currentLng.toStringAsFixed(4)}'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: Colors.grey.shade600),
+        const SizedBox(width: 8),
+        Text(
+          '$label: ',
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            textAlign: TextAlign.end,
           ),
         ),
       ],

@@ -3,14 +3,48 @@ import 'package:flutter/services.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../domain/entities/notification.dart';
 
+class VehicleLocationUpdate {
+  final String routeId;
+  final double latitude;
+  final double longitude;
+  final DateTime createdAt;
+
+  const VehicleLocationUpdate({
+    required this.routeId,
+    required this.latitude,
+    required this.longitude,
+    required this.createdAt,
+  });
+}
+
+class RouteStatusChanged {
+  final String routeId;
+  final String status;
+
+  const RouteStatusChanged({required this.routeId, required this.status});
+}
+
 class WebSocketService {
   io.Socket? _socket;
+  final Set<String> _vehicleSubscriptions = {};
 
   final StreamController<NotificationEntity> _notificationController =
       StreamController<NotificationEntity>.broadcast();
 
+  final StreamController<VehicleLocationUpdate> _vehicleLocationController =
+      StreamController<VehicleLocationUpdate>.broadcast();
+
+  final StreamController<RouteStatusChanged> _routeStatusController =
+      StreamController<RouteStatusChanged>.broadcast();
+
   Stream<NotificationEntity> get notificationStream =>
       _notificationController.stream;
+
+  Stream<VehicleLocationUpdate> get vehicleLocationStream =>
+      _vehicleLocationController.stream;
+
+  Stream<RouteStatusChanged> get routeStatusStream =>
+      _routeStatusController.stream;
 
   bool get isConnected => _socket?.connected ?? false;
 
@@ -27,6 +61,9 @@ class WebSocketService {
     );
 
     _socket!.onConnect((_) {
+      for (final routeId in _vehicleSubscriptions) {
+        _socket!.emit('join:vehicle', routeId);
+      }
       print('[WebSocket] Conectado a /notifications');
     });
 
@@ -35,6 +72,26 @@ class WebSocketService {
       final notification = NotificationEntity.fromJson(data as Map<String, dynamic>);
       _notificationController.add(notification);
       HapticFeedback.heavyImpact();
+    });
+
+    _socket!.on('vehicle:location-updated', (data) {
+      if (data == null) return;
+      final map = data as Map<String, dynamic>;
+      _vehicleLocationController.add(VehicleLocationUpdate(
+        routeId: map['routeId'] as String,
+        latitude: (map['latitude'] as num).toDouble(),
+        longitude: (map['longitude'] as num).toDouble(),
+        createdAt: DateTime.parse(map['createdAt'] as String),
+      ));
+    });
+
+    _socket!.on('route:status-changed', (data) {
+      if (data == null) return;
+      final map = data as Map<String, dynamic>;
+      _routeStatusController.add(RouteStatusChanged(
+        routeId: map['routeId'] as String,
+        status: map['status'] as String,
+      ));
     });
 
     _socket!.onDisconnect((_) {
@@ -48,7 +105,18 @@ class WebSocketService {
     _socket!.connect();
   }
 
+  void subscribeToVehicle(String routeId) {
+    _vehicleSubscriptions.add(routeId);
+    _socket?.emit('join:vehicle', routeId);
+  }
+
+  void unsubscribeFromVehicle(String routeId) {
+    _vehicleSubscriptions.remove(routeId);
+    _socket?.emit('leave:vehicle', routeId);
+  }
+
   void disconnect() {
+    _vehicleSubscriptions.clear();
     _socket?.disconnect();
     _socket = null;
   }
@@ -56,5 +124,7 @@ class WebSocketService {
   void dispose() {
     disconnect();
     _notificationController.close();
+    _vehicleLocationController.close();
+    _routeStatusController.close();
   }
 }

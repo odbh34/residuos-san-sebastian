@@ -81,4 +81,116 @@ class LocationService {
       ),
     );
   }
+
+  /// Solicita ubicación de forma obligatoria para iniciar una ruta.
+  /// A diferencia de [getCurrentPosition], no permite saltar el permiso.
+  /// Retorna `null` solo si el permiso fue denegado permanentemente.
+  static Future<Position?> getCurrentPositionMandatory(BuildContext context) async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      await _showGpsRequiredDialog(context);
+      return null;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      final granted = await _showMandatoryPermissionRationale(context);
+      if (!granted) return null;
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        await _showCannotProceedDialog(context);
+        return null;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      await _showPermissionPermanentlyDeniedDialog(context);
+      return null;
+    }
+
+    return Geolocator.getCurrentPosition();
+  }
+
+  static Future<void> _showGpsRequiredDialog(BuildContext context) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('GPS requerido'),
+        content: const Text(
+          'Para iniciar la ruta debes tener el GPS activado.\n\n'
+          'Actívalo desde los ajustes de tu dispositivo e intenta nuevamente.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<bool> _showMandatoryPermissionRationale(BuildContext context) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ubicación obligatoria'),
+        content: const Text(
+          'Para iniciar la ruta de recolección es OBLIGATORIO '
+          'compartir tu ubicación.\n\n'
+          'La coordenada se usará únicamente para verificar '
+          'que el GPS esté activo y no será almacenada.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Activar ubicación'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  static Future<void> _showCannotProceedDialog(BuildContext context) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ubicación necesaria'),
+        content: const Text(
+          'No puedes iniciar la ruta sin activar la ubicación.\n\n'
+          'Intenta nuevamente y concede el permiso cuando el sistema lo solicite.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> _showPermissionPermanentlyDeniedDialog(BuildContext context) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Permiso denegado permanentemente'),
+        content: const Text(
+          'El permiso de ubicación está denegado permanentemente.\n\n'
+          'Para iniciar la ruta, ve a Ajustes > Permisos y activa la ubicación.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
 }
