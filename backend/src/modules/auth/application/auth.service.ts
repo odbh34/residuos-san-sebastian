@@ -46,7 +46,14 @@ export class AuthService {
       dni: dni ?? null,
     });
 
-    return this.buildResult(user.id, user.name, user.email, user.role, user.zone, user.dni);
+    return this.buildResult(
+      user.id,
+      user.name,
+      user.email,
+      user.role,
+      user.zone,
+      user.dni,
+    );
   }
 
   async login(email: string, password: string): Promise<AuthResult> {
@@ -77,7 +84,14 @@ export class AuthService {
     user.blockedUntil = null;
     await this.userRepository.save(user);
 
-    return this.buildResult(user.id, user.name, user.email, user.role, user.zone, user.dni);
+    return this.buildResult(
+      user.id,
+      user.name,
+      user.email,
+      user.role,
+      user.zone,
+      user.dni,
+    );
   }
 
   private buildResult(

@@ -11,6 +11,7 @@ import { Server, Socket } from 'socket.io';
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Notification } from '../domain/notification.entity';
+import { VehicleLocationsService } from '../../vehicle-locations/application/vehicle-locations.service';
 
 export interface RouteStatusChangedPayload {
   routeId: string;
@@ -33,6 +34,7 @@ export class NotificationsGateway
 
   constructor(
     private readonly jwtService: JwtService,
+    private readonly vehicleLocationsService: VehicleLocationsService,
   ) {}
 
   async handleConnection(client: Socket) {
@@ -58,7 +60,9 @@ export class NotificationsGateway
         client.join('role:admin');
       }
 
-      this.logger.log(`Cliente conectado: user=${userId}, role=${role}, socket=${client.id}`);
+      this.logger.log(
+        `Cliente conectado: user=${userId}, role=${role}, socket=${client.id}`,
+      );
     } catch {
       client.disconnect();
     }
@@ -67,7 +71,9 @@ export class NotificationsGateway
   handleDisconnect(client: Socket) {
     const userId = client.data?.userId;
     if (userId) {
-      this.logger.log(`Cliente desconectado: user=${userId}, socket=${client.id}`);
+      this.logger.log(
+        `Cliente desconectado: user=${userId}, socket=${client.id}`,
+      );
     }
   }
 
@@ -75,11 +81,30 @@ export class NotificationsGateway
     this.server.to(`user:${userId}`).emit('notification:new', notification);
   }
 
-  emitRouteStatusChanged(payload: RouteStatusChangedPayload, operatorId?: string) {
+  emitAlert(payload: {
+    type: string;
+    routeId: string;
+    message: string;
+    data?: Record<string, unknown>;
+  }) {
+    this.server.to('role:admin').emit('alert:new', payload);
+    this.logger.log(
+      `Alerta emitida: type=${payload.type}, routeId=${payload.routeId}, message=${payload.message}`,
+    );
+  }
+
+  emitRouteStatusChanged(
+    payload: RouteStatusChangedPayload,
+    operatorId?: string,
+  ) {
     this.server.to('role:admin').emit('route:status-changed', payload);
-    this.server.to(`vehicle:${payload.routeId}`).emit('route:status-changed', payload);
+    this.server
+      .to(`vehicle:${payload.routeId}`)
+      .emit('route:status-changed', payload);
     if (operatorId) {
-      this.server.to(`user:${operatorId}`).emit('route:status-changed', payload);
+      this.server
+        .to(`user:${operatorId}`)
+        .emit('route:status-changed', payload);
     }
     this.logger.log(
       `route:status-changed emitido: ruta=${payload.routeId}, estado=${payload.status}${operatorId ? `, operador=${operatorId}` : ''}`,
@@ -104,7 +129,54 @@ export class NotificationsGateway
     this.logger.log(`Cliente ${client.id} desuscripto de vehicle:${routeId}`);
   }
 
-  emitVehicleLocationUpdate(payload: { routeId: string; latitude: number; longitude: number; createdAt: Date }) {
-    this.server.to(`vehicle:${payload.routeId}`).emit('vehicle:location-updated', payload);
+  @SubscribeMessage('vehicle:location')
+  async handleVehicleLocation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { routeId: string; latitude: number; longitude: number },
+  ) {
+    if (client.data.role !== 'operator') {
+      this.logger.warn(
+        `Intento de enviar ubicación por usuario no operador: ${client.data.userId}`,
+      );
+      return;
+    }
+
+    try {
+      const location = await this.vehicleLocationsService.create({
+        routeId: data.routeId,
+        latitude: data.latitude,
+        longitude: data.longitude,
+      });
+
+      const payload = {
+        routeId: data.routeId,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        createdAt: location.createdAt,
+      };
+
+      this.server
+        .to(`vehicle:${data.routeId}`)
+        .emit('vehicle:location-updated', payload);
+      this.server.to('role:admin').emit('vehicle:location-updated', payload);
+
+      this.logger.debug(
+        `Ubicación recibida: ruta=${data.routeId}, lat=${data.latitude}, lng=${data.longitude}`,
+      );
+    } catch (error) {
+      this.logger.error(`Error al procesar ubicación: ${error}`);
+    }
+  }
+
+  emitVehicleLocationUpdate(payload: {
+    routeId: string;
+    latitude: number;
+    longitude: number;
+    createdAt: Date;
+  }) {
+    this.server
+      .to(`vehicle:${payload.routeId}`)
+      .emit('vehicle:location-updated', payload);
   }
 }

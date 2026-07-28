@@ -25,12 +25,22 @@ interface RoutesMapProps {
   routes: Route[];
   routeStops: Record<string, RouteStop[]>;
   onRouteClick?: (route: Route) => void;
+  vehicleTrace?: [number, number][];
 }
 
-export function RoutesMap({ routes, routeStops, onRouteClick }: RoutesMapProps) {
+export function RoutesMap({ routes, routeStops, onRouteClick, vehicleTrace }: RoutesMapProps) {
   return (
     <MapContainer center={CENTER} zoom={13} style={{ height: '100%', width: '100%' }}>
       <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
+
+      {vehicleTrace && vehicleTrace.length >= 2 && (
+        <Polyline
+          positions={vehicleTrace}
+          color="#3b82f6"
+          weight={3}
+          opacity={0.7}
+        />
+      )}
 
       {routes.map((route, i) => {
         const stops = routeStops[route.id] ?? [];

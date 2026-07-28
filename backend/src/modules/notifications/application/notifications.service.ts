@@ -4,10 +4,7 @@ import {
   NOTIFICATION_REPOSITORY,
   INotificationRepository,
 } from '../domain/notification.repository.interface';
-import {
-  Notification,
-  NotificationType,
-} from '../domain/notification.entity';
+import { Notification, NotificationType } from '../domain/notification.entity';
 import { NotificationsGateway } from '../infrastructure/notifications.gateway';
 
 @Injectable()
@@ -38,7 +35,7 @@ export class NotificationsService {
 
   private async createAndSend(data: Partial<Notification>) {
     const notification = await this.notificationRepository.create(data);
-    this.gateway.sendNotification(data.userId!, notification);
+    this.gateway.sendNotification(data.userId, notification);
   }
 
   @OnEvent('route.created')
@@ -73,11 +70,14 @@ export class NotificationsService {
       type: NotificationType.ROUTE_ASSIGNED,
       relatedId: payload.routeId,
     });
-    this.gateway.emitRouteStatusChanged({
-      routeId: payload.routeId,
-      routeName: payload.routeName,
-      status: 'assigned',
-    }, payload.operatorId);
+    this.gateway.emitRouteStatusChanged(
+      {
+        routeId: payload.routeId,
+        routeName: payload.routeName,
+        status: 'assigned',
+      },
+      payload.operatorId,
+    );
     this.logger.log(
       `Ruta ${payload.routeId} asignada al operador ${payload.operatorId}`,
     );
@@ -97,11 +97,14 @@ export class NotificationsService {
       type: NotificationType.ROUTE_UNASSIGNED,
       relatedId: payload.routeId,
     });
-    this.gateway.emitRouteStatusChanged({
-      routeId: payload.routeId,
-      routeName: payload.routeName,
-      status: 'unassigned',
-    }, payload.operatorId);
+    this.gateway.emitRouteStatusChanged(
+      {
+        routeId: payload.routeId,
+        routeName: payload.routeName,
+        status: 'unassigned',
+      },
+      payload.operatorId,
+    );
     this.logger.log(
       `Ruta ${payload.routeId} desasignada del operador ${payload.operatorId}`,
     );
@@ -121,11 +124,14 @@ export class NotificationsService {
       type: NotificationType.ROUTE_STARTED,
       relatedId: payload.routeId,
     });
-    this.gateway.emitRouteStatusChanged({
-      routeId: payload.routeId,
-      routeName: payload.routeName,
-      status: 'in_progress',
-    }, payload.operatorId);
+    this.gateway.emitRouteStatusChanged(
+      {
+        routeId: payload.routeId,
+        routeName: payload.routeName,
+        status: 'in_progress',
+      },
+      payload.operatorId,
+    );
     this.logger.log(
       `Notificación de inicio enviada al operador ${payload.operatorId}`,
     );
@@ -144,11 +150,14 @@ export class NotificationsService {
       type: NotificationType.ROUTE_COMPLETED,
       relatedId: payload.routeId,
     });
-    this.gateway.emitRouteStatusChanged({
-      routeId: payload.routeId,
-      routeName: payload.routeName,
-      status: 'completed',
-    }, payload.operatorId);
+    this.gateway.emitRouteStatusChanged(
+      {
+        routeId: payload.routeId,
+        routeName: payload.routeName,
+        status: 'completed',
+      },
+      payload.operatorId,
+    );
     this.logger.log(
       `Notificación de finalización enviada al operador ${payload.operatorId}`,
     );
@@ -162,6 +171,36 @@ export class NotificationsService {
     createdAt: Date;
   }) {
     this.gateway.emitVehicleLocationUpdate(payload);
+  }
+
+  @OnEvent('alert.deviation')
+  handleDeviationAlert(payload: {
+    routeId: string;
+    latitude: number;
+    longitude: number;
+    deviationMeters: number;
+    timestamp: Date;
+  }) {
+    this.gateway.emitAlert({
+      type: 'deviation',
+      routeId: payload.routeId,
+      message: `El vehículo se desvió ${payload.deviationMeters}m de la ruta planificada`,
+      data: { ...payload },
+    });
+  }
+
+  @OnEvent('alert.delay')
+  handleDelayAlert(payload: {
+    routeId: string;
+    elapsedMinutes: number;
+    timestamp: Date;
+  }) {
+    this.gateway.emitAlert({
+      type: 'delay',
+      routeId: payload.routeId,
+      message: `La ruta lleva ${payload.elapsedMinutes} minutos, superando el tiempo estimado`,
+      data: { ...payload },
+    });
   }
 
   @OnEvent('report.status.changed')

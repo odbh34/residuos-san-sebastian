@@ -16,9 +16,11 @@ import { UsersModule } from '../users/users.module';
       imports: [ConfigModule],
       // eslint-disable-next-line @typescript-eslint/require-await
       useFactory: async (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET')!,
+        secret: config.get<string>('JWT_SECRET'),
         // cast necesario: @nestjs/jwt v11 usa tipo StringValue de ms, el env retorna string
-        signOptions: { expiresIn: config.get<string>('JWT_EXPIRES_IN') as unknown as number },
+        signOptions: {
+          expiresIn: config.get<string>('JWT_EXPIRES_IN') as unknown as number,
+        },
       }),
       inject: [ConfigService],
     }),

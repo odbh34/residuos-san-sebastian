@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/route_stop.dart';
+import '../../infrastructure/gps_tracking_service.dart';
 import '../../infrastructure/http/api_client.dart';
 import '../../infrastructure/auth/token_storage.dart';
-import '../../infrastructure/route_simulation.dart';
 import '../../infrastructure/service_locator.dart';
+import '../../infrastructure/websocket/websocket_service.dart';
 import '../widgets/route_stops_map.dart';
 import '../shared/app_colors.dart';
 import '../shared/info_row.dart';
@@ -22,34 +25,42 @@ class RouteDetailScreen extends StatefulWidget {
 class _RouteDetailScreenState extends State<RouteDetailScreen> {
   RouteEntity? _route;
   List<RouteStop> _stops = [];
+  List<LatLng> _vehicleTrace = [];
   bool _loading = true;
   bool _actionLoading = false;
-  SimulationUpdate? _simUpdate;
   String? _error;
+  bool _gpsActive = false;
+  StreamSubscription<RouteStatusChanged>? _routeStatusSub;
 
   @override
   void initState() {
     super.initState();
-    _simUpdate = RouteSimulation.instance.updateNotifier.value;
-    RouteSimulation.instance.updateNotifier.addListener(_onSimUpdate);
-    RouteSimulation.instance.statusNotifier.addListener(_onSimStatus);
+    _gpsActive = GpsTrackingService.instance.isActive;
+    GpsTrackingService.instance.positionNotifier.addListener(_onGpsStatusChanged);
+    _listenRouteStatus();
     _loadDetails();
   }
 
-  void _onSimUpdate() {
-    if (mounted) setState(() => _simUpdate = RouteSimulation.instance.updateNotifier.value);
+  void _onGpsStatusChanged() {
+    if (mounted) {
+      setState(() => _gpsActive = GpsTrackingService.instance.isActive);
+    }
   }
 
-  void _onSimStatus() {
-    if (!RouteSimulation.instance.isRunning && mounted) {
-      setState(() => _simUpdate = null);
-    }
+  void _listenRouteStatus() {
+    _routeStatusSub = ServiceLocator.wsService.routeStatusStream.listen((event) {
+      if (!mounted) return;
+      if (event.routeId == widget.routeId && event.status == 'completed') {
+        GpsTrackingService.instance.stop();
+        _loadDetails();
+      }
+    });
   }
 
   @override
   void dispose() {
-    RouteSimulation.instance.updateNotifier.removeListener(_onSimUpdate);
-    RouteSimulation.instance.statusNotifier.removeListener(_onSimStatus);
+    GpsTrackingService.instance.positionNotifier.removeListener(_onGpsStatusChanged);
+    _routeStatusSub?.cancel();
     super.dispose();
   }
 
@@ -62,9 +73,25 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
       final routes = await ServiceLocator.getRoutes();
       final route = routes.firstWhere((r) => r.id == widget.routeId);
       final stops = await ServiceLocator.getRouteStops(route.id);
+
+      List<LatLng> trace = [];
+      if (route.status == RouteStatus.completed) {
+        final token = await TokenStorage().getToken();
+        try {
+          final res = await ApiClient().get('/vehicle-locations/${route.id}', token: token);
+          if (res is List) {
+            trace = res.map<LatLng>((loc) => LatLng(
+              (loc['latitude'] as num).toDouble(),
+              (loc['longitude'] as num).toDouble(),
+            )).toList();
+          }
+        } catch (_) {}
+      }
+
       if (mounted) setState(() {
         _route = route;
         _stops = stops;
+        _vehicleTrace = trace;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
@@ -78,19 +105,25 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
     setState(() => _actionLoading = true);
     try {
+      final started = await GpsTrackingService.instance.start(
+        routeId: widget.routeId,
+        context: context,
+      );
+
+      if (!started) {
+        if (mounted) setState(() => _actionLoading = false);
+        return;
+      }
+
       final updated = await ServiceLocator.startRoute(_route!.id);
-      if (mounted) setState(() => _route = updated);
-      final token = await TokenStorage().getToken();
-      RouteSimulation.instance.start(_stops, onSavePosition: (lat, lng) async {
-        try {
-          await ApiClient().post('/vehicle-locations', {
-            'routeId': widget.routeId,
-            'latitude': lat,
-            'longitude': lng,
-          }, token: token);
-        } catch (_) {}
-      });
+      if (mounted) {
+        setState(() {
+          _route = updated;
+          _gpsActive = true;
+        });
+      }
     } catch (e) {
+      GpsTrackingService.instance.stop();
       _showSnack(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _actionLoading = false);
@@ -99,7 +132,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
   Future<void> _finishRoute() async {
     if (_route == null) return;
-    RouteSimulation.instance.stop();
+    GpsTrackingService.instance.stop();
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
@@ -177,9 +210,9 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
           _buildInfoCard(route),
           const SizedBox(height: 20),
           if (_stops.isNotEmpty) _buildMapSection(),
-          if (_simUpdate != null) ...[
+          if (_gpsActive) ...[
             const SizedBox(height: 12),
-            _buildSimulationInfoCard(),
+            _buildGpsIndicator(),
           ],
           const SizedBox(height: 24),
           if (isPending) _buildStartButton(),
@@ -251,7 +284,8 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
             height: 280,
             child: RouteStopsMap(
               stops: _stops,
-              simulate: RouteSimulation.instance.isRunning,
+              showOperatorLocation: true,
+              vehicleTrace: _vehicleTrace.isNotEmpty ? _vehicleTrace : null,
             ),
           ),
         ),
@@ -259,68 +293,42 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     );
   }
 
-  Widget _buildSimulationInfoCard() {
-    final u = _simUpdate!;
-    final etaSec = (u.etaMinutes * 60).round();
-    final etaStr = etaSec >= 60
-        ? '${etaSec ~/ 60}m ${etaSec % 60}s'
-        : '${etaSec}s';
-
+  Widget _buildGpsIndicator() {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: AppColors.verdeIniciado.withValues(alpha: 0.15),
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.navigation_rounded, size: 18, color: AppColors.verdePrimario),
-                const SizedBox(width: 8),
-                Text(
-                  'Simulación en curso',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.verdePrimario,
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: AppColors.verdePrimario,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.verdePrimario.withValues(alpha: 0.5),
+                    blurRadius: 6,
+                    spreadRadius: 1,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const Divider(height: 18),
-            _infoRow(Icons.flag_rounded, 'Próxima parada', 'Parada #${u.nextStopOrder}'),
-            const SizedBox(height: 6),
-            _infoRow(Icons.straighten_rounded, 'Distancia', '${u.distanceKm.toStringAsFixed(2)} km'),
-            const SizedBox(height: 6),
-            _infoRow(Icons.timer_rounded, 'Tiempo estimado', etaStr),
-            const SizedBox(height: 6),
-            _infoRow(Icons.location_on_rounded, 'Coordenadas',
-                '${u.currentLat.toStringAsFixed(4)}, ${u.currentLng.toStringAsFixed(4)}'),
+            const SizedBox(width: 10),
+            const Text(
+              'GPS activo — enviando ubicación',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.verdePrimario,
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _infoRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 15, color: Colors.grey.shade600),
-        const SizedBox(width: 8),
-        Text(
-          '$label: ',
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.end,
-          ),
-        ),
-      ],
     );
   }
 

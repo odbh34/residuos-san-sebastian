@@ -47,7 +47,10 @@ describe('UsersController', () => {
         dto,
       );
 
-      expect(usersService.updateZone).toHaveBeenCalledWith('self-service-user-id', 'Zona 05');
+      expect(usersService.updateZone).toHaveBeenCalledWith(
+        'self-service-user-id',
+        'Zona 05',
+      );
       expect(result).toBe(expected);
     });
   });

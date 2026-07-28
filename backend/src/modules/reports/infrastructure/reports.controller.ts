@@ -58,7 +58,11 @@ export class ReportsController {
   @Patch(':id/status')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto, @Req() req: RequestWithUser) {
+  updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateStatusDto,
+    @Req() req: RequestWithUser,
+  ) {
     return this.reportsService.updateStatus(id, dto.status, req.user.id);
   }
 

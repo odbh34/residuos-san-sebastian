@@ -94,7 +94,7 @@ export class RoutesService {
     this.eventEmitter.emit('route.started', {
       routeId: saved.id,
       routeName: saved.name,
-      operatorId: saved.operatorId!,
+      operatorId: saved.operatorId,
       operatorName: 'Operador',
     });
 
@@ -114,7 +114,7 @@ export class RoutesService {
     this.eventEmitter.emit('route.completed', {
       routeId: saved.id,
       routeName: saved.name,
-      operatorId: saved.operatorId!,
+      operatorId: saved.operatorId,
     });
 
     return saved;
@@ -130,18 +130,15 @@ export class RoutesService {
     return route;
   }
 
-  async findMyRoutesToday(
-    operatorId: string,
-    date?: string,
-  ): Promise<Route[]> {
+  async findMyRoutesToday(operatorId: string, date?: string): Promise<Route[]> {
     const targetDate = date ?? new Date().toISOString().substring(0, 10);
-    return this.routeRepository.findByOperatorAndDateAll(operatorId, targetDate);
+    return this.routeRepository.findByOperatorAndDateAll(
+      operatorId,
+      targetDate,
+    );
   }
 
-  async findMyHistory(
-    operatorId: string,
-    limit?: number,
-  ): Promise<Route[]> {
+  async findMyHistory(operatorId: string, limit?: number): Promise<Route[]> {
     return this.routeRepository.findCompletedByOperator(operatorId, limit);
   }
 

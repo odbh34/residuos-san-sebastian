@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditLog } from '../domain/audit-log.entity';
-import type { CreateAuditLogDto, IAuditLogRepository } from '../domain/audit-log.repository.interface';
+import type {
+  CreateAuditLogDto,
+  IAuditLogRepository,
+} from '../domain/audit-log.repository.interface';
 
 /** Implementación del repositorio de auditoría con TypeORM. */
 @Injectable()

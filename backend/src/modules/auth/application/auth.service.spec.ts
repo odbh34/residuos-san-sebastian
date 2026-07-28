@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import {
+  ConflictException,
+  UnauthorizedException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
@@ -67,9 +71,16 @@ describe('AuthService', () => {
       userRepository.findByEmail.mockResolvedValue(null);
       userRepository.create.mockResolvedValue(user);
 
-      const result = await service.register('Juan Pérez', 'juan@example.com', 'correcta123', UserRole.CITIZEN);
+      const result = await service.register(
+        'Juan Pérez',
+        'juan@example.com',
+        'correcta123',
+        UserRole.CITIZEN,
+      );
 
-      expect(userRepository.findByEmail).toHaveBeenCalledWith('juan@example.com');
+      expect(userRepository.findByEmail).toHaveBeenCalledWith(
+        'juan@example.com',
+      );
       expect(userRepository.create).toHaveBeenCalledWith({
         name: 'Juan Pérez',
         email: 'juan@example.com',
@@ -85,7 +96,14 @@ describe('AuthService', () => {
       });
       expect(result).toEqual({
         access_token: 'fake-jwt-token',
-        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone, dni: user.dni },
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          zone: user.zone,
+          dni: user.dni,
+        },
       });
     });
 
@@ -109,7 +127,9 @@ describe('AuthService', () => {
 
       const result = await service.login('juan@example.com', 'correcta123');
 
-      expect(userRepository.findByEmail).toHaveBeenCalledWith('juan@example.com');
+      expect(userRepository.findByEmail).toHaveBeenCalledWith(
+        'juan@example.com',
+      );
       expect(user.failedLoginAttempts).toBe(0);
       expect(user.blockedUntil).toBeNull();
       expect(userRepository.save).toHaveBeenCalledWith(user);
@@ -120,7 +140,14 @@ describe('AuthService', () => {
       });
       expect(result).toEqual({
         access_token: 'fake-jwt-token',
-        user: { id: user.id, name: user.name, email: user.email, role: user.role, zone: user.zone, dni: user.dni },
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          zone: user.zone,
+          dni: user.dni,
+        },
       });
     });
 
@@ -158,7 +185,7 @@ describe('AuthService', () => {
 
       expect(user.failedLoginAttempts).toBe(0);
       expect(user.blockedUntil).toBeInstanceOf(Date);
-      expect(user.blockedUntil!.getTime()).toBeGreaterThan(Date.now());
+      expect(user.blockedUntil.getTime()).toBeGreaterThan(Date.now());
     });
 
     it('debe lanzar ForbiddenException si la cuenta está bloqueada (dentro de los 5 minutos)', async () => {

@@ -7,7 +7,7 @@ import { CreateReportDto } from './dto/create-report.dto';
 
 const mockReport = {
   id: 'report-uuid-1',
-  latitude: -13.5350,
+  latitude: -13.535,
   longitude: -71.9147,
   photoUrl: 'https://cloudinary.com/test-photo.jpg',
   description: 'Restos de construcción',
@@ -27,7 +27,7 @@ const mockPhoto: Express.Multer.File = {
   destination: '',
   filename: 'test.jpg',
   path: '',
-  stream: null as any,
+  stream: null,
 };
 
 describe('ReportsController', () => {
@@ -62,13 +62,17 @@ describe('ReportsController', () => {
 
   describe('create', () => {
     it('HU-16: debe llamar a reportsService.create con el dto, citizenId y photo', async () => {
-      const dto: CreateReportDto = { latitude: -13.5350, longitude: -71.9147 };
+      const dto: CreateReportDto = { latitude: -13.535, longitude: -71.9147 };
       const req = { user: { id: 'citizen-uuid-1' } } as any;
-      reportsService.create.mockResolvedValue(mockReport as any);
+      reportsService.create.mockResolvedValue(mockReport);
 
       const result = await controller.create(mockPhoto, dto, req);
 
-      expect(reportsService.create).toHaveBeenCalledWith(dto, 'citizen-uuid-1', mockPhoto);
+      expect(reportsService.create).toHaveBeenCalledWith(
+        dto,
+        'citizen-uuid-1',
+        mockPhoto,
+      );
       expect(result).toBe(mockReport);
     });
   });
@@ -76,7 +80,7 @@ describe('ReportsController', () => {
   describe('findAll', () => {
     it('HU-16: debe retornar todos los reportes', async () => {
       const reports = [mockReport, { ...mockReport, id: 'report-uuid-2' }];
-      reportsService.findAll.mockResolvedValue(reports as any);
+      reportsService.findAll.mockResolvedValue(reports);
 
       const result = await controller.findAll();
 
@@ -89,11 +93,13 @@ describe('ReportsController', () => {
     it('HU-16: debe retornar los reportes del usuario autenticado', async () => {
       const reports = [mockReport];
       const req = { user: { id: 'citizen-uuid-1' } } as any;
-      reportsService.findMyReports.mockResolvedValue(reports as any);
+      reportsService.findMyReports.mockResolvedValue(reports);
 
       const result = await controller.findMy(req);
 
-      expect(reportsService.findMyReports).toHaveBeenCalledWith('citizen-uuid-1');
+      expect(reportsService.findMyReports).toHaveBeenCalledWith(
+        'citizen-uuid-1',
+      );
       expect(result).toEqual(reports);
     });
   });
@@ -103,7 +109,7 @@ describe('ReportsController', () => {
       const dto: UpdateStatusDto = { status: ReportStatus.IN_PROGRESS };
       const req = { user: { id: 'admin-uuid-1' } } as any;
       const updatedReport = { ...mockReport, status: ReportStatus.IN_PROGRESS };
-      reportsService.updateStatus.mockResolvedValue(updatedReport as any);
+      reportsService.updateStatus.mockResolvedValue(updatedReport);
 
       const result = await controller.updateStatus('report-uuid-1', dto, req);
 
@@ -119,12 +125,16 @@ describe('ReportsController', () => {
   describe('getPhoto', () => {
     it('HU-16: debe redirigir a la URL de Cloudinary', async () => {
       const res = { redirect: jest.fn() } as any;
-      reportsService.getPhotoUrl.mockResolvedValue('https://cloudinary.com/test-photo.jpg');
+      reportsService.getPhotoUrl.mockResolvedValue(
+        'https://cloudinary.com/test-photo.jpg',
+      );
 
       await controller.getPhoto('report-uuid-1', res);
 
       expect(reportsService.getPhotoUrl).toHaveBeenCalledWith('report-uuid-1');
-      expect(res.redirect).toHaveBeenCalledWith('https://cloudinary.com/test-photo.jpg');
+      expect(res.redirect).toHaveBeenCalledWith(
+        'https://cloudinary.com/test-photo.jpg',
+      );
     });
   });
 });

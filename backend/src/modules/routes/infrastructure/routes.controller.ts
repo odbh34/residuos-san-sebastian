@@ -62,7 +62,9 @@ export class RoutesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.OPERATOR)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Rutas del operador para una fecha (por defecto hoy)' })
+  @ApiOperation({
+    summary: 'Rutas del operador para una fecha (por defecto hoy)',
+  })
   @ApiQuery({ name: 'date', required: false })
   async findMyRoutesToday(
     @CurrentUser() user: { id: string },

@@ -1,11 +1,12 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { routeRepository, routeStopRepository } from '../../infrastructure/repositories';
 import { getAllRoutes } from '../../application/use-cases/route.use-cases';
 import { getRouteStops } from '../../application/use-cases/route-stop.use-cases';
 import { RoutesMap } from '../components/RoutesMap';
 import type { Route, RouteStatus } from '../../domain/route';
 import type { RouteStop } from '../../domain/route-stop';
+import axiosClient from '../../infrastructure/http/axiosClient';
 
 const STATUS_LABEL: Record<RouteStatus, string> = {
   pending: 'Pendiente',
@@ -25,14 +26,33 @@ const fetchStops = getRouteStops(routeStopRepository);
 export function MapPage() {
   const [routes, setRoutes] = useState<Route[]>([]);
   const [routeStops, setRouteStops] = useState<Record<string, RouteStop[]>>({});
+  const [vehicleTrace, setVehicleTrace] = useState<[number, number][]>([]);
+  const [traceRouteName, setTraceRouteName] = useState<string | null>(null);
   const [selected, setSelected] = useState<Route | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const traceRouteId = searchParams.get('traceRouteId');
 
   useEffect(() => {
     const load = async () => {
       const routeData = await fetchRoutes();
       setRoutes(routeData);
+
+      if (traceRouteId) {
+        const route = routeData.find((r) => r.id === traceRouteId);
+        if (route) setTraceRouteName(route.name);
+        try {
+          const res = await axiosClient.get<{ latitude: number; longitude: number }[]>(
+            `/vehicle-locations/${traceRouteId}`,
+          );
+          const trace = res.data.map((loc) => [loc.latitude, loc.longitude] as [number, number]);
+          setVehicleTrace(trace);
+        } catch {
+          setVehicleTrace([]);
+        }
+      }
+
       const stopsEntries = await Promise.all(
         routeData.map(async (r) => {
           try {
@@ -47,13 +67,21 @@ export function MapPage() {
       setLoading(false);
     };
     void load();
-  }, []);
+  }, [traceRouteId]);
 
   const handleRouteClick = useCallback((route: Route) => {
     setSelected((prev) => (prev?.id === route.id ? null : route));
   }, []);
 
   const routesWithStops = routes.filter((r) => (routeStops[r.id]?.length ?? 0) >= 2);
+
+  const traceInfo = useMemo(() => {
+    if (!traceRouteId) return null;
+    return {
+      name: traceRouteName ?? 'Ruta',
+      points: vehicleTrace.length,
+    };
+  }, [traceRouteId, traceRouteName, vehicleTrace.length]);
 
   return (
     <div className="map-page">
@@ -69,6 +97,11 @@ export function MapPage() {
         <span className="map-routes-count">
           {loading ? 'Cargando...' : `${routesWithStops.length} ruta(s) en mapa`}
         </span>
+        {traceInfo && vehicleTrace.length > 0 && (
+          <span className="monitoring-count">
+            Trazado: {traceInfo.name} ({traceInfo.points} pts)
+          </span>
+        )}
       </div>
 
       <div className="map-body">
@@ -77,7 +110,7 @@ export function MapPage() {
           {loading ? (
             <div className="map-loading">Cargando mapa...</div>
           ) : (
-            <RoutesMap routes={routesWithStops} routeStops={routeStops} onRouteClick={handleRouteClick} />
+            <RoutesMap routes={routesWithStops} routeStops={routeStops} onRouteClick={handleRouteClick} vehicleTrace={vehicleTrace.length >= 2 ? vehicleTrace : undefined} />
           )}
         </div>
 

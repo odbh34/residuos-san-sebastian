@@ -33,7 +33,9 @@ const DEFAULT_USERS: SeedUser[] = [
 ];
 
 async function seed(reset: boolean) {
-  console.log(`Modo: ${reset ? 'RESET (actualiza contraseñas)' : 'normal (omite existentes)'}`);
+  console.log(
+    `Modo: ${reset ? 'RESET (actualiza contraseñas)' : 'normal (omite existentes)'}`,
+  );
   console.log('Conectando a la base de datos...\n');
   await AppDataSource.initialize();
 
@@ -56,7 +58,9 @@ async function seed(reset: boolean) {
         console.log(`  [actualizado] ${data.email} (${data.role})`);
         updated++;
       } else {
-        console.log(`  [omitido]    ${data.email} — ya existe (usa --reset para actualizar)`);
+        console.log(
+          `  [omitido]    ${data.email} — ya existe (usa --reset para actualizar)`,
+        );
         skipped++;
       }
       continue;

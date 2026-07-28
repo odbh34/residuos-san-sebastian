@@ -64,7 +64,11 @@ describe('RoutesController', () => {
       const expected = [{ id: 'r1', name: 'Ruta 01' }];
       routesService.findAll.mockResolvedValue(expected as any);
 
-      const result = await controller.findAll('zone-1', '2026-07-01', 'pending');
+      const result = await controller.findAll(
+        'zone-1',
+        '2026-07-01',
+        'pending',
+      );
 
       expect(routesService.findAll).toHaveBeenCalledWith({
         zoneId: 'zone-1',
@@ -89,10 +93,16 @@ describe('RoutesController', () => {
 
   describe('GET /routes/operator/my-route', () => {
     it('debe retornar la ruta del operador autenticado', async () => {
-      const expected = { id: 'r1', name: 'Mi Ruta', operatorId: 'operator-uuid' };
+      const expected = {
+        id: 'r1',
+        name: 'Mi Ruta',
+        operatorId: 'operator-uuid',
+      };
       routesService.findMyRoute.mockResolvedValue(expected as any);
 
-      const result = await controller.findMyRoute({ id: 'operator-uuid' } as any);
+      const result = await controller.findMyRoute({
+        id: 'operator-uuid',
+      });
 
       expect(routesService.findMyRoute).toHaveBeenCalledWith('operator-uuid');
       expect(result).toBe(expected);
@@ -101,23 +111,36 @@ describe('RoutesController', () => {
 
   describe('GET /routes/operator/today', () => {
     it('debe retornar rutas de hoy y registrar acceso', async () => {
-      const expected = [{ id: 'r1', name: 'Ruta 01', operatorId: 'operator-uuid' }];
+      const expected = [
+        { id: 'r1', name: 'Ruta 01', operatorId: 'operator-uuid' },
+      ];
       routesService.findMyRoutesToday.mockResolvedValue(expected as any);
       routesService.logDashboardAccess.mockResolvedValue(undefined);
 
-      const result = await controller.findMyRoutesToday({ id: 'operator-uuid' } as any, undefined);
+      const result = await controller.findMyRoutesToday(
+        { id: 'operator-uuid' },
+        undefined,
+      );
 
-      expect(routesService.logDashboardAccess).toHaveBeenCalledWith('operator-uuid');
-      expect(routesService.findMyRoutesToday).toHaveBeenCalledWith('operator-uuid', undefined);
+      expect(routesService.logDashboardAccess).toHaveBeenCalledWith(
+        'operator-uuid',
+      );
+      expect(routesService.findMyRoutesToday).toHaveBeenCalledWith(
+        'operator-uuid',
+        undefined,
+      );
       expect(result).toBe(expected);
     });
 
     it('debe aceptar filtro de fecha', async () => {
       routesService.findMyRoutesToday.mockResolvedValue([]);
 
-      await controller.findMyRoutesToday({ id: 'operator-uuid' } as any, '2026-07-05');
+      await controller.findMyRoutesToday({ id: 'operator-uuid' }, '2026-07-05');
 
-      expect(routesService.findMyRoutesToday).toHaveBeenCalledWith('operator-uuid', '2026-07-05');
+      expect(routesService.findMyRoutesToday).toHaveBeenCalledWith(
+        'operator-uuid',
+        '2026-07-05',
+      );
     });
   });
 
@@ -126,7 +149,9 @@ describe('RoutesController', () => {
       const expected = [{ id: 'r1', status: 'completed' }];
       routesService.findMyHistory.mockResolvedValue(expected as any);
 
-      const result = await controller.findMyHistory({ id: 'operator-uuid' } as any);
+      const result = await controller.findMyHistory({
+        id: 'operator-uuid',
+      });
 
       expect(routesService.findMyHistory).toHaveBeenCalledWith('operator-uuid');
       expect(result).toBe(expected);
@@ -138,9 +163,13 @@ describe('RoutesController', () => {
       const expected = [{ id: 'r1', scheduledDate: '2026-07-10' }];
       routesService.findMyUpcoming.mockResolvedValue(expected as any);
 
-      const result = await controller.findMyUpcoming({ id: 'operator-uuid' } as any);
+      const result = await controller.findMyUpcoming({
+        id: 'operator-uuid',
+      });
 
-      expect(routesService.findMyUpcoming).toHaveBeenCalledWith('operator-uuid');
+      expect(routesService.findMyUpcoming).toHaveBeenCalledWith(
+        'operator-uuid',
+      );
       expect(result).toBe(expected);
     });
   });
@@ -164,7 +193,9 @@ describe('RoutesController', () => {
 
       const result = await controller.getAssignmentHistory('route-uuid');
 
-      expect(routesService.getAssignmentHistory).toHaveBeenCalledWith('route-uuid');
+      expect(routesService.getAssignmentHistory).toHaveBeenCalledWith(
+        'route-uuid',
+      );
       expect(result).toBe(expected);
     });
   });
@@ -207,9 +238,15 @@ describe('RoutesController', () => {
       const expected = { id: 'r1', operatorId: 'op-uuid' };
       routesService.assignOperator.mockResolvedValue(expected as any);
 
-      const result = await controller.assignOperator('r1', dto, { id: 'admin-uuid' } as any);
+      const result = await controller.assignOperator('r1', dto, {
+        id: 'admin-uuid',
+      });
 
-      expect(routesService.assignOperator).toHaveBeenCalledWith('r1', 'op-uuid', 'admin-uuid');
+      expect(routesService.assignOperator).toHaveBeenCalledWith(
+        'r1',
+        'op-uuid',
+        'admin-uuid',
+      );
       expect(result).toBe(expected);
     });
   });
@@ -219,9 +256,14 @@ describe('RoutesController', () => {
       const expected = { id: 'r1', operatorId: null };
       routesService.unassignOperator.mockResolvedValue(expected as any);
 
-      const result = await controller.unassignOperator('r1', { id: 'admin-uuid' } as any);
+      const result = await controller.unassignOperator('r1', {
+        id: 'admin-uuid',
+      });
 
-      expect(routesService.unassignOperator).toHaveBeenCalledWith('r1', 'admin-uuid');
+      expect(routesService.unassignOperator).toHaveBeenCalledWith(
+        'r1',
+        'admin-uuid',
+      );
       expect(result).toBe(expected);
     });
   });
@@ -242,9 +284,14 @@ describe('RoutesController', () => {
       const expected = { id: 'r1', status: 'in_progress' };
       routesService.startRoute.mockResolvedValue(expected as any);
 
-      const result = await controller.startRoute('r1', { id: 'operator-uuid' } as any);
+      const result = await controller.startRoute('r1', {
+        id: 'operator-uuid',
+      });
 
-      expect(routesService.startRoute).toHaveBeenCalledWith('r1', 'operator-uuid');
+      expect(routesService.startRoute).toHaveBeenCalledWith(
+        'r1',
+        'operator-uuid',
+      );
       expect(result).toBe(expected);
     });
   });
@@ -254,9 +301,14 @@ describe('RoutesController', () => {
       const expected = { id: 'r1', status: 'completed' };
       routesService.finishRoute.mockResolvedValue(expected as any);
 
-      const result = await controller.finishRoute('r1', { id: 'operator-uuid' } as any);
+      const result = await controller.finishRoute('r1', {
+        id: 'operator-uuid',
+      });
 
-      expect(routesService.finishRoute).toHaveBeenCalledWith('r1', 'operator-uuid');
+      expect(routesService.finishRoute).toHaveBeenCalledWith(
+        'r1',
+        'operator-uuid',
+      );
       expect(result).toBe(expected);
     });
   });

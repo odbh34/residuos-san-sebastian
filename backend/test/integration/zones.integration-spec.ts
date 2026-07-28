@@ -48,7 +48,7 @@ describe('Zones (integration)', () => {
         PassportModule,
         JwtModule.register({
           secret: process.env.JWT_SECRET ?? 'test-secret',
-          signOptions: { expiresIn: '24h' as unknown as number },
+          signOptions: { expiresIn: '24h' },
         }),
       ],
       controllers: [AuthController],
@@ -56,7 +56,13 @@ describe('Zones (integration)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
   });
 
@@ -71,7 +77,12 @@ describe('Zones (integration)', () => {
 
     const res = await request(app.getHttpServer())
       .post('/auth/register')
-      .send({ name: 'Admin', email: 'admin@test.com', password: 'adminpass123', role: 'admin' })
+      .send({
+        name: 'Admin',
+        email: 'admin@test.com',
+        password: 'adminpass123',
+        role: 'admin',
+      })
       .expect(201);
 
     adminToken = res.body.access_token;
@@ -120,12 +131,17 @@ describe('Zones (integration)', () => {
       await request(app.getHttpServer())
         .post('/zones')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ number: 1, name: 'Zona 01', collectionDays: 'Lunes', collectionTime: '08:00', shift: 'morning', neighborhoods: ['Centro'] })
+        .send({
+          number: 1,
+          name: 'Zona 01',
+          collectionDays: 'Lunes',
+          collectionTime: '08:00',
+          shift: 'morning',
+          neighborhoods: ['Centro'],
+        })
         .expect(201);
 
-      const res = await request(app.getHttpServer())
-        .get('/zones')
-        .expect(200);
+      const res = await request(app.getHttpServer()).get('/zones').expect(200);
 
       expect(Array.isArray(res.body)).toBe(true);
       expect(res.body.length).toBe(1);
@@ -138,7 +154,14 @@ describe('Zones (integration)', () => {
       const created = await request(app.getHttpServer())
         .post('/zones')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ number: 2, name: 'Zona 02', collectionDays: 'Martes, Jueves', collectionTime: '10:00', shift: 'afternoon', neighborhoods: ['Norte'] })
+        .send({
+          number: 2,
+          name: 'Zona 02',
+          collectionDays: 'Martes, Jueves',
+          collectionTime: '10:00',
+          shift: 'afternoon',
+          neighborhoods: ['Norte'],
+        })
         .expect(201);
 
       const res = await request(app.getHttpServer())
@@ -161,7 +184,14 @@ describe('Zones (integration)', () => {
       const created = await request(app.getHttpServer())
         .post('/zones')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ number: 3, name: 'Zona 03', collectionDays: 'Lunes', collectionTime: '08:00', shift: 'morning', neighborhoods: ['Sur'] })
+        .send({
+          number: 3,
+          name: 'Zona 03',
+          collectionDays: 'Lunes',
+          collectionTime: '08:00',
+          shift: 'morning',
+          neighborhoods: ['Sur'],
+        })
         .expect(201);
 
       const res = await request(app.getHttpServer())
@@ -179,7 +209,14 @@ describe('Zones (integration)', () => {
       const created = await request(app.getHttpServer())
         .post('/zones')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ number: 4, name: 'Zona 04', collectionDays: 'Viernes', collectionTime: '06:00', shift: 'morning', neighborhoods: ['Este'] })
+        .send({
+          number: 4,
+          name: 'Zona 04',
+          collectionDays: 'Viernes',
+          collectionTime: '06:00',
+          shift: 'morning',
+          neighborhoods: ['Este'],
+        })
         .expect(201);
 
       await request(app.getHttpServer())

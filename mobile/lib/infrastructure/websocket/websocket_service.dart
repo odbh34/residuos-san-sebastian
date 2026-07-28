@@ -37,6 +37,9 @@ class WebSocketService {
   final StreamController<RouteStatusChanged> _routeStatusController =
       StreamController<RouteStatusChanged>.broadcast();
 
+  final StreamController<void> _reconnectController =
+      StreamController<void>.broadcast();
+
   Stream<NotificationEntity> get notificationStream =>
       _notificationController.stream;
 
@@ -45,6 +48,8 @@ class WebSocketService {
 
   Stream<RouteStatusChanged> get routeStatusStream =>
       _routeStatusController.stream;
+
+  Stream<void> get onReconnect => _reconnectController.stream;
 
   bool get isConnected => _socket?.connected ?? false;
 
@@ -64,6 +69,7 @@ class WebSocketService {
       for (final routeId in _vehicleSubscriptions) {
         _socket!.emit('join:vehicle', routeId);
       }
+      _reconnectController.add(null);
       print('[WebSocket] Conectado a /notifications');
     });
 
@@ -103,6 +109,14 @@ class WebSocketService {
     });
 
     _socket!.connect();
+  }
+
+  void emitLocation(String routeId, double latitude, double longitude) {
+    _socket?.emit('vehicle:location', {
+      'routeId': routeId,
+      'latitude': latitude,
+      'longitude': longitude,
+    });
   }
 
   void subscribeToVehicle(String routeId) {

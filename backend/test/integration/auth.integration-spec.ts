@@ -39,7 +39,7 @@ describe('Auth (integration)', () => {
         PassportModule,
         JwtModule.register({
           secret: process.env.JWT_SECRET ?? 'test-secret',
-          signOptions: { expiresIn: '24h' as unknown as number },
+          signOptions: { expiresIn: '24h' },
         }),
       ],
       controllers: [AuthController],
@@ -47,7 +47,13 @@ describe('Auth (integration)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
   });
 
@@ -106,9 +112,7 @@ describe('Auth (integration)', () => {
 
   describe('POST /auth/login', () => {
     beforeEach(async () => {
-      await request(app.getHttpServer())
-        .post('/auth/register')
-        .send(validUser);
+      await request(app.getHttpServer()).post('/auth/register').send(validUser);
     });
 
     it('debe iniciar sesión con credenciales válidas y retornar 200 con JWT', async () => {

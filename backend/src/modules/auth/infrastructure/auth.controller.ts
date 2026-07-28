@@ -1,4 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Get, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Get,
+  Param,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from '../application/auth.service';
@@ -41,8 +49,13 @@ export class AuthController {
   }
 
   @Get('dni/:dni')
-  @ApiOperation({ summary: 'Consultar información de un DNI para autocompletado' })
-  @ApiResponse({ status: 200, description: 'Datos del DNI encontrados o simulados' })
+  @ApiOperation({
+    summary: 'Consultar información de un DNI para autocompletado',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Datos del DNI encontrados o simulados',
+  })
   @ApiResponse({ status: 400, description: 'DNI inválido' })
   queryDni(@Param('dni') dni: string) {
     return this.dniQueryService.queryDni(dni);

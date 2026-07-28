@@ -150,6 +150,13 @@ class AppDrawer extends StatelessWidget {
               );
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Política de Privacidad'),
+            onTap: () {
+              Navigator.pushNamed(context, '/privacy-policy');
+            },
+          ),
           const Spacer(),
           const Divider(),
           ListTile(

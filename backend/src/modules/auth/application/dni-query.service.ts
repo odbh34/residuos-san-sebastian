@@ -7,17 +7,45 @@ export class DniQueryService {
 
   // Arrays para generador de nombres simulados consistentes
   private readonly mockNames = [
-    'Juan', 'Maria', 'Jose', 'Ana', 'Luis', 'Carlos', 'Rosa', 'Jorge', 
-    'Carmen', 'Pedro', 'Gabriela', 'Diego', 'Sofia', 'Manuel', 'Lucia'
+    'Juan',
+    'Maria',
+    'Jose',
+    'Ana',
+    'Luis',
+    'Carlos',
+    'Rosa',
+    'Jorge',
+    'Carmen',
+    'Pedro',
+    'Gabriela',
+    'Diego',
+    'Sofia',
+    'Manuel',
+    'Lucia',
   ];
   private readonly mockSurnames = [
-    'Quispe', 'Flores', 'Rodriguez', 'Sanchez', 'Garcia', 'Rojas', 'Diaz', 
-    'Torres', 'Lopez', 'Mamani', 'Vargas', 'Castillo', 'Chavez', 'Perez', 'Alvarez'
+    'Quispe',
+    'Flores',
+    'Rodriguez',
+    'Sanchez',
+    'Garcia',
+    'Rojas',
+    'Diaz',
+    'Torres',
+    'Lopez',
+    'Mamani',
+    'Vargas',
+    'Castillo',
+    'Chavez',
+    'Perez',
+    'Alvarez',
   ];
 
   constructor(private readonly configService: ConfigService) {}
 
-  async queryDni(dni: string): Promise<{ dni: string; nombreCompleto: string }> {
+  async queryDni(
+    dni: string,
+  ): Promise<{ dni: string; nombreCompleto: string }> {
     if (!/^\d{8}$/.test(dni)) {
       throw new HttpException(
         'El DNI debe tener exactamente 8 dígitos numéricos',
@@ -46,9 +74,13 @@ export class DniQueryService {
             return { dni, nombreCompleto: data.full_name };
           }
         }
-        this.logger.warn(`Error o respuesta vacía de la API de DNI. Usando fallback simulado.`);
+        this.logger.warn(
+          `Error o respuesta vacía de la API de DNI. Usando fallback simulado.`,
+        );
       } catch (error) {
-        this.logger.error(`Excepción al consultar API de DNI: ${error.message}. Usando fallback simulado.`);
+        this.logger.error(
+          `Excepción al consultar API de DNI: ${error.message}. Usando fallback simulado.`,
+        );
       }
     }
 

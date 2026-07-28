@@ -13,14 +13,8 @@ export interface IRouteRepository {
     operatorId: string,
     date: string,
   ): Promise<Route | null>;
-  findByOperatorAndDateAll(
-    operatorId: string,
-    date: string,
-  ): Promise<Route[]>;
-  findCompletedByOperator(
-    operatorId: string,
-    limit?: number,
-  ): Promise<Route[]>;
+  findByOperatorAndDateAll(operatorId: string, date: string): Promise<Route[]>;
+  findCompletedByOperator(operatorId: string, limit?: number): Promise<Route[]>;
   findUpcomingByOperator(
     operatorId: string,
     fromDate: string,

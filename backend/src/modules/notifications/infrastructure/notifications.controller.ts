@@ -14,9 +14,7 @@ import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 @ApiTags('notifications')
 @Controller('notifications')
 export class NotificationsController {
-  constructor(
-    private readonly notificationsService: NotificationsService,
-  ) {}
+  constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get()
   @UseGuards(JwtAuthGuard)

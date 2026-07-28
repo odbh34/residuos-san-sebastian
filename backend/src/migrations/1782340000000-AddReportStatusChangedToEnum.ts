@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddReportStatusChangedToEnum1782340000000
-  implements MigrationInterface
-{
+export class AddReportStatusChangedToEnum1782340000000 implements MigrationInterface {
   name = 'AddReportStatusChangedToEnum1782340000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

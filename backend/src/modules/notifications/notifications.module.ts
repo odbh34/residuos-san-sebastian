@@ -8,14 +8,16 @@ import { NOTIFICATION_REPOSITORY } from './domain/notification.repository.interf
 import { NotificationsService } from './application/notifications.service';
 import { NotificationsController } from './infrastructure/notifications.controller';
 import { NotificationsGateway } from './infrastructure/notifications.gateway';
+import { VehicleLocationsModule } from '../vehicle-locations/vehicle-locations.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Notification]),
+    VehicleLocationsModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET')!,
+        secret: config.get<string>('JWT_SECRET'),
         signOptions: {
           expiresIn: config.get<string>('JWT_EXPIRES_IN') as unknown as number,
         },

@@ -48,13 +48,27 @@ describe('AuthController', () => {
       };
       const expectedResult = {
         access_token: 'jwt-token',
-        user: { id: 'uuid', name: dto.name, email: dto.email, role: UserRole.CITIZEN, zone: 'Z01', dni: '12345678' },
+        user: {
+          id: 'uuid',
+          name: dto.name,
+          email: dto.email,
+          role: UserRole.CITIZEN,
+          zone: 'Z01',
+          dni: '12345678',
+        },
       };
       authService.register.mockResolvedValue(expectedResult);
 
       const result = await controller.register(dto);
 
-      expect(authService.register).toHaveBeenCalledWith(dto.name, dto.email, dto.password, dto.role, dto.zone, dto.dni);
+      expect(authService.register).toHaveBeenCalledWith(
+        dto.name,
+        dto.email,
+        dto.password,
+        dto.role,
+        dto.zone,
+        dto.dni,
+      );
       expect(result).toBe(expectedResult);
     });
 
@@ -66,13 +80,27 @@ describe('AuthController', () => {
       };
       const expectedResult = {
         access_token: 'jwt-token',
-        user: { id: 'uuid', name: dto.name, email: dto.email, role: UserRole.CITIZEN, zone: null, dni: null },
+        user: {
+          id: 'uuid',
+          name: dto.name,
+          email: dto.email,
+          role: UserRole.CITIZEN,
+          zone: null,
+          dni: null,
+        },
       };
       authService.register.mockResolvedValue(expectedResult);
 
       const result = await controller.register(dto);
 
-      expect(authService.register).toHaveBeenCalledWith(dto.name, dto.email, dto.password, undefined, undefined, undefined);
+      expect(authService.register).toHaveBeenCalledWith(
+        dto.name,
+        dto.email,
+        dto.password,
+        undefined,
+        undefined,
+        undefined,
+      );
       expect(result).toBe(expectedResult);
     });
   });
@@ -85,7 +113,13 @@ describe('AuthController', () => {
       };
       const expectedResult = {
         access_token: 'jwt-token',
-        user: { id: 'uuid', name: 'Juan', email: dto.email, role: UserRole.CITIZEN, zone: null },
+        user: {
+          id: 'uuid',
+          name: 'Juan',
+          email: dto.email,
+          role: UserRole.CITIZEN,
+          zone: null,
+        },
       };
       authService.login.mockResolvedValue(expectedResult);
 
@@ -109,4 +143,3 @@ describe('AuthController', () => {
     });
   });
 });
-

@@ -53,7 +53,7 @@ describe('Routes (integration)', () => {
         PassportModule,
         JwtModule.register({
           secret: process.env.JWT_SECRET ?? 'test-secret',
-          signOptions: { expiresIn: '24h' as unknown as number },
+          signOptions: { expiresIn: '24h' },
         }),
       ],
       controllers: [AuthController],
@@ -61,7 +61,13 @@ describe('Routes (integration)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
 
     routesService = app.get(RoutesService);
@@ -79,14 +85,24 @@ describe('Routes (integration)', () => {
 
     const adminRes = await request(app.getHttpServer())
       .post('/auth/register')
-      .send({ name: 'Admin', email: 'admin@test.com', password: 'adminpass123', role: 'admin' })
+      .send({
+        name: 'Admin',
+        email: 'admin@test.com',
+        password: 'adminpass123',
+        role: 'admin',
+      })
       .expect(201);
     adminToken = adminRes.body.access_token;
     adminId = adminRes.body.user.id;
 
     const opRes = await request(app.getHttpServer())
       .post('/auth/register')
-      .send({ name: 'Operador 1', email: 'operador@test.com', password: 'operator123', role: 'operator' })
+      .send({
+        name: 'Operador 1',
+        email: 'operador@test.com',
+        password: 'operator123',
+        role: 'operator',
+      })
       .expect(201);
     operatorToken = opRes.body.access_token;
     operatorId = opRes.body.user.id;
@@ -94,9 +110,7 @@ describe('Routes (integration)', () => {
 
   describe('GET /routes (público)', () => {
     it('debe retornar lista vacía de rutas', async () => {
-      const res = await request(app.getHttpServer())
-        .get('/routes')
-        .expect(200);
+      const res = await request(app.getHttpServer()).get('/routes').expect(200);
 
       expect(Array.isArray(res.body)).toBe(true);
       expect(res.body).toHaveLength(0);
@@ -124,7 +138,11 @@ describe('Routes (integration)', () => {
     it('debe retornar 401 sin token', async () => {
       await request(app.getHttpServer())
         .post('/routes')
-        .send({ name: 'Ruta', scheduledDate: '2026-07-15', scheduledTime: '08:00' })
+        .send({
+          name: 'Ruta',
+          scheduledDate: '2026-07-15',
+          scheduledTime: '08:00',
+        })
         .expect(401);
     });
 
@@ -132,7 +150,11 @@ describe('Routes (integration)', () => {
       await request(app.getHttpServer())
         .post('/routes')
         .set('Authorization', `Bearer ${operatorToken}`)
-        .send({ name: 'Ruta', scheduledDate: '2026-07-15', scheduledTime: '08:00' })
+        .send({
+          name: 'Ruta',
+          scheduledDate: '2026-07-15',
+          scheduledTime: '08:00',
+        })
         .expect(403);
     });
   });
@@ -270,7 +292,9 @@ describe('Routes (integration)', () => {
         .set('Authorization', `Bearer ${operatorToken}`)
         .expect(200);
 
-      expect(todayRes.body.some((r: any) => r.id === createdRouteId)).toBe(true);
+      expect(todayRes.body.some((r: any) => r.id === createdRouteId)).toBe(
+        true,
+      );
     });
 
     it('debe retornar la ruta completada en /operator/history', async () => {
@@ -295,7 +319,9 @@ describe('Routes (integration)', () => {
         .set('Authorization', `Bearer ${operatorToken}`)
         .expect(200);
 
-      expect(historyRes.body.some((r: any) => r.id === createdRouteId)).toBe(true);
+      expect(historyRes.body.some((r: any) => r.id === createdRouteId)).toBe(
+        true,
+      );
       expect(historyRes.body[0].status).toBe('completed');
     });
 
@@ -325,7 +351,9 @@ describe('Routes (integration)', () => {
         .set('Authorization', `Bearer ${operatorToken}`)
         .expect(200);
 
-      expect(upcomingRes.body.some((r: any) => r.id === futureRes.body.id)).toBe(true);
+      expect(
+        upcomingRes.body.some((r: any) => r.id === futureRes.body.id),
+      ).toBe(true);
     });
   });
 
@@ -334,7 +362,11 @@ describe('Routes (integration)', () => {
       const createRes = await request(app.getHttpServer())
         .post('/routes')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ name: 'Ruta Desasignar', scheduledDate: '2026-07-15', scheduledTime: '08:00' })
+        .send({
+          name: 'Ruta Desasignar',
+          scheduledDate: '2026-07-15',
+          scheduledTime: '08:00',
+        })
         .expect(201);
 
       await request(app.getHttpServer())
@@ -358,7 +390,11 @@ describe('Routes (integration)', () => {
       const createRes = await request(app.getHttpServer())
         .post('/routes')
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ name: 'Ruta Historial', scheduledDate: '2026-07-15', scheduledTime: '08:00' })
+        .send({
+          name: 'Ruta Historial',
+          scheduledDate: '2026-07-15',
+          scheduledTime: '08:00',
+        })
         .expect(201);
 
       await request(app.getHttpServer())

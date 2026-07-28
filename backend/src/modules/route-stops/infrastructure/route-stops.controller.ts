@@ -31,20 +31,14 @@ export class RouteStopsController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  addStop(
-    @Param('routeId') routeId: string,
-    @Body() dto: CreateRouteStopDto,
-  ) {
+  addStop(@Param('routeId') routeId: string, @Body() dto: CreateRouteStopDto) {
     return this.stopsService.addStop(routeId, dto);
   }
 
   @Patch('reorder')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  reorder(
-    @Param('routeId') routeId: string,
-    @Body() dto: ReorderStopsDto,
-  ) {
+  reorder(@Param('routeId') routeId: string, @Body() dto: ReorderStopsDto) {
     return this.stopsService.reorder(routeId, dto);
   }
 

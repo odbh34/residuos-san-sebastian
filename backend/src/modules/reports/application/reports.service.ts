@@ -11,7 +11,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 import { Readable } from 'stream';
 import { Repository } from 'typeorm';
-import { REPORT_REPOSITORY, IReportRepository } from '../domain/report.repository.interface';
+import {
+  REPORT_REPOSITORY,
+  IReportRepository,
+} from '../domain/report.repository.interface';
 import { Report, ReportStatus } from '../domain/report.entity';
 import { ReportStatusLog } from '../domain/report-status-log.entity';
 import { CreateReportDto } from '../infrastructure/dto/create-report.dto';
@@ -34,7 +37,11 @@ export class ReportsService {
     });
   }
 
-  async create(dto: CreateReportDto, citizenId: string, photo: Express.Multer.File): Promise<Report> {
+  async create(
+    dto: CreateReportDto,
+    citizenId: string,
+    photo: Express.Multer.File,
+  ): Promise<Report> {
     if (!photo) throw new BadRequestException('La foto es obligatoria');
 
     const uploadResult = await this.uploadPhoto(photo);
@@ -52,7 +59,11 @@ export class ReportsService {
     return this.reportRepository.findAll();
   }
 
-  async updateStatus(id: string, status: ReportStatus, changedBy?: string): Promise<Report> {
+  async updateStatus(
+    id: string,
+    status: ReportStatus,
+    changedBy?: string,
+  ): Promise<Report> {
     const report = await this.reportRepository.findById(id);
     if (!report) throw new NotFoundException('Reporte no encontrado');
     const previousStatus = report.status;

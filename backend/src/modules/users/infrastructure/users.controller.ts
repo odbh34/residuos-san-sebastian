@@ -29,7 +29,10 @@ export class UsersController {
   @Patch('me/zone')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Cambiar mi zona de recolección (self-service)' })
-  updateMyZone(@CurrentUser() user: { id: string }, @Body() dto: UpdateUserZoneDto) {
+  updateMyZone(
+    @CurrentUser() user: { id: string },
+    @Body() dto: UpdateUserZoneDto,
+  ) {
     return this.usersService.updateZone(user.id, dto.zone);
   }
 

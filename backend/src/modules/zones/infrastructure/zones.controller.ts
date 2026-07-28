@@ -52,7 +52,11 @@ export class ZonesController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  update(@Param('id') id: string, @Body() dto: UpdateZoneDto, @Req() req: RequestWithUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateZoneDto,
+    @Req() req: RequestWithUser,
+  ) {
     return this.zonesService.update(id, dto, req.user.sub);
   }
 

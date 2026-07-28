@@ -36,20 +36,14 @@ export class RouteRepository implements IRouteRepository {
     return this.repo.findOne({ where: { operatorId, scheduledDate: date } });
   }
 
-  findByOperatorAndDateAll(
-    operatorId: string,
-    date: string,
-  ): Promise<Route[]> {
+  findByOperatorAndDateAll(operatorId: string, date: string): Promise<Route[]> {
     return this.repo.find({
       where: { operatorId, scheduledDate: date },
       order: { scheduledTime: 'ASC' },
     });
   }
 
-  findCompletedByOperator(
-    operatorId: string,
-    limit = 10,
-  ): Promise<Route[]> {
+  findCompletedByOperator(operatorId: string, limit = 10): Promise<Route[]> {
     return this.repo.find({
       where: { operatorId, status: 'completed' as Route['status'] },
       order: { updatedAt: 'DESC' },

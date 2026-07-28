@@ -13,6 +13,6 @@ import { ROUTE_STOP_REPOSITORY } from './domain/route-stop.repository.interface'
     { provide: ROUTE_STOP_REPOSITORY, useClass: RouteStopRepository },
     RouteStopsService,
   ],
-  exports: [RouteStopsService],
+  exports: [RouteStopsService, ROUTE_STOP_REPOSITORY],
 })
 export class RouteStopsModule {}

@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddRouteUnassignedToEnum1781451531422
-  implements MigrationInterface
-{
+export class AddRouteUnassignedToEnum1781451531422 implements MigrationInterface {
   name = 'AddRouteUnassignedToEnum1781451531422';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

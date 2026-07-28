@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { RoutesService } from './routes.service';
 import { ROUTE_REPOSITORY } from '../domain/route.repository.interface';
@@ -98,7 +102,9 @@ describe('RoutesService', () => {
 
       const result = await service.findAll({ zoneId: 'zone-uuid-1' });
 
-      expect(routeRepository.findAll).toHaveBeenCalledWith({ zoneId: 'zone-uuid-1' });
+      expect(routeRepository.findAll).toHaveBeenCalledWith({
+        zoneId: 'zone-uuid-1',
+      });
       expect(result).toEqual(routes);
     });
   });
@@ -117,7 +123,9 @@ describe('RoutesService', () => {
     it('debe lanzar NotFoundException si la ruta no existe', async () => {
       routeRepository.findById.mockResolvedValue(null);
 
-      await expect(service.findById('no-existe')).rejects.toThrow(NotFoundException);
+      await expect(service.findById('no-existe')).rejects.toThrow(
+        NotFoundException,
+      );
       expect(routeRepository.findById).toHaveBeenCalledWith('no-existe');
     });
   });
@@ -187,7 +195,10 @@ describe('RoutesService', () => {
     it('debe actualizar una ruta y emitir route.created si se asigna operador', async () => {
       const existing = mockRoute({ operatorId: null });
       const dto = { name: 'Ruta Modificada', operatorId: 'operator-uuid' };
-      const updated = mockRoute({ name: 'Ruta Modificada', operatorId: 'operator-uuid' });
+      const updated = mockRoute({
+        name: 'Ruta Modificada',
+        operatorId: 'operator-uuid',
+      });
 
       routeRepository.findById.mockResolvedValue(existing);
       routeRepository.save.mockResolvedValue(updated);
@@ -206,7 +217,10 @@ describe('RoutesService', () => {
     it('debe NO emitir route.created si operatorId no cambió', async () => {
       const existing = mockRoute({ operatorId: 'operator-uuid' });
       const dto = { name: 'Ruta Modificada' };
-      const updated = mockRoute({ name: 'Ruta Modificada', operatorId: 'operator-uuid' });
+      const updated = mockRoute({
+        name: 'Ruta Modificada',
+        operatorId: 'operator-uuid',
+      });
 
       routeRepository.findById.mockResolvedValue(existing);
       routeRepository.save.mockResolvedValue(updated);
@@ -219,7 +233,9 @@ describe('RoutesService', () => {
     it('debe lanzar NotFoundException si la ruta no existe', async () => {
       routeRepository.findById.mockResolvedValue(null);
 
-      await expect(service.update('no-existe', { name: 'Nuevo' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.update('no-existe', { name: 'Nuevo' }),
+      ).rejects.toThrow(NotFoundException);
       expect(routeRepository.save).not.toHaveBeenCalled();
     });
   });
@@ -239,7 +255,9 @@ describe('RoutesService', () => {
     it('debe lanzar NotFoundException si la ruta no existe', async () => {
       routeRepository.findById.mockResolvedValue(null);
 
-      await expect(service.delete('no-existe')).rejects.toThrow(NotFoundException);
+      await expect(service.delete('no-existe')).rejects.toThrow(
+        NotFoundException,
+      );
       expect(routeRepository.delete).not.toHaveBeenCalled();
     });
   });
@@ -252,14 +270,19 @@ describe('RoutesService', () => {
       const result = await service.findMyRoute('operator-uuid');
 
       const today = new Date().toISOString().substring(0, 10);
-      expect(routeRepository.findByOperatorAndDate).toHaveBeenCalledWith('operator-uuid', today);
+      expect(routeRepository.findByOperatorAndDate).toHaveBeenCalledWith(
+        'operator-uuid',
+        today,
+      );
       expect(result).toEqual(route);
     });
 
     it('debe lanzar NotFoundException si no hay ruta para hoy', async () => {
       routeRepository.findByOperatorAndDate.mockResolvedValue(null);
 
-      await expect(service.findMyRoute('operator-uuid')).rejects.toThrow(NotFoundException);
+      await expect(service.findMyRoute('operator-uuid')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -271,17 +294,28 @@ describe('RoutesService', () => {
       const result = await service.findMyRoutesToday('operator-uuid');
 
       const today = new Date().toISOString().substring(0, 10);
-      expect(routeRepository.findByOperatorAndDateAll).toHaveBeenCalledWith('operator-uuid', today);
+      expect(routeRepository.findByOperatorAndDateAll).toHaveBeenCalledWith(
+        'operator-uuid',
+        today,
+      );
       expect(result).toEqual(routes);
     });
 
     it('debe retornar rutas para una fecha específica', async () => {
-      const routes = [mockRoute({ operatorId: 'operator-uuid', scheduledDate: '2026-07-05' })];
+      const routes = [
+        mockRoute({ operatorId: 'operator-uuid', scheduledDate: '2026-07-05' }),
+      ];
       routeRepository.findByOperatorAndDateAll.mockResolvedValue(routes);
 
-      const result = await service.findMyRoutesToday('operator-uuid', '2026-07-05');
+      const result = await service.findMyRoutesToday(
+        'operator-uuid',
+        '2026-07-05',
+      );
 
-      expect(routeRepository.findByOperatorAndDateAll).toHaveBeenCalledWith('operator-uuid', '2026-07-05');
+      expect(routeRepository.findByOperatorAndDateAll).toHaveBeenCalledWith(
+        'operator-uuid',
+        '2026-07-05',
+      );
       expect(result).toEqual(routes);
     });
 
@@ -297,14 +331,25 @@ describe('RoutesService', () => {
   describe('findMyHistory', () => {
     it('debe retornar rutas completadas del operador', async () => {
       const completed = [
-        mockRoute({ id: 'r1', status: RouteStatus.COMPLETED, updatedAt: new Date('2026-06-24T10:00:00') }),
-        mockRoute({ id: 'r2', status: RouteStatus.COMPLETED, updatedAt: new Date('2026-06-23T09:00:00') }),
+        mockRoute({
+          id: 'r1',
+          status: RouteStatus.COMPLETED,
+          updatedAt: new Date('2026-06-24T10:00:00'),
+        }),
+        mockRoute({
+          id: 'r2',
+          status: RouteStatus.COMPLETED,
+          updatedAt: new Date('2026-06-23T09:00:00'),
+        }),
       ];
       routeRepository.findCompletedByOperator.mockResolvedValue(completed);
 
       const result = await service.findMyHistory('operator-uuid');
 
-      expect(routeRepository.findCompletedByOperator).toHaveBeenCalledWith('operator-uuid', undefined);
+      expect(routeRepository.findCompletedByOperator).toHaveBeenCalledWith(
+        'operator-uuid',
+        undefined,
+      );
       expect(result).toEqual(completed);
     });
 
@@ -314,7 +359,10 @@ describe('RoutesService', () => {
 
       const result = await service.findMyHistory('operator-uuid', 5);
 
-      expect(routeRepository.findCompletedByOperator).toHaveBeenCalledWith('operator-uuid', 5);
+      expect(routeRepository.findCompletedByOperator).toHaveBeenCalledWith(
+        'operator-uuid',
+        5,
+      );
       expect(result).toEqual(routes);
     });
 
@@ -329,7 +377,13 @@ describe('RoutesService', () => {
 
   describe('findMyUpcoming', () => {
     it('debe retornar próximas rutas del operador (7 días)', async () => {
-      const upcoming = [mockRoute({ id: 'r3', operatorId: 'operator-uuid', scheduledDate: '2026-06-30' })];
+      const upcoming = [
+        mockRoute({
+          id: 'r3',
+          operatorId: 'operator-uuid',
+          scheduledDate: '2026-06-30',
+        }),
+      ];
       routeRepository.findUpcomingByOperator.mockResolvedValue(upcoming);
 
       const today = new Date().toISOString().substring(0, 10);
@@ -339,7 +393,11 @@ describe('RoutesService', () => {
 
       const result = await service.findMyUpcoming('operator-uuid');
 
-      expect(routeRepository.findUpcomingByOperator).toHaveBeenCalledWith('operator-uuid', today, toStr);
+      expect(routeRepository.findUpcomingByOperator).toHaveBeenCalledWith(
+        'operator-uuid',
+        today,
+        toStr,
+      );
       expect(result).toEqual(upcoming);
     });
 
@@ -369,7 +427,10 @@ describe('RoutesService', () => {
   describe('startRoute', () => {
     it('debe marcar ruta como IN_PROGRESS y emitir evento', async () => {
       const route = mockRoute({ operatorId: 'operator-uuid' });
-      const updated = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.IN_PROGRESS });
+      const updated = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.IN_PROGRESS,
+      });
       routeRepository.findById.mockResolvedValue(route);
       routeRepository.save.mockResolvedValue(updated);
 
@@ -389,29 +450,44 @@ describe('RoutesService', () => {
       const route = mockRoute({ operatorId: 'other-operator' });
       routeRepository.findById.mockResolvedValue(route);
 
-      await expect(service.startRoute('route-uuid-1', 'operator-uuid')).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.startRoute('route-uuid-1', 'operator-uuid'),
+      ).rejects.toThrow(ForbiddenException);
       expect(routeRepository.save).not.toHaveBeenCalled();
     });
 
     it('debe lanzar ForbiddenException si la ruta no está PENDING', async () => {
-      const route = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.COMPLETED });
+      const route = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.COMPLETED,
+      });
       routeRepository.findById.mockResolvedValue(route);
 
-      await expect(service.startRoute('route-uuid-1', 'operator-uuid')).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.startRoute('route-uuid-1', 'operator-uuid'),
+      ).rejects.toThrow(ForbiddenException);
       expect(routeRepository.save).not.toHaveBeenCalled();
     });
 
     it('debe lanzar NotFoundException si la ruta no existe', async () => {
       routeRepository.findById.mockResolvedValue(null);
 
-      await expect(service.startRoute('no-existe', 'operator-uuid')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.startRoute('no-existe', 'operator-uuid'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('finishRoute', () => {
     it('debe marcar ruta como COMPLETED y emitir evento', async () => {
-      const route = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.IN_PROGRESS });
-      const updated = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.COMPLETED });
+      const route = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.IN_PROGRESS,
+      });
+      const updated = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.COMPLETED,
+      });
       routeRepository.findById.mockResolvedValue(route);
       routeRepository.save.mockResolvedValue(updated);
 
@@ -426,17 +502,27 @@ describe('RoutesService', () => {
     });
 
     it('debe lanzar ForbiddenException si la ruta no pertenece al operador', async () => {
-      const route = mockRoute({ operatorId: 'other-operator', status: RouteStatus.IN_PROGRESS });
+      const route = mockRoute({
+        operatorId: 'other-operator',
+        status: RouteStatus.IN_PROGRESS,
+      });
       routeRepository.findById.mockResolvedValue(route);
 
-      await expect(service.finishRoute('route-uuid-1', 'operator-uuid')).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.finishRoute('route-uuid-1', 'operator-uuid'),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('debe lanzar ForbiddenException si la ruta no está IN_PROGRESS', async () => {
-      const route = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.PENDING });
+      const route = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.PENDING,
+      });
       routeRepository.findById.mockResolvedValue(route);
 
-      await expect(service.finishRoute('route-uuid-1', 'operator-uuid')).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.finishRoute('route-uuid-1', 'operator-uuid'),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 
@@ -448,9 +534,18 @@ describe('RoutesService', () => {
       routeRepository.findConflicting.mockResolvedValue(null);
       routeRepository.save.mockResolvedValue(updated);
 
-      const result = await service.assignOperator('route-uuid-1', 'operator-uuid', 'admin-uuid');
+      const result = await service.assignOperator(
+        'route-uuid-1',
+        'operator-uuid',
+        'admin-uuid',
+      );
 
-      expect(routeRepository.findConflicting).toHaveBeenCalledWith('operator-uuid', route.scheduledDate, route.scheduledTime, 'route-uuid-1');
+      expect(routeRepository.findConflicting).toHaveBeenCalledWith(
+        'operator-uuid',
+        route.scheduledDate,
+        route.scheduledTime,
+        'route-uuid-1',
+      );
       expect(routeRepository.save).toHaveBeenCalled();
       expect(eventEmitter.emit).toHaveBeenCalledWith('route.assigned', {
         routeId: updated.id,
@@ -463,7 +558,10 @@ describe('RoutesService', () => {
 
     it('debe lanzar ConflictException si hay conflicto de horario', async () => {
       const route = mockRoute();
-      const conflict = mockRoute({ id: 'conflict-route', name: 'Ruta Conflictiva' });
+      const conflict = mockRoute({
+        id: 'conflict-route',
+        name: 'Ruta Conflictiva',
+      });
       routeRepository.findById.mockResolvedValue(route);
       routeRepository.findConflicting.mockResolvedValue(conflict);
 
@@ -476,12 +574,21 @@ describe('RoutesService', () => {
 
   describe('unassignOperator', () => {
     it('debe desasignar operador, poner PENDING y emitir evento', async () => {
-      const route = mockRoute({ operatorId: 'operator-uuid', status: RouteStatus.IN_PROGRESS });
-      const updated = mockRoute({ operatorId: null, status: RouteStatus.PENDING });
+      const route = mockRoute({
+        operatorId: 'operator-uuid',
+        status: RouteStatus.IN_PROGRESS,
+      });
+      const updated = mockRoute({
+        operatorId: null,
+        status: RouteStatus.PENDING,
+      });
       routeRepository.findById.mockResolvedValue(route);
       routeRepository.save.mockResolvedValue(updated);
 
-      const result = await service.unassignOperator('route-uuid-1', 'admin-uuid');
+      const result = await service.unassignOperator(
+        'route-uuid-1',
+        'admin-uuid',
+      );
 
       expect(result.operatorId).toBeNull();
       expect(result.status).toBe(RouteStatus.PENDING);
@@ -497,7 +604,9 @@ describe('RoutesService', () => {
       const route = mockRoute({ operatorId: null });
       routeRepository.findById.mockResolvedValue(route);
 
-      await expect(service.unassignOperator('route-uuid-1', 'admin-uuid')).rejects.toThrow(ConflictException);
+      await expect(
+        service.unassignOperator('route-uuid-1', 'admin-uuid'),
+      ).rejects.toThrow(ConflictException);
       expect(routeRepository.save).not.toHaveBeenCalled();
     });
   });
@@ -522,7 +631,10 @@ describe('RoutesService', () => {
           relatedId: 'route-uuid-1',
         } as any,
       ]);
-      usersService.findById.mockResolvedValue({ id: 'operator-uuid', name: 'Juan Pérez' } as any);
+      usersService.findById.mockResolvedValue({
+        id: 'operator-uuid',
+        name: 'Juan Pérez',
+      } as any);
 
       const history = await service.getAssignmentHistory('route-uuid-1');
 
@@ -545,8 +657,20 @@ describe('RoutesService', () => {
       const route = mockRoute();
       routeRepository.findById.mockResolvedValue(route);
       notificationRepository.findByRelatedId.mockResolvedValue([
-        { id: 'n1', userId: 'op', type: 'route_created', createdAt: new Date(), relatedId: 'r1' } as any,
-        { id: 'n2', userId: 'op', type: 'route_completed', createdAt: new Date(), relatedId: 'r1' } as any,
+        {
+          id: 'n1',
+          userId: 'op',
+          type: 'route_created',
+          createdAt: new Date(),
+          relatedId: 'r1',
+        } as any,
+        {
+          id: 'n2',
+          userId: 'op',
+          type: 'route_completed',
+          createdAt: new Date(),
+          relatedId: 'r1',
+        } as any,
       ]);
 
       const history = await service.getAssignmentHistory('route-uuid-1');
@@ -558,7 +682,13 @@ describe('RoutesService', () => {
       const route = mockRoute();
       routeRepository.findById.mockResolvedValue(route);
       notificationRepository.findByRelatedId.mockResolvedValue([
-        { id: 'n1', userId: 'deleted-user', type: 'route_assigned', createdAt: new Date(), relatedId: 'r1' } as any,
+        {
+          id: 'n1',
+          userId: 'deleted-user',
+          type: 'route_assigned',
+          createdAt: new Date(),
+          relatedId: 'r1',
+        } as any,
       ]);
       usersService.findById.mockRejectedValue(new NotFoundException());
 

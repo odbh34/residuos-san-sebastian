@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../../domain/entities/route_stop.dart';
-import '../../infrastructure/route_simulation.dart';
+import '../../infrastructure/gps_tracking_service.dart';
 
 const _center = LatLng(-13.5350, -71.9147);
 
@@ -11,16 +10,18 @@ class RouteStopsMap extends StatefulWidget {
   final List<RouteStop> stops;
   final Color color;
   final double zoom;
-  final bool simulate;
-  final VoidCallback? onSimulationComplete;
+  final bool showOperatorLocation;
+  final List<LatLng>? vehicleTrace;
+  final VoidCallback? onTrackingComplete;
 
   const RouteStopsMap({
     super.key,
     required this.stops,
     this.color = const Color(0xFF2D6A2D),
     this.zoom = 14,
-    this.simulate = false,
-    this.onSimulationComplete,
+    this.showOperatorLocation = false,
+    this.vehicleTrace,
+    this.onTrackingComplete,
   });
 
   @override
@@ -28,67 +29,28 @@ class RouteStopsMap extends StatefulWidget {
 }
 
 class _RouteStopsMapState extends State<RouteStopsMap> {
-  LatLng? _operatorLocation;
-
   @override
   void initState() {
     super.initState();
-    if (RouteSimulation.instance.isRunning) {
-      _operatorLocation = RouteSimulation.instance.position;
-      RouteSimulation.instance.positionNotifier.addListener(_onSimPositionChanged);
-      RouteSimulation.instance.statusNotifier.addListener(_onSimStatusChanged);
-    } else if (!widget.simulate) {
-      _fetchOperatorLocation();
-    }
+    GpsTrackingService.instance.positionNotifier.addListener(_onPositionChanged);
   }
 
-  @override
-  void didUpdateWidget(RouteStopsMap old) {
-    super.didUpdateWidget(old);
-    if (widget.simulate && !old.simulate) {
-      RouteSimulation.instance.positionNotifier.addListener(_onSimPositionChanged);
-      RouteSimulation.instance.statusNotifier.addListener(_onSimStatusChanged);
-    }
-  }
-
-  void _onSimPositionChanged() {
-    if (mounted) {
-      setState(() => _operatorLocation = RouteSimulation.instance.position);
-    }
-  }
-
-  void _onSimStatusChanged() {
-    if (RouteSimulation.instance.isCompleted && mounted) {
-      setState(() => _operatorLocation = RouteSimulation.instance.position);
-      widget.onSimulationComplete?.call();
-    }
-  }
-
-  Future<void> _fetchOperatorLocation() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission != LocationPermission.whileInUse && permission != LocationPermission.always) {
-      return;
-    }
-    final enabled = await Geolocator.isLocationServiceEnabled();
-    if (!enabled) return;
-    try {
-      final pos = await Geolocator.getCurrentPosition();
-      if (mounted) {
-        setState(() => _operatorLocation = LatLng(pos.latitude, pos.longitude));
-      }
-    } catch (_) {}
+  void _onPositionChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    RouteSimulation.instance.positionNotifier.removeListener(_onSimPositionChanged);
-    RouteSimulation.instance.statusNotifier.removeListener(_onSimStatusChanged);
+    GpsTrackingService.instance.positionNotifier.removeListener(_onPositionChanged);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final points = widget.stops.map((s) => LatLng(s.latitude, s.longitude)).toList();
+    final operatorPos = widget.showOperatorLocation
+        ? GpsTrackingService.instance.positionNotifier.value
+        : null;
 
     return FlutterMap(
       options: MapOptions(
@@ -110,6 +72,12 @@ class _RouteStopsMapState extends State<RouteStopsMap> {
           PolylineLayer(
             polylines: [
               Polyline(points: points, strokeWidth: 4, color: widget.color),
+              if (widget.vehicleTrace != null && widget.vehicleTrace!.length >= 2)
+                Polyline(
+                  points: widget.vehicleTrace!,
+                  strokeWidth: 3,
+                  color: Colors.blue.withValues(alpha: 0.7),
+                ),
             ],
           ),
         MarkerLayer(
@@ -120,9 +88,9 @@ class _RouteStopsMapState extends State<RouteStopsMap> {
               height: 30,
               child: _NumberedMarker(order: stop.order, color: widget.color),
             )),
-            if (_operatorLocation != null)
+            if (operatorPos != null)
               Marker(
-                point: _operatorLocation!,
+                point: operatorPos,
                 width: 80,
                 height: 80,
                 alignment: Alignment.center,

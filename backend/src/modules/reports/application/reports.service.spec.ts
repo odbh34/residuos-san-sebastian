@@ -1,12 +1,19 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Writable } from 'stream';
 import { ReportsService } from './reports.service';
-import { REPORT_REPOSITORY, IReportRepository } from '../domain/report.repository.interface';
+import {
+  REPORT_REPOSITORY,
+  IReportRepository,
+} from '../domain/report.repository.interface';
 import { Report, ReportStatus } from '../domain/report.entity';
 import { ReportStatusLog } from '../domain/report-status-log.entity';
 import { CreateReportDto } from '../infrastructure/dto/create-report.dto';
@@ -15,24 +22,28 @@ jest.mock('cloudinary', () => ({
   v2: {
     config: jest.fn(),
     uploader: {
-      upload_stream: jest.fn().mockImplementation((_opts: any, callback: any) => {
-        const ws = new Writable({
-          write(_chunk: any, _encoding: any, next: any) {
-            next();
-          },
-        });
-        ws.on('finish', () => {
-          callback(null, { secure_url: 'https://cloudinary.com/test-photo.jpg' });
-        });
-        return ws;
-      }),
+      upload_stream: jest
+        .fn()
+        .mockImplementation((_opts: any, callback: any) => {
+          const ws = new Writable({
+            write(_chunk: any, _encoding: any, next: any) {
+              next();
+            },
+          });
+          ws.on('finish', () => {
+            callback(null, {
+              secure_url: 'https://cloudinary.com/test-photo.jpg',
+            });
+          });
+          return ws;
+        }),
     },
   },
 }));
 
 const mockReport = (overrides: Partial<Report> = {}): Report => ({
   id: 'report-uuid-1',
-  latitude: -13.5350,
+  latitude: -13.535,
   longitude: -71.9147,
   photoUrl: 'https://cloudinary.com/test-photo.jpg',
   description: 'Restos de construcción',
@@ -53,7 +64,7 @@ const mockPhoto: Express.Multer.File = {
   destination: '',
   filename: 'test.jpg',
   path: '',
-  stream: null as any,
+  stream: null,
 };
 
 describe('ReportsService', () => {
@@ -117,17 +128,17 @@ describe('ReportsService', () => {
 
   describe('create', () => {
     it('HU-16: debe lanzar BadRequestException si no se proporciona foto', async () => {
-      const dto: CreateReportDto = { latitude: -13.5350, longitude: -71.9147 };
+      const dto: CreateReportDto = { latitude: -13.535, longitude: -71.9147 };
 
-      await expect(service.create(dto, 'citizen-uuid-1', undefined as any)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.create(dto, 'citizen-uuid-1', undefined as any),
+      ).rejects.toThrow(BadRequestException);
 
       expect(reportRepository.create).not.toHaveBeenCalled();
     });
 
     it('HU-16: debe subir la foto y crear el reporte exitosamente', async () => {
-      const dto: CreateReportDto = { latitude: -13.5350, longitude: -71.9147 };
+      const dto: CreateReportDto = { latitude: -13.535, longitude: -71.9147 };
       const report = mockReport();
       reportRepository.create.mockResolvedValue(report);
 
@@ -145,7 +156,7 @@ describe('ReportsService', () => {
 
     it('HU-16: debe guardar la descripción cuando se proporciona', async () => {
       const dto: CreateReportDto = {
-        latitude: -13.5350,
+        latitude: -13.535,
         longitude: -71.9147,
         description: 'Restos de construcción',
       };
@@ -160,7 +171,7 @@ describe('ReportsService', () => {
     });
 
     it('HU-16: debe guardar null en descripción cuando no se envía', async () => {
-      const dto: CreateReportDto = { latitude: -13.5350, longitude: -71.9147 };
+      const dto: CreateReportDto = { latitude: -13.535, longitude: -71.9147 };
       const report = mockReport({ description: null });
       reportRepository.create.mockResolvedValue(report);
 
@@ -177,7 +188,11 @@ describe('ReportsService', () => {
       reportRepository.findById.mockResolvedValue(null);
 
       await expect(
-        service.updateStatus('no-existe', ReportStatus.IN_PROGRESS, 'admin-uuid'),
+        service.updateStatus(
+          'no-existe',
+          ReportStatus.IN_PROGRESS,
+          'admin-uuid',
+        ),
       ).rejects.toThrow(NotFoundException);
 
       expect(reportRepository.save).not.toHaveBeenCalled();
@@ -189,7 +204,11 @@ describe('ReportsService', () => {
       reportRepository.findById.mockResolvedValue(report);
       reportRepository.save.mockResolvedValue(updatedReport);
 
-      const result = await service.updateStatus('report-uuid-1', ReportStatus.IN_PROGRESS, 'admin-uuid');
+      const result = await service.updateStatus(
+        'report-uuid-1',
+        ReportStatus.IN_PROGRESS,
+        'admin-uuid',
+      );
 
       expect(report.status).toBe(ReportStatus.IN_PROGRESS);
       expect(reportRepository.save).toHaveBeenCalledWith(report);
@@ -214,14 +233,26 @@ describe('ReportsService', () => {
     it('HU-16: debe lanzar NotFoundException si el reporte no existe', async () => {
       reportRepository.findById.mockResolvedValue(null);
 
-      await expect(service.getStatusHistory('no-existe')).rejects.toThrow(NotFoundException);
+      await expect(service.getStatusHistory('no-existe')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('HU-16: debe retornar el historial de estados del reporte', async () => {
       const report = mockReport();
       const history = [
-        { reportId: 'report-uuid-1', previousStatus: null, newStatus: ReportStatus.PENDING, changedBy: null },
-        { reportId: 'report-uuid-1', previousStatus: ReportStatus.PENDING, newStatus: ReportStatus.IN_PROGRESS, changedBy: 'admin-uuid' },
+        {
+          reportId: 'report-uuid-1',
+          previousStatus: null,
+          newStatus: ReportStatus.PENDING,
+          changedBy: null,
+        },
+        {
+          reportId: 'report-uuid-1',
+          previousStatus: ReportStatus.PENDING,
+          newStatus: ReportStatus.IN_PROGRESS,
+          changedBy: 'admin-uuid',
+        },
       ];
       reportRepository.findById.mockResolvedValue(report);
       statusLogRepo.find.mockResolvedValue(history as any);
@@ -244,7 +275,9 @@ describe('ReportsService', () => {
 
       const result = await service.findMyReports('citizen-uuid-1');
 
-      expect(reportRepository.findByCitizenId).toHaveBeenCalledWith('citizen-uuid-1');
+      expect(reportRepository.findByCitizenId).toHaveBeenCalledWith(
+        'citizen-uuid-1',
+      );
       expect(result).toEqual(reports);
     });
   });

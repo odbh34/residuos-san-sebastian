@@ -19,7 +19,9 @@ export class CreateRouteDto {
   @IsOptional()
   zoneId?: string;
 
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'scheduledDate debe ser YYYY-MM-DD' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'scheduledDate debe ser YYYY-MM-DD',
+  })
   scheduledDate: string;
 
   @Matches(/^\d{2}:\d{2}$/, { message: 'scheduledTime debe ser HH:mm' })

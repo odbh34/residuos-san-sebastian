@@ -17,6 +17,7 @@ import { ZoneFormPage } from './ui/pages/ZoneFormPage';
 import { ZonesMapPage } from './ui/pages/ZonesMapPage';
 import { ReportsPage } from './ui/pages/ReportsPage';
 import { ReportsMapPage } from './ui/pages/ReportsMapPage';
+import { MonitoringPage } from './ui/pages/MonitoringPage';
 import { AdminLayout } from './ui/components/AdminLayout';
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
             <Route path="/zones/map" element={<ZonesMapPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/reports/map" element={<ReportsMapPage />} />
+            <Route path="/monitoring" element={<MonitoringPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

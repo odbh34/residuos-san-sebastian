@@ -19,7 +19,9 @@ async function patchCollectionDays() {
     if (original !== fixed) {
       zone.collectionDays = fixed;
       await repo.save(zone);
-      console.log(`  [corregida] Zona ${zone.number} — "${original}" → "${fixed}"`);
+      console.log(
+        `  [corregida] Zona ${zone.number} — "${original}" → "${fixed}"`,
+      );
       updated++;
     }
   }

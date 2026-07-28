@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { VehicleLocationsService } from '../application/vehicle-locations.service';
 import { CreateVehicleLocationDto } from './dto/create-vehicle-location.dto';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
@@ -22,6 +15,13 @@ export class VehicleLocationsController {
   @Roles(UserRole.OPERATOR)
   create(@Body() dto: CreateVehicleLocationDto) {
     return this.service.create(dto);
+  }
+
+  @Post('batch')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.OPERATOR)
+  createBatch(@Body() dtos: CreateVehicleLocationDto[]) {
+    return this.service.createBatch(dtos);
   }
 
   @Get(':routeId/latest')
