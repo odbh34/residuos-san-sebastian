@@ -21,7 +21,7 @@ class ZoneDetailScreen extends StatefulWidget {
   State<ZoneDetailScreen> createState() => _ZoneDetailScreenState();
 }
 
-class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerProviderStateMixin {
+class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
   User? _user;
   Zone? _zone;
   RouteEntity? _nextRoute;
@@ -33,25 +33,17 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
   List<LatLng> _vehicleHistory = [];
   int? _nextStopOrder;
   double? _nextStopDistance;
-  double? _nextStopEta;
+
   StreamSubscription<VehicleLocationUpdate>? _vehicleSub;
   StreamSubscription<RouteStatusChanged>? _routeStatusSub;
   Timer? _routeStatusRefreshTimer;
   bool _refreshingRouteStatus = false;
 
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
+
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _pulseAnimation = Tween<double>(begin: 1.0, end: 0.3).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
     _routeStatusSub = ServiceLocator.wsService.routeStatusStream.listen((event) {
       if (!mounted) return;
       final routeId = _nextRoute?.id;
@@ -74,7 +66,6 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
     _vehicleSub?.cancel();
     _routeStatusRefreshTimer?.cancel();
     ServiceLocator.wsService.unsubscribeFromVehicle(_nextRoute?.id ?? '');
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -88,8 +79,6 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
     _vehicleHistory = [];
     _nextStopOrder = null;
     _nextStopDistance = null;
-    _nextStopEta = null;
-
     setState(() {
       _loading = true;
       _error = null;
@@ -242,7 +231,6 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
       setState(() {
         _nextStopOrder = nextStop.order;
         _nextStopDistance = dist;
-        _nextStopEta = (dist / 40.0) * 60.0;
       });
     }
   }
@@ -472,45 +460,7 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (isActive)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _pulseAnimation,
-                      builder: (context, child) {
-                        return Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF00C853),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Opacity(
-                            opacity: _pulseAnimation.value,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF00C853),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'EN VIVO',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
+
             ],
           ),
           const SizedBox(height: 8),
@@ -535,13 +485,14 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
           Row(
             children: [
               StatusBadge(status: route.status, label: route.statusLabel),
-              if (_vehiclePosition != null) ...[
-                const Spacer(),
-                Text(
-                  '${_vehiclePosition!.latitude.toStringAsFixed(4)}, ${_vehiclePosition!.longitude.toStringAsFixed(4)}',
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                ),
-              ],
+              // Comentado: coordenadas del vehículo
+              // if (_vehiclePosition != null) ...[
+              //   const Spacer(),
+              //   Text(
+              //     '${_vehiclePosition!.latitude.toStringAsFixed(4)}, ${_vehiclePosition!.longitude.toStringAsFixed(4)}',
+              //     style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              //   ),
+              // ],
             ],
           ),
           if (isActive && _nextStopOrder != null) ...[
@@ -557,21 +508,12 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> with SingleTickerPr
                 Icon(Icons.straighten_rounded, size: 14, color: Colors.grey),
                 const SizedBox(width: 4),
                 Text('${_nextStopDistance!.toStringAsFixed(2)} km', style: const TextStyle(fontSize: 13)),
-                const SizedBox(width: 16),
-                Icon(Icons.timer_rounded, size: 14, color: Colors.grey),
-                const SizedBox(width: 4),
-                Text(_formatEta(_nextStopEta!), style: const TextStyle(fontSize: 13)),
               ],
             ),
           ],
         ],
       ),
     );
-  }
-
-  String _formatEta(double minutes) {
-    final sec = (minutes * 60).round();
-    return sec >= 60 ? '${sec ~/ 60}m ${sec % 60}s' : '${sec}s';
   }
 
   Widget _buildEmptyState() {
