@@ -65,7 +65,7 @@ class AppDrawer extends StatelessWidget {
     if (confirmed == true && context.mounted) {
       await ServiceLocator.logout();
       if (context.mounted) {
-        Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false);
       }
     }
   }
