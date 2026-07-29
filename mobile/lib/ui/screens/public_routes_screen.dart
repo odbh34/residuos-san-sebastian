@@ -96,6 +96,12 @@ class _PublicRoutesScreenState extends State<PublicRoutesScreen> {
         backgroundColor: AppColors.verdePrimario,
         elevation: 0,
         foregroundColor: Colors.white,
+        leading: _currentUser == null
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: const Text('Rutas de recolección'),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh, color: Colors.white)),

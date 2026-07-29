@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'infrastructure/service_locator.dart';
+import 'ui/screens/home_screen.dart';
 import 'ui/screens/public_routes_screen.dart';
 import 'ui/screens/login_screen.dart';
 import 'ui/screens/my_route_screen.dart';
@@ -33,8 +34,9 @@ class App extends StatelessWidget {
         useMaterial3: true,
       ),
       navigatorObservers: [routeObserver],
-      initialRoute: '/',
+      initialRoute: '/home',
       routes: {
+        '/home': (_) => const HomeScreen(),
         '/': (_) => const PublicRoutesScreen(),
         '/login': (_) => const LoginScreen(),
         '/my-route': (_) => const MyRouteScreen(),
