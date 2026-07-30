@@ -11,6 +11,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Response, Request } from 'express';
 import { ReportsService } from '../application/reports.service';
@@ -25,6 +26,7 @@ interface RequestWithUser extends Request {
   user: { id: string; email: string; role: string };
 }
 
+@ApiTags('reports')
 @Controller('reports')
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
@@ -33,6 +35,8 @@ export class ReportsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.CITIZEN)
   @UseInterceptors(FileInterceptor('photo'))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Crear reporte ciudadano con foto (HU-16)' })
   create(
     @UploadedFile() photo: Express.Multer.File,
     @Body() dto: CreateReportDto,
@@ -44,6 +48,8 @@ export class ReportsController {
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar todos los reportes (admin)' })
   findAll() {
     return this.reportsService.findAll();
   }
@@ -51,6 +57,8 @@ export class ReportsController {
   @Get('my')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.CITIZEN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar mis reportes como ciudadano' })
   findMy(@Req() req: RequestWithUser) {
     return this.reportsService.findMyReports(req.user.id);
   }
@@ -58,6 +66,8 @@ export class ReportsController {
   @Patch(':id/status')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualizar estado de un reporte (admin)' })
   updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateStatusDto,
@@ -69,6 +79,8 @@ export class ReportsController {
   @Get(':id/status-history')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Historial de cambios de estado de un reporte' })
   getStatusHistory(@Param('id') id: string) {
     return this.reportsService.getStatusHistory(id);
   }
@@ -76,6 +88,8 @@ export class ReportsController {
   @Get(':id/photo')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtener foto de un reporte (redirect)' })
   async getPhoto(@Param('id') id: string, @Res() res: Response) {
     const photoUrl = await this.reportsService.getPhotoUrl(id);
     res.redirect(photoUrl);
