@@ -1,0 +1,57 @@
+\section{Flujos Principales}
+
+\textcolor{red}{--- INSTRUCCIONES: Describir los flujos de uso más importantes del sistema, desde que el usuario inicia hasta que completa la tarea. Incluir diagramas de flujo si es posible. ---}
+
+\subsection{Flujo de Inicio de Sesión}
+
+\textcolor{red}{Describir el proceso de autenticación:}
+
+\begin{enumerate}
+    \item \textcolor{red}{El usuario ingresa correo y contraseña.}
+    \item \textcolor{red}{El sistema valida las credenciales contra la base de datos.}
+    \item \textcolor{red}{Si son correctas, genera un token JWT con el rol embebido.}
+    \item \textcolor{red}{Redirige al panel correspondiente según el rol (admin, operador, ciudadano).}
+    \item \textcolor{red}{Si son incorrectas 3 veces, la cuenta se bloquea por 5 minutos.}
+\end{enumerate}
+
+\subsection{Flujo de Registro de Ciudadano}
+
+\begin{enumerate}
+    \item \textcolor{red}{El ciudadano ingresa su DNI.}
+    \item \textcolor{red}{El sistema consulta la API Decolecta y autocompleta el nombre.}
+    \item \textcolor{red}{El ciudadano selecciona su zona de recolección en el mapa interactivo.}
+    \item \textcolor{red}{Ingresa correo electrónico y crea una contraseña.}
+    \item \textcolor{red}{El sistema crea la cuenta y redirige al dashboard ciudadano.}
+\end{enumerate}
+
+\subsection{Flujo de Notificación de Proximidad}
+
+\begin{enumerate}
+    \item \textcolor{red}{El operador inicia su ruta y transmite GPS en tiempo real.}
+    \item \textcolor{red}{El backend calcula la distancia entre la posición del camión y las zonas de recolección.}
+    \item \textcolor{red}{Cuando la distancia es $\leq$ 500 m, el backend envía una notificación push vía FCM.}
+    \item \textcolor{red}{El ciudadano recibe la alerta en su dispositivo.}
+\end{enumerate}
+
+\subsection{Flujo de Reporte de Incidencia}
+
+\begin{enumerate}
+    \item \textcolor{red}{El ciudadano abre la app y toca ``Reportar incidencia''.}
+    \item \textcolor{red}{Toma una foto o la selecciona de la galería.}
+    \item \textcolor{red}{Agrega una descripción opcional.}
+    \item \textcolor{red}{El GPS captura automáticamente las coordenadas.}
+    \item \textcolor{red}{Envía el reporte.}
+    \item \textcolor{red}{El administrador ve el reporte en el mapa y cambia su estado (recibido $\rightarrow$ en atención $\rightarrow$ resuelto).}
+    \item \textcolor{red}{El ciudadano recibe una notificación cuando el estado cambia.}
+\end{enumerate}
+
+\subsection{Diagrama de Flujo General}
+
+\textcolor{red}{Opcional: incluir un diagrama de flujo que integre los principales procesos del sistema.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/diagrama_flujo_general.png}
+    \caption{Diagrama de flujo general del sistema.}
+    \label{fig:flujo-general}
+\end{figure}

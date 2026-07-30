@@ -1,0 +1,651 @@
+\section{Product Backlog}
+
+El Product Backlog fue construido colaborativamente por el equipo a partir de la problemática identificada en el Distrito de San Sebastián. Las historias de usuario se priorizaron usando el esquema MoSCoW (Must Have, Should Have, Could Have), considerando el impacto directo sobre los tres problemas centrales: rutas no optimizadas, falta de comunicación con ciudadanos y baja cultura de segregación.
+
+\subsection{Requisitos Funcionales}
+
+A continuación se presenta el listado inicial priorizado de requisitos funcionales del sistema, agrupados por módulo:
+
+\textbf{Autenticación y seguridad}
+\begin{itemize}
+    \item Autenticación con roles diferenciados (administrador, operador, ciudadano) mediante JWT.
+    \item Bloqueo de cuenta tras intentos fallidos de acceso.
+\end{itemize}
+
+\textbf{Gestión de usuarios y zonas}
+\begin{itemize}
+    \item Registro de ciudadanos con selección de zona de recolección mediante mapa interactivo y API Decolecta.
+    \item Gestión de las 17 zonas de recolección del distrito (crear, editar, eliminar) con polígonos en mapa.
+    \item Importación de zonas desde archivo CSV o JSON.
+\end{itemize}
+
+\newpage
+\textbf{Monitoreo de rutas}
+\begin{itemize}
+    \item Transmisión de ubicación GPS del operador en tiempo real vía WebSocket.
+    \item Visualización de todos los camiones en mapa Leaflet desde el panel web.
+    \item Recepción de ruta y zona asignada en la app del operador.
+    \item Marcado de zonas como iniciadas y completadas por el operador.
+\end{itemize}
+
+\textbf{Sistema de alertas}
+\begin{itemize}
+    \item Notificación push al ciudadano cuando el camión esté a $\leq$500 metros.
+    \item Consulta de horario de recolección por zona con soporte offline.
+    \item Alerta de retraso cuando el camión supere 15 minutos del horario programado.
+\end{itemize}
+
+\textbf{Reportes e incidencias}
+\begin{itemize}
+    \item Reporte ciudadano de acumulación de residuos con foto y geolocalización.
+    \item Seguimiento del estado del reporte (recibido / en atención / resuelto).
+\end{itemize}
+
+\textbf{Gestión de residuos}
+\begin{itemize}
+    \item Registro y clasificación de residuos recolectados por zona y fecha (orgánico, reciclable, no reciclable).
+\end{itemize}
+
+\textbf{Reportes y analítica}
+\begin{itemize}
+    \item Dashboard de cumplimiento de rutas por zona y fecha.
+    \item Visualización de volúmenes recolectados por tipo, zona y rango de fechas.
+    \item Exportación de reportes en PDF y CSV.
+    \item Ranking de participación ciudadana por zona.
+\end{itemize}
+
+\textbf{Gamificación ciudadana}
+\begin{itemize}
+    \item Registro de clasificación de residuos por el ciudadano con acumulación de puntos.
+\end{itemize}
+
+% ------------------------------------------------------------------
+% MACRO PARA HU EN FORMATO NUEVO (con criterios éticos y legales)
+% ------------------------------------------------------------------
+\newcommand{\huNueva}[5]{%
+  % #1 = ID y título
+  % #2 = Historia (como usuario...)
+  % #3 = Prioridad
+  % #4 = Criterios de aceptación (lista de ítems separados por \item)
+  % #5 = Criterios éticos y legales (lista de ítems separados por \item)
+  \subsubsection*{#1}
+  \begin{longtable}{|p{3.5cm}|p{10.5cm}|}
+  \hline
+  \textbf{Historia} & #2 \\
+  \hline
+  \textbf{Prioridad} & #3 \\
+  \hline
+  \textbf{Criterios de aceptación} &
+  \begin{minipage}[t]{10.3cm}
+  \vspace{2pt}
+  \begin{itemize}
+    #4
+  \end{itemize}
+  \vspace{2pt}
+  \end{minipage} \\
+  \hline
+  \textbf{Criterios éticos y legales} &
+  \begin{minipage}[t]{10.3cm}
+  \vspace{2pt}
+  \begin{itemize}
+    #5
+  \end{itemize}
+  \vspace{2pt}
+  \end{minipage} \\
+  \hline
+  \end{longtable}
+}
+
+\subsection{Historias de Usuario}
+
+Las historias de usuario HU-01 a HU-11 corresponden al bosquejo inicial entregado en la primera iteración del documento, con el formato estándar de tabla campo/detalle. A partir de HU-12, las historias incorporan el formato mejorado indicado por el docente, que añade criterios de aceptación éticos y legales diferenciados, en cumplimiento de buenas prácticas de ingeniería de software y de la Ley N.\textdegree{} 29733 de Protección de Datos Personales.
+
+% ── HU-01 al HU-11: formato original ──────────────────────────────────────
+
+\subsubsection*{HU-01 — Inicio de sesión en el sistema}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como usuario, quiero iniciar sesión en el sistema con mi correo y contraseña, para acceder al panel que me corresponde según mi rol (administrador, operador o ciudadano). \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El sistema valida las credenciales y genera un token JWT con el rol del usuario embebido.
+Según el rol autenticado, el sistema redirige al panel de administración, a la pantalla de rutas del operador, o a la vista pública del ciudadano.
+El token expira en 24 horas y viaja cifrado por HTTPS.
+Tres intentos fallidos consecutivos bloquean la cuenta durante 5 minutos y muestran un mensaje con el tiempo restante. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-02 — Ver todas las rutas (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero ver un listado completo de todas las rutas registradas en el sistema, para tener una visión general del estado operativo de la recolección en el distrito. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El panel muestra todas las rutas con nombre, zona asignada, operador, fecha, horario y estado actual (pendiente, en progreso, completada).
+Las rutas pueden filtrarse por estado y por zona desde la misma pantalla.
+El listado se actualiza sin necesidad de recargar la página cuando una ruta cambia de estado. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-03 — Ver todas las rutas en un mapa (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero visualizar todas las rutas activas del distrito sobre un mapa interactivo, para identificar desvíos, zonas sin cobertura y el avance en tiempo real de cada recorrido. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El mapa renderiza las rutas activas como polilíneas sobre OpenStreetMap/Leaflet, con las paradas representadas como marcadores numerados según el orden de recolección.
+Al hacer clic sobre una ruta se despliega un panel con nombre, zona, estado, operador asignado y cantidad de paradas.
+El mapa responde correctamente a zoom y desplazamiento sin degradar el rendimiento con el total de rutas del distrito. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-04 — Crear rutas (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero crear nuevas rutas de recolección definiendo su nombre, zona, fecha y horario, para planificar los recorridos del distrito con anticipación. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El formulario valida que la zona seleccionada exista en el sistema y que el operador esté disponible en el horario indicado antes de guardar.
+La ruta se registra en estado pendiente y queda disponible para que el administrador agregue paradas desde el mapa en un paso posterior.
+Si se omite el operador al crear la ruta, el sistema lo permite y la ruta queda en estado pendiente sin asignación, que puede completarse después. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-05 — Editar y eliminar rutas (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero poder modificar los datos de una ruta existente y eliminarla cuando ya no sea necesaria, para mantener el backlog de rutas actualizado y libre de registros obsoletos. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+Todos los campos de una ruta (nombre, zona, fecha, horario, operador) pueden editarse desde el panel de administración.
+Una ruta solo puede eliminarse si se encuentra en estado pendiente; el sistema bloquea la eliminación de rutas en progreso y muestra un mensaje explicativo.
+Los cambios de edición se reflejan de inmediato en el listado y en el mapa sin recargar la página. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-06 — Asignar ruta y horario a un operador (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero asignar una ruta y su horario a un operador específico, para que el conductor sepa exactamente qué recorrido le corresponde realizar y a qué hora debe iniciarlo. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El administrador puede seleccionar un operador disponible desde un menú desplegable en la pantalla de detalle de la ruta.
+Al guardar la asignación, el sistema vincula al operador con la ruta y dispara automáticamente una notificación push a su dispositivo.
+Si el operador ya tiene una ruta asignada en el mismo horario, el sistema advierte al administrador antes de confirmar la asignación. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-07 — Recibir notificación al ser asignado a una ruta (Operador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como operador, quiero recibir una notificación push en mi dispositivo móvil cuando el administrador me asigna una ruta, para estar informado oportunamente sin necesidad de revisar la aplicación de forma manual. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+La notificación llega al dispositivo del operador en menos de 5 segundos tras la confirmación de la asignación por parte del administrador.
+La notificación muestra el nombre de la ruta, la zona y el horario asignado.
+Si el dispositivo está sin conexión en el momento de la asignación, la notificación se entrega en cuanto se recupere la conectividad. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-08 — Ver rutas asignadas (Operador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como operador, quiero ver en mi aplicación el listado de rutas que me han sido asignadas, para conocer mis recorridos pendientes y acceder a los detalles de cada uno antes de salir a trabajar. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+La pantalla muestra únicamente las rutas asignadas al operador autenticado, ordenadas por fecha y hora de inicio.
+Cada tarjeta de ruta muestra nombre, zona, horario y estado actual.
+Al seleccionar una ruta, el operador accede a la pantalla de detalle con el mapa del recorrido y las paradas numeradas. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-09 — Iniciar y finalizar una ruta (Operador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como operador, quiero poder iniciar mi ruta cuando comienzo el recorrido y finalizarla cuando lo termino, para que el sistema registre el estado real de la recolección y los ciudadanos puedan ver que su zona ya fue atendida. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El operador puede cambiar el estado de la ruta de pendiente a en progreso mediante un botón prominente en la pantalla de detalle.
+Para finalizar la ruta, el sistema solicita una confirmación explícita mediante un diálogo antes de cambiar el estado a completada, para prevenir finalizaciones accidentales.
+Los cambios de estado se reflejan en tiempo real en el panel del administrador y en la vista pública del ciudadano. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-10 — Ver rutas sin registrarse (Ciudadano)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como ciudadano, quiero poder ver las rutas de recolección y el mapa del distrito sin necesidad de crear una cuenta ni iniciar sesión, para consultar cuándo pasa el camión por mi zona de forma rápida y sin barreras. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+La pantalla principal de la aplicación muestra el listado de rutas y el mapa de forma pública, sin requerir autenticación.
+Cada ruta muestra nombre, zona, fecha, horario y estado (pendiente, en progreso, completada) de forma visible.
+Si no hay rutas registradas, la pantalla muestra un mensaje informativo indicando que aún no hay recorridos programados. \\
+\hline
+\end{longtable}
+
+\subsubsection*{HU-11 — Gestionar usuarios y roles (Administrador)}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Campo} & \textbf{Detalle} \\
+\hline
+\endhead
+Historia & Como administrador, quiero gestionar los usuarios del sistema y asignarles roles (administrador, operador, ciudadano), para controlar quién tiene acceso a cada funcionalidad del sistema. \\
+\hline
+Prioridad & Must Have \\
+\hline
+Criterios de aceptación &
+El panel lista todos los usuarios registrados mostrando nombre, correo, rol y zona asignada.
+El administrador puede crear usuarios especificando nombre, correo, contraseña, rol y zona (solo para operadores).
+El administrador puede editar el rol y la zona de un usuario existente.
+El administrador puede eliminar usuarios con una confirmación previa.
+La búsqueda permite filtrar por nombre, correo y rol en la misma pantalla.
+El endpoint de registro (POST /auth/register) debe estar protegido para que solo administradores puedan crear usuarios. \\
+\hline
+\end{longtable}
+
+% ── HU-12 en adelante: formato mejorado con criterios éticos ──────────────
+
+\huNueva{HU-12 — Gestionar zonas de recolección (Administrador)}{%
+Como administrador municipal, quiero registrar, editar y visualizar en el mapa las zonas de recolección del distrito de San Sebastián, para mantener actualizada la sectorización del servicio de residuos sólidos, identificar áreas sin cobertura y asegurar que los 17 sectores cuenten con información precisa y visible tanto en el sistema como en el territorio.%
+}{Must Have}{%
+  \item El panel muestra todas las zonas con número, nombre, días, horario, turno y barrios atendidos.
+  \item El administrador puede crear, editar y eliminar zonas; el sistema valida que el número de zona no esté duplicado.
+  \item El sistema bloquea la eliminación de zonas con rutas activas y muestra mensaje explicativo.
+  \item Los cambios se reflejan de inmediato en los formularios de creación de rutas y usuarios.
+  \item El mapa muestra los polígonos de cada zona con color distintivo y semitransparente sobre Leaflet/OpenStreetMap.
+  \item Al hacer clic en un polígono se despliega un panel con nombre, número, días de recolección y rutas activas en esa zona.
+  \item El administrador puede crear, editar y eliminar polígonos directamente desde el mapa (dibujando/ajustando límites con Leaflet.draw).
+}{%
+  \item Solo el administrador puede gestionar zonas y polígonos (JWT Admin en todos los endpoints).
+  \item Los cambios de horario de zona disparan notificaciones a los ciudadanos afectados (transparencia del servicio).
+  \item Los polígonos son información pública del servicio municipal; no contienen datos personales.
+  \item Todos los cambios (datos y geometría) quedan registrados en auditoría con timestamp y usuario.
+}
+
+\huNueva{HU-13 — Dashboard / Panel de Control (Administrador)}{%
+Como administrador municipal, quiero disponer de un panel de control centralizado que muestre los indicadores clave del sistema en tiempo real, para obtener una visión operativa inmediata del estado del servicio de recolección en el Distrito de San Sebastián sin necesidad de navegar por múltiples pantallas.%
+}{Must Have}{%
+  \item El panel muestra tarjetas con métricas numéricas actualizadas: total de rutas registradas, rutas en progreso, rutas completadas del día, cantidad de operadores activos y zonas con cobertura vigente.
+  \item Se muestra una barra de progreso con el porcentaje de rutas completadas respecto al total del día, con desglose visual por estado (pendiente, en progreso, completada).
+  \item Una sección ``Próximas Rutas Activas'' lista las rutas pendientes y en progreso ordenadas cronológicamente por fecha y hora de inicio, mostrando zona, operador asignado y estado.
+  \item Se incluye un resumen de cobertura por zona indicando cuántas rutas tiene registradas cada una de las 17 zonas para el día o semana actual.
+  \item El panel incorpora accesos directos a las acciones más frecuentes: crear ruta, ver mapa general, gestionar operadores y gestionar zonas.
+  \item Todos los indicadores se actualizan automáticamente vía WebSocket cuando cualquier ruta cambia de estado, sin necesidad de recargar la página.
+}{%
+  \item Solo usuarios con rol administrador pueden acceder al dashboard (JWT Admin requerido en el endpoint de métricas).
+  \item Los datos agregados mostrados no exponen información personal de ciudadanos ni ubicaciones individuales, en cumplimiento de la Ley N.\textdegree{} 29733.
+  \item Todos los accesos al panel quedan registrados en auditoría con timestamp y usuario autenticado.
+  \item Las métricas en tiempo real se transmiten únicamente por conexión WSS cifrada; no se exponen datos operativos por canales sin cifrar.
+}
+
+\huNueva{HU-14 — Asignación de Operadores a Rutas (Administrador)}{%
+Como administrador municipal, quiero asignar y gestionar operadores en las rutas de recolección desde una pantalla dedicada, para garantizar que cada recorrido tenga un responsable identificado, evitar conflictos de horario entre asignaciones y mantener un historial de quién atendió cada ruta en el distrito de San Sebastián.%
+}{Must Have}{%
+  \item El panel lista todas las rutas en estado pendiente y en progreso, mostrando por cada una: nombre, zona, fecha, horario y un selector desplegable con los operadores disponibles.
+  \item El administrador puede filtrar el listado de rutas por zona, fecha y estado para localizar rápidamente las que aún no tienen operador asignado.
+  \item Al seleccionar un operador, el sistema verifica en tiempo real que no tenga otra ruta asignada en el mismo horario; si existe conflicto, muestra una advertencia con el detalle del choque (nombre de la ruta en conflicto, zona y hora) antes de permitir confirmar.
+  \item Al confirmar la asignación, el sistema dispara una notificación push al dispositivo del operador en menos de 5 segundos, indicando nombre de ruta, zona y horario.
+  \item La pantalla muestra el historial de asignaciones de cada ruta: operadores anteriores, fechas de asignación y motivo de cambio si fue registrado.
+  \item El administrador puede desasignar un operador de una ruta; al hacerlo, la ruta regresa automáticamente a estado pendiente sin asignación y el operador recibe una notificación informándole del cambio.
+  \item Los cambios de asignación se reflejan en tiempo real en el mapa y en el panel del operador sin necesidad de recargar.
+}{%
+  \item Solo el administrador puede realizar asignaciones y desasignaciones (JWT Admin en todos los endpoints de asignación).
+  \item Cada asignación y desasignación queda registrada en auditoría con timestamp, usuario administrador que realizó la acción e identificador de la ruta y operador involucrados.
+  \item Las notificaciones al operador no revelan datos de otros operadores ni información ajena a la ruta que le corresponde.
+  \item El sistema no permite asignar a un operador que tenga el acceso bloqueado o la cuenta inactiva.
+}
+
+\huNueva{HU-15 — Registro de Ciudadano en la Aplicación}{%
+Como ciudadano del Distrito de San Sebastián, quiero crear una cuenta en la aplicación móvil indicando mi zona de recolección, para recibir notificaciones personalizadas sobre el horario y la proximidad del camión recolector correspondiente a mi sector, sin necesidad de buscar esa información manualmente.%
+}{Must Have}{%
+  \item El formulario de registro solicita DNI y correo electrónico en un primer paso. Al ingresar el DNI, el sistema consulta automáticamente la API Decolecta y autocompleta el nombre completo del ciudadano; el campo de nombre queda visible pero no editable para garantizar que corresponde al titular del DNI.
+  \item Si la API Decolecta no responde o el DNI no es encontrado, el sistema muestra un mensaje informativo y habilita el campo de nombre completo para ingreso manual, sin bloquear el registro.
+  \item En el segundo paso, el sistema presenta un mapa interactivo sobre Leaflet/OpenStreetMap con los polígonos de las 17 zonas de recolección del distrito, cada una con color distintivo y semitransparente.
+  \item Al llegar al paso del mapa, el sistema solicita permiso de ubicación al dispositivo; si el ciudadano lo concede, el mapa se centra automáticamente en su posición actual y resalta visualmente las zonas más cercanas a ella.
+  \item Al tocar cualquier polígono de zona en el mapa, esta queda seleccionada automáticamente y se muestra un panel inferior con el nombre de la zona, días y horario de recolección, permitiendo al ciudadano confirmar su elección antes de continuar.
+  \item Si el ciudadano deniega el permiso de ubicación, el mapa muestra todas las zonas en igual jerarquía visual y habilita adicionalmente un buscador por nombre de barrio o APV; al seleccionar un resultado, el mapa navega y resalta la zona correspondiente para que el ciudadano la confirme.
+  \item La coordenada del dispositivo se usa únicamente en el dispositivo para centrar el mapa y no se transmite ni almacena en ningún servidor.
+  \item La contraseña debe tener mínimo 8 caracteres; el campo muestra un indicador de fortaleza en tiempo real.
+  \item El ciudadano queda registrado y puede usar la app de inmediato tras completar el formulario; no se requiere verificación de correo para activar la cuenta.
+  \item El ciudadano puede cambiar su zona asignada desde la configuración de su perfil en cualquier momento, accediendo al mismo mapa interactivo.
+  \item Si el correo ingresado ya está registrado, el sistema muestra un mensaje claro indicando que puede iniciar sesión o recuperar su contraseña.
+}{%
+  \item El DNI del ciudadano se almacena en la base de datos únicamente para identificar al titular de la cuenta; no se utiliza para ningún fin distinto a la autenticación y gestión del perfil dentro del sistema.
+  \item El permiso de ubicación se solicita acompañado de un mensaje explicativo que indique claramente que la coordenada solo se usará para centrar el mapa en el dispositivo y no será enviada ni almacenada en ningún servidor, en cumplimiento de la Ley N.\textdegree{} 29733 de Protección de Datos Personales.
+  \item Una vez que el ciudadano confirma su zona, la coordenada capturada se descarta del dispositivo de forma inmediata; no se guarda en ninguna memoria persistente local ni remota.
+  \item Los datos de registro viajan cifrados por HTTPS; las contraseñas se almacenan con hash bcrypt, nunca en texto plano.
+  \item El endpoint de registro ciudadano es público pero con rate limiting para prevenir registros masivos automatizados.
+  \item La eliminación de cuentas ciudadanas es gestionada exclusivamente por el administrador del sistema ante solicitud formal del usuario, en ejercicio del derecho de supresión reconocido por la Ley N.\textdegree{} 29733.
+}
+
+\huNueva{HU-16 — Reporte Ciudadano de Incidencia de Residuos}{%
+Como ciudadano del Distrito de San Sebastián, quiero reportar desde la aplicación puntos de acumulación irregular de residuos adjuntando una foto y mi ubicación, para alertar a la Municipalidad sobre focos de contaminación en mi barrio y hacer seguimiento del estado de atención de mi reporte.%
+}{Should Have}{%
+  \item El formulario de reporte requiere obligatoriamente una foto tomada desde la app o seleccionada de la galería, y captura automáticamente las coordenadas GPS del dispositivo en el momento del envío.
+  \item El ciudadano puede añadir una descripción opcional de hasta 300 caracteres para detallar el tipo o cantidad de residuos.
+  \item Una vez enviado, el reporte aparece marcado en el mapa del administrador con un ícono diferenciado por estado: recibido, en atención o resuelto.
+  \item El ciudadano puede ver desde su perfil el historial de sus reportes con el estado actualizado de cada uno.
+  \item Cuando el administrador cambia el estado del reporte, el ciudadano recibe una notificación push informándole del cambio.
+  \item Si el GPS del dispositivo no está disponible, el sistema solicita al ciudadano que indique manualmente su ubicación en el mapa antes de enviar.
+}{%
+  \item Las coordenadas GPS del reporte corresponden al punto de incidencia, no al domicilio del ciudadano; el sistema advierte esto explícitamente antes de capturar la ubicación.
+  \item Los reportes son visibles para los administradores, pero la identidad del ciudadano que reportó no se expone públicamente ni en el mapa general.
+  \item Las fotos se almacenan en almacenamiento seguro con acceso restringido al equipo administrador; no son accesibles por URLs públicas directas.
+  \item Todos los reportes quedan registrados con timestamp de creación y cada cambio de estado queda en auditoría con el usuario administrador responsable.
+}
+
+\huNueva{HU-17 — Dashboard del Ciudadano}{%
+Como ciudadano del Distrito de San Sebastián, quiero ver un panel resumen al ingresar a la aplicación móvil, para tener de un vistazo el estado de mis actividades, mis puntos acumulados y la información más relevante de mi zona de recolección sin necesidad de navegar por distintas pantallas.%
+}{Should Have}{%
+  \item Al ingresar a la app, el ciudadano autenticado es recibido por el dashboard como pantalla principal, mostrando su nombre y zona de recolección asignada en la parte superior.
+  \item El dashboard muestra una tarjeta con los puntos acumulados por segregación, el nivel alcanzado y la posición actual del ciudadano en el ranking de su zona.
+  \item Se muestra una sección de próxima recolección con el día, horario y tipo de residuo a recolectar en la zona del ciudadano.
+  \item El dashboard muestra un resumen de los reportes de incidencia enviados por el ciudadano, indicando cuántos están en estado recibido, en atención y resueltos.
+  \item Se muestra un historial de las últimas notificaciones recibidas (proximidad del camión, retrasos, cambios de horario) ordenadas cronológicamente.
+  \item Si el ciudadano no ha registrado actividad aún (sin puntos ni reportes), el dashboard muestra un mensaje de bienvenida con accesos directos a las acciones principales: registrar segregación y reportar incidencia.
+  \item Todos los datos del dashboard se cargan al iniciar sesión y se actualizan automáticamente cuando hay cambios relevantes en la zona del ciudadano, sin necesidad de recargar la pantalla.
+}{%
+  \item El dashboard muestra únicamente información propia del ciudadano autenticado; no expone datos de otros usuarios ni de otros roles (JWT Ciudadano requerido).
+  \item El ranking de zona visible en el dashboard muestra solo el nombre de pila o apodo de otros ciudadanos, nunca correo ni datos de contacto, protegiendo la privacidad de los demás usuarios.
+  \item Los datos mostrados no se comparten con terceros ni se utilizan para fines distintos a la experiencia del ciudadano dentro del sistema.
+  \item Todos los accesos al dashboard quedan registrados en auditoría con timestamp y usuario autenticado.
+}
+
+\huNueva{HU-18 — Ver Detalle de Zona (Ciudadano)}{%
+Como ciudadano del Distrito de San Sebastián, quiero consultar la información completa de mi zona de recolección desde la aplicación móvil, para conocer con precisión qué barrios abarca, el horario vigente y el estado actual del servicio en mi sector.%
+}{Should Have}{%
+  \item La pantalla de detalle de zona muestra el número y nombre de la zona, los barrios y APVs que abarca, los días y horarios de recolección por turno.
+  \item Se muestra el estado actual de la zona: si hay una ruta en progreso, pendiente o si ya fue atendida en el día.
+  \item La pantalla incluye un mapa con el polígono de la zona resaltado sobre Leaflet/OpenStreetMap para que el ciudadano pueda verificar visualmente si su domicilio está dentro del sector.
+  \item El ciudadano puede acceder al detalle de zona desde el dashboard y desde la pantalla de horarios.
+}{%
+  \item La información de zona es de carácter público del servicio municipal; no contiene datos personales de ciudadanos ni operadores identificables.
+  \item El acceso al detalle de zona no requiere autenticación.
+  \item Todos los cambios de horario o cobertura de zona quedan registrados en auditoría y se reflejan automáticamente en esta pantalla.
+}
+
+\huNueva{HU-19 — Dashboard del Operador}{%
+Como operador municipal del Distrito de San Sebastián, quiero ver un panel resumen al ingresar a la aplicación móvil, para conocer de inmediato mis rutas asignadas del día, el progreso de mi jornada y el historial de zonas atendidas sin necesidad de consultar al administrador.%
+}{Should Have}{%
+  \item Al ingresar a la app, el operador autenticado es recibido por el dashboard como pantalla principal, mostrando su nombre, turno activo y zona asignada para el día en la parte superior.
+  \item El dashboard muestra una tarjeta de progreso de jornada con el número de rutas asignadas, rutas completadas y rutas pendientes para el día actual, acompañada de una barra de progreso visual.
+  \item Se muestra una sección de ruta activa con el nombre de la ruta en curso, zona, horario y un botón de acceso directo a la pantalla de navegación de la ruta.
+  \item Si el operador no tiene ruta activa en ese momento, la sección muestra la próxima ruta asignada con su horario de inicio.
+  \item El dashboard muestra un historial de las últimas rutas completadas por el operador, indicando zona, fecha y hora de finalización.
+  \item Cuando el administrador asigna o modifica una ruta, el dashboard se actualiza automáticamente vía WebSocket mostrando la nueva información sin necesidad de recargar la pantalla.
+  \item Si el operador no tiene rutas asignadas para el día, el dashboard muestra un mensaje informativo indicando que aún no hay recorridos programados para su usuario.
+}{%
+  \item El dashboard muestra únicamente las rutas y datos asignados al operador autenticado; no expone información de rutas de otros operadores (JWT Operador requerido).
+  \item La transmisión de actualizaciones vía WebSocket se realiza por canal WSS cifrado; no se exponen datos operativos por canales sin cifrar.
+  \item El historial de rutas completadas es de solo lectura para el operador; únicamente el administrador puede modificar o eliminar registros históricos.
+  \item Todos los accesos al dashboard quedan registrados en auditoría con timestamp y usuario autenticado.
+}
+
+\huNueva{HU-20 — Notificaciones en Tiempo Real}{%
+Como ciudadano del Distrito de San Sebastián, quiero recibir notificaciones push personalizadas sobre eventos relevantes de la recolección en mi zona, para estar informado oportunamente sobre la proximidad del camión y cambios de horario sin necesidad de abrir la aplicación constantemente.%
+}{Must Have}{%
+  \item El ciudadano recibe una notificación push cuando el camión recolector asignado a su zona se encuentre a una distancia igual o menor a la configurada por él (100\,m, 200\,m o 500\,m) de cualquiera de las paradas de la ruta, calculada en tiempo real a partir de la posición GPS del operador.
+  \item Cuando el administrador modifica el horario de una zona, todos los ciudadanos registrados en esa zona reciben una notificación informándoles del cambio en menos de 5 minutos, indicando la ruta afectada y el nuevo horario.
+  \item El ciudadano puede seleccionar desde su perfil qué paradas de su zona le interesan, elegir la distancia de activación (100\,m, 200\,m o 500\,m) para cada parada, y activar o desactivar las notificaciones de cambios de horario.
+  \item Las notificaciones se entregan aunque la aplicación esté cerrada, usando Firebase Cloud Messaging con tópicos segmentados por zona y por parada.
+}{%
+  \item Las notificaciones se envían exclusivamente a ciudadanos que aceptaron los permisos de notificación en el dispositivo; el sistema no fuerza la habilitación.
+  \item Ninguna notificación contiene datos personales de otros ciudadanos ni información de ubicación individual de personas.
+  \item El canal de comunicación entre el servidor y FCM utiliza autenticación mediante credenciales de servicio privadas; las claves no se exponen en el cliente.
+  \item El ciudadano puede revocar todos los permisos de notificación desde la configuración de la app en cualquier momento, y el sistema respeta esa preferencia de inmediato.
+}
+
+\huNueva{HU-21 — Transmisión GPS del Operador en Tiempo Real}{%
+Como operador municipal del Distrito de San Sebastián, quiero transmitir automáticamente mi ubicación GPS al sistema mientras estoy en servicio, para que el administrador pueda monitorear el cumplimiento de la ruta en tiempo real y los ciudadanos puedan ver la posición del camión y anticipar su llegada a la zona.%
+}{Must Have}{%
+  \item La transmisión de ubicación se activa automáticamente cuando el operador marca el inicio de una ruta desde la app y se detiene al marcarla como finalizada; no requiere ninguna acción manual adicional del operador.
+  \item La app envía las coordenadas GPS al servidor vía WebSocket cada 5 segundos mientras el turno esté activo.
+  \item Si el operador pierde conexión a internet durante el recorrido, la app almacena las últimas coordenadas en caché local y las reenvía automáticamente al recuperar la señal, sin perder el hilo del recorrido.
+  \item El administrador visualiza la posición del camión en el panel web con una latencia máxima de 2 segundos respecto a la posición real.
+  \item Los ciudadanos registrados en la zona activa pueden ver la posición del camión en tiempo real desde la pantalla de seguimiento.
+  \item El sistema detecta automáticamente si el camión se desvía significativamente de la ruta planificada o supera 15 minutos de retraso, y genera una alerta visible para el administrador.
+  \item Al finalizar el turno, el sistema registra el trazado completo del recorrido realizado para su consulta posterior en el historial de rutas.
+}{%
+  \item La transmisión GPS se activa únicamente durante el turno activo del operador; fuera del horario de servicio el sistema no registra ni solicita la ubicación del dispositivo, en cumplimiento de la Ley N.\textdegree{} 29733.
+  \item Las coordenadas transmitidas identifican la posición del vehículo municipal, no la ubicación personal del operador; en ninguna pantalla pública se asocia la posición del camión con el nombre o datos del conductor.
+  \item El operador es informado al instalar la app de que la transmisión GPS se activa durante los turnos activos, y puede consultar esa política desde la configuración de la aplicación.
+  \item Las coordenadas del recorrido se almacenan en la base de datos únicamente con fines de auditoría operativa municipal; no se utilizan para ningún fin distinto al monitoreo del servicio de recolección.
+}
+
+\huNueva{HU-22 — Seguimiento en Tiempo Real del Camión (Ciudadano)}{%
+Como ciudadano del Distrito de San Sebastián, quiero ver en un mapa la posición en tiempo real del camión recolector asignado a mi zona mientras está en servicio, para saber exactamente dónde se encuentra en cada momento y poder sacar mis residuos a tiempo.%
+}{Should Have}{%
+  \item La pantalla de seguimiento muestra un mapa Leaflet/OpenStreetMap centrado en la zona del ciudadano con la posición actual del camión representada por un marcador distintivo que se actualiza en tiempo real.
+  \item El marcador del camión se mueve progresivamente en el mapa a medida que el operador avanza en su recorrido, con una latencia máxima de 5 segundos respecto a la posición real.
+  \item La pantalla muestra junto al mapa información contextual: nombre de la ruta activa, parada en atención y estado de la ruta.
+  \item Se muestra un mensaje informativo indicando que no hay rutas próximas o el próximo horario programado para la zona.
+}{%
+  \item La posición mostrada corresponde al vehículo municipal en servicio; no se expone el nombre ni ningún dato personal del operador que lo conduce, en cumplimiento de la Ley N.\textdegree{} 29733.
+  \item El acceso a esta pantalla está disponible para ciudadanos autenticados y registrados en la zona activa; no se expone información de rutas a usuarios no autorizados.
+  \item Todas las consultas de seguimiento quedan registradas en auditoría con timestamp y usuario autenticado.
+}
+
+\huNueva{HU-23 — Landing Page Institucional + Sobre Nosotros + Descarga App}{%
+Como ciudadano, quiero acceder a información sobre el proyecto de recolección de residuos y descargar la aplicación móvil, para conocer el sistema y utilizar sus servicios.%
+}{Should Have}{%
+  \item La página principal muestra información general del proyecto de recolección de residuos.
+  \item Incluye un código QR y un botón para descargar la aplicación móvil, ambos funcionales.
+  \item El usuario puede acceder a una página ``Sobre Nosotros'' con información de la Municipalidad.
+  \item El usuario puede acceder a la política de privacidad desde el footer.
+  \item La navegación entre las secciones funciona correctamente.
+  \item La página se visualiza correctamente en dispositivos móviles y computadoras.
+}{%
+  \item La landing page es de acceso público; no requiere autenticación.
+  \item La política de privacidad es accesible desde todas las páginas.
+  \item No se recopilan datos personales a través de la landing page.
+}
+
+\huNueva{HU-25 — Pantalla de Inicio Informativa (App Móvil)}{%
+Como ciudadano o visitante del Distrito de San Sebastián, quiero visualizar una pantalla de bienvenida informativa al abrir la aplicación móvil, para conocer el propósito del sistema y acceder fácilmente a las rutas de recolección o iniciar sesión sin necesidad de navegar por menús complejos.%
+}{Must Have}{%
+  \item La primera pantalla visible al abrir la aplicación corresponde a la página informativa.
+  \item La pantalla muestra una imagen de fondo representativa del distrito, el logo oficial de la Municipalidad Distrital de San Sebastián, el título ``Municipalidad Distrital de San Sebastián'' y el subtítulo ``Sistema Inteligente de Recolección de Residuos Sólidos --- Cusco, Perú''.
+  \item Dentro de la sección principal (hero) se muestra un botón ``Ver Rutas'', visible sin necesidad de hacer scroll, que navega a la pantalla de rutas públicas. Desde esa pantalla, un botón de retroceso permite regresar a la página informativa.
+  \item Dentro de la sección principal (hero) también se muestra un botón ``Iniciar Sesión'', visible y accesible, que navega a la pantalla de inicio de sesión. Desde esa pantalla, el botón de retroceso permite regresar a la página informativa.
+  \item Debajo de la sección principal (hero) se presenta la sección ``Nuestro Sistema'', compuesta por cuatro tarjetas informativas: Zonas de Recolección, Rutas y Paradas, Operadores y Reportes Ciudadanos, replicando la información disponible en la versión web.
+  \item La aplicación utiliza las imágenes institucionales del distrito para mantener una identidad visual consistente con la versión web.
+}{%
+  \item La pantalla de inicio es de acceso público; no requiere autenticación para visualizarla.
+  \item No se recopila ninguna información del usuario durante la navegación en la pantalla informativa.
+  \item La identidad visual utiliza recursos institucionales autorizados de la Municipalidad Distrital de San Sebastián.
+}
+
+\subsection{Tabla resumen del Product Backlog}
+
+\begin{longtable}{|p{1.2cm}|p{5.8cm}|p{2.2cm}|p{3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia de usuario (resumen)} & \textbf{Prioridad} & \textbf{Módulo} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia de usuario (resumen)} & \textbf{Prioridad} & \textbf{Módulo} \\
+\hline
+\endhead
+HU-01 & Inicio de sesión con roles JWT & Must Have & Autenticación \\
+\hline
+HU-02 & Ver todas las rutas (Administrador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-03 & Ver rutas en mapa interactivo (Administrador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-04 & Crear rutas (Administrador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-05 & Editar y eliminar rutas (Administrador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-06 & Asignar ruta y horario a operador & Must Have & Monitoreo de rutas \\
+\hline
+HU-07 & Recibir notificación al ser asignado (Operador) & Must Have & Sistema de alertas \\
+\hline
+HU-08 & Ver rutas asignadas (Operador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-09 & Iniciar y finalizar una ruta (Operador) & Must Have & Monitoreo de rutas \\
+\hline
+HU-10 & Ver rutas sin registrarse (Ciudadano) & Must Have & Monitoreo de rutas \\
+\hline
+HU-11 & Gestionar usuarios y roles (Administrador) & Must Have & Gestión de usuarios \\
+\hline
+HU-12 & Gestionar zonas con polígonos en mapa & Must Have & Gestión de zonas \\
+\hline
+HU-13 & Dashboard / Panel de Control (Administrador) & Must Have & Reportes y analítica \\
+\hline
+HU-14 & Asignación de operadores a rutas & Must Have & Gestión de usuarios \\
+\hline
+HU-15 & Registro de ciudadano con API Decolecta y mapa & Must Have & Gestión de usuarios \\
+\hline
+HU-16 & Reporte ciudadano de incidencia con foto y GPS & Should Have & Reportes e incidencias \\
+\hline
+HU-17 & Dashboard del ciudadano & Should Have & Reportes y analítica \\
+\hline
+HU-18 & Ver detalle de zona (Ciudadano) & Should Have & Gestión de zonas \\
+\hline
+HU-19 & Dashboard del operador & Should Have & Reportes y analítica \\
+\hline
+HU-20 & Notificaciones en tiempo real al ciudadano & Must Have & Sistema de alertas \\
+\hline
+HU-21 & Transmisión GPS del operador en tiempo real & Must Have & Monitoreo de rutas \\
+\hline
+HU-22 & Seguimiento GPS del camión (Ciudadano) & Should Have & Monitoreo de rutas \\
+\hline
+HU-23 & Landing Page institucional + descarga app & Should Have & Portal web \\
+\hline
+HU-24 & Gamificación ciudadana & --- & --- \\
+\hline
+HU-25 & Pantalla de inicio informativa (App) & Must Have & Aplicación móvil \\
+\hline
+\end{longtable}
+
+\subsection{Requisitos No Funcionales}
+
+Los requisitos no funcionales fueron definidos considerando las condiciones reales de uso del sistema: conectividad variable en zonas periféricas del distrito, diversidad generacional de los usuarios y la necesidad de cumplimiento con la normativa peruana de protección de datos personales.
+
+\begin{longtable}{|p{1.5cm}|p{2.5cm}|p{10cm}|}
+\hline
+\textbf{ID} & \textbf{Atributo} & \textbf{Descripción} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Atributo} & \textbf{Descripción} \\
+\hline
+\endhead
+RNF-01 & Rendimiento & La posición GPS de los camiones debe actualizarse en el mapa con una latencia máxima de 2 segundos vía WebSocket. Las notificaciones push deben entregarse en un plazo máximo de 5 segundos desde que se detecta la proximidad del camión. \\
+\hline
+RNF-02 & Disponibilidad & El sistema debe estar disponible el 99\% del tiempo durante el horario de operación del servicio de recolección (5:00 a.m. -- 8:00 p.m.). Se contempla un máximo de 1 hora de mantenimiento programado semanal fuera de ese horario. \\
+\hline
+RNF-03 & Seguridad & Toda comunicación entre cliente y servidor debe realizarse sobre HTTPS y WSS. Los tokens JWT tienen vigencia de 24 horas. El sistema bloquea cuentas tras 3 intentos fallidos de autenticación durante 5 minutos. El DNI del ciudadano se almacena únicamente para identificación de cuenta, en cumplimiento de la Ley N.\textdegree{} 29733 de Protección de Datos Personales. \\
+\hline
+RNF-04 & Usabilidad & La aplicación móvil ciudadana debe ser operable con una sola mano y sin instrucción previa, considerando que el público objetivo incluye adultos mayores. El tiempo máximo para consultar el horario de recolección desde la pantalla de inicio no debe superar 3 interacciones. \\
+\hline
+RNF-05 & Escalabilidad & La arquitectura hexagonal adoptada debe permitir incorporar nuevos adaptadores (por ejemplo, integración con balanzas de pesaje o módulos de inteligencia artificial predictiva) sin modificar la lógica de dominio existente. \\
+\hline
+RNF-06 & Portabilidad & La aplicación móvil debe ejecutarse en dispositivos Android 8.0 o superior, que representan el segmento mayoritario de usuarios en el contexto socioeconómico del distrito. \\
+\hline
+\end{longtable}

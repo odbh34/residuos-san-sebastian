@@ -1,0 +1,63 @@
+\section{Modelo de Base de Datos}
+
+\textcolor{red}{--- INSTRUCCIONES: Presentar el modelo de base de datos. Incluir diagrama entidad-relación y scripts relevantes. ---}
+
+\subsection{Diagrama Entidad-Relación}
+
+\textcolor{red}{Insertar aquí el diagrama entidad-relación (ER) final del sistema. Las principales entidades son: User (con roles Admin, Operator, Citizen), Zone, Route, RouteStop, Notification, Report, ReportStatusLog, AuditLog, WasteRecord, etc.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/diagrama_er.png}
+    \caption{Diagrama entidad-relación del sistema.}
+    \label{fig:er}
+\end{figure}
+
+\subsection{Descripción de Entidades Principales}
+
+\textcolor{red}{Completar con una breve descripción de cada tabla y sus campos más importantes:}
+
+\begin{longtable}{|p{3cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Entidad} & \textbf{Campos clave} & \textbf{Propósito} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Entidad} & \textbf{Campos clave} & \textbf{Propósito} \\
+\hline
+\endhead
+\texttt{User} & id, name, email, password, role, zone\_id & Almacena usuarios del sistema (admin, operador, ciudadano). \\
+\hline
+\texttt{Zone} & id, number, name, days, schedule, turn, geometry & Define una zona de recolección con su polígono geográfico. \\
+\hline
+\texttt{Route} & id, name, zone\_id, operator\_id, date, start\_time, end\_time, status & Representa una ruta de recolección asignada a un operador. \\
+\hline
+\texttt{RouteStop} & id, route\_id, order, latitude, longitude, address & Parada dentro de una ruta, con coordenadas y orden. \\
+\hline
+\texttt{Notification} & id, user\_id, type, message, sent\_at, read\_at & Notificaciones push enviadas a usuarios. \\
+\hline
+\texttt{Report} & id, citizen\_id, description, photo\_url, latitude, longitude, status & Reporte de incidencia ciudadana con foto y geolocalización. \\
+\hline
+\texttt{AuditLog} & id, user\_id, action, entity, entity\_id, timestamp, details & Registro de auditoría de todas las acciones del sistema. \\
+\hline
+\end{longtable}
+
+\subsection{Scripts DDL Relevantes}
+
+\textcolor{red}{Incluir aquí los scripts SQL de creación de tablas más relevantes, o hacer referencia al archivo \texttt{database/schema.sql} si existe.}
+
+\begin{verbatim}
+-- Ejemplo: creación de la tabla User
+CREATE TABLE "User" (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'operator', 'citizen')),
+    zone_id UUID REFERENCES "Zone"(id),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+\end{verbatim}
+
+\textcolor{red}{\textbf{Nota:} Completar con los scripts reales del proyecto.}

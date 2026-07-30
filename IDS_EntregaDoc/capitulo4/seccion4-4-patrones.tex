@@ -1,0 +1,39 @@
+\section{Patrones de Diseño Aplicados}
+
+\textcolor{red}{--- INSTRUCCIONES: Listar y explicar los patrones de diseño utilizados explícitamente en el sistema. ---}
+
+\begin{longtable}{|p{3cm}|p{4.5cm}|p{6cm}|}
+\hline
+\textbf{Patrón} & \textbf{Categoría} & \textbf{Aplicación en el sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Patrón} & \textbf{Categoría} & \textbf{Aplicación en el sistema} \\
+\hline
+\endhead
+Arquitectura Hexagonal (Ports \& Adapters) & Arquitectónico & Desacopla la lógica de negocio del framework y la infraestructura. Los puertos (interfaces) definen contratos; los adaptadores implementan la comunicación con bases de datos, servicios externos y APIs. \\
+\hline
+Repository & Estructural & Abstrae el acceso a datos. Cada entidad de dominio tiene su repositorio, permitiendo cambiar la fuente de datos sin afectar los casos de uso. \\
+\hline
+Dependency Injection & Estructural & NestJS lo implementa nativamente. Los servicios se inyectan en los controladores y casos de uso, facilitando pruebas unitarias y el reemplazo de implementaciones. \\
+\hline
+Observer / Event-Driven & Comportamental & Los eventos de dominio (ruta iniciada, reporte creado, notificación enviada) son publicados y manejados por suscriptores, desacoplando los módulos. \\
+\hline
+DTO (Data Transfer Object) & Estructural & Separa los datos que viajan por la red del modelo de dominio, evitando exponer detalles internos de la entidad. \\
+\hline
+Singleton & Creacional & Utilizado en servicios compartidos (configuración, conexión a Redis, logger) donde solo debe existir una instancia. \\
+\hline
+Strategy & Comportamental & Permite seleccionar algoritmos de notificación (push, email, SMS) en tiempo de ejecución según el tipo de alerta y la configuración del usuario. \\
+\hline
+\end{longtable}
+
+\subsection{Justificación de la Arquitectura Hexagonal}
+
+\textcolor{red}{Explicar brevemente por qué se eligió este patrón y cómo beneficia al proyecto:}
+
+\begin{itemize}
+    \item \textbf{Independencia del framework:} La lógica de negocio no depende de NestJS ni de ninguna librería externa.
+    \item \textbf{Testeabilidad:} Los casos de uso pueden probarse sin necesidad de base de datos ni servicios externos, simulando los puertos.
+    \item \textbf{Mantenibilidad:} Los cambios en la infraestructura (cambiar de base de datos, agregar un nuevo proveedor de notificaciones, etc.) no afectan el dominio.
+    \item \textbf{Evolución:} Permite incorporar nuevos módulos (IA predictiva, integración con balanzas, etc.) sin reescribir la lógica existente.
+\end{itemize}

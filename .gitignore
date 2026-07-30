@@ -35,3 +35,16 @@ Sprint_*.plantUML
 # Firebase credentials
 firebase-service-account.json
 google-services.json
+
+# LaTeX / Documento de entrega
+IDS_EntregaDoc/*.aux
+IDS_EntregaDoc/*.toc
+IDS_EntregaDoc/*.out
+IDS_EntregaDoc/*.log
+IDS_EntregaDoc/*.lof
+IDS_EntregaDoc/*.lot
+IDS_EntregaDoc/*.fls
+IDS_EntregaDoc/*.fdb_latexmk
+IDS_EntregaDoc/*.synctex.gz
+IDS_EntregaDoc/*.bbl
+IDS_EntregaDoc/*.blg

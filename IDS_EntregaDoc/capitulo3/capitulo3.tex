@@ -1,0 +1,534 @@
+% =========================================================
+% CAPITULO III
+% =========================================================
+\chapter{Desarrollo por Sprint}
+
+Esta sección documenta el desarrollo iterativo del sistema mediante la metodología Scrum. Cada sprint se presenta con su objetivo, planificación, resultados, artefactos UML y ceremonias realizadas.
+
+% ══════════════════════════════════════════════════════════
+% SPRINT 1
+% ══════════════════════════════════════════════════════════
+\section{Sprint 1}
+
+\subsection{Objetivo del Sprint}
+
+Establecer la base funcional del sistema: autenticación con roles JWT, gestión completa de rutas (crear, editar, eliminar, asignar), vistas del operador y del ciudadano. Al finalizar el sprint el equipo debe contar con un sistema desplegable localmente que demuestre el flujo completo de autenticación, navegación por rol y gestión de rutas en mapa interactivo.
+
+\subsection{Sprint Planning}
+
+\textbf{Período:} 14 de mayo -- 24 de mayo de 2026 \quad \textbf{Duración:} 10 días
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{2.2cm}|p{3.3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endhead
+HU-01 & Inicio de sesión con roles JWT & Must Have & Completada \\
+\hline
+HU-02 & Ver todas las rutas (Administrador) & Must Have & Completada \\
+\hline
+HU-03 & Ver rutas en mapa interactivo & Must Have & Completada \\
+\hline
+HU-04 & Crear rutas (Administrador) & Must Have & Completada \\
+\hline
+HU-05 & Editar y eliminar rutas (Administrador) & Must Have & Completada \\
+\hline
+HU-06 & Asignar ruta y horario a operador & Must Have & Completada \\
+\hline
+HU-07 & Recibir notificación al ser asignado & Must Have & Completada \\
+\hline
+HU-08 & Ver rutas asignadas (Operador) & Must Have & Completada \\
+\hline
+HU-09 & Iniciar y finalizar una ruta (Operador) & Must Have & Completada \\
+\hline
+HU-10 & Ver rutas sin registrarse (Ciudadano) & Must Have & Completada \\
+\hline
+\end{longtable}
+
+\subsection{Resultados y Entregables}
+
+\begin{itemize}
+    \item Módulo de autenticación operativo con JWT, redirección por rol y bloqueo tras 3 intentos fallidos.
+    \item Panel web del administrador con listado de rutas filtrable por estado y zona, actualización en tiempo real.
+    \item Mapa Leaflet/OpenStreetMap con polilíneas de rutas activas y marcadores numerados de paradas.
+    \item Formularios de creación, edición y eliminación de rutas con validaciones de zona y operador.
+    \item Pantalla de asignación de operador con detección de conflicto de horario y notificación push.
+    \item App Flutter del operador: listado de rutas asignadas, detalle con mapa, botones de inicio y finalización.
+    \item Vista pública del ciudadano: listado y mapa de rutas sin requerir autenticación.
+    \item Base de datos PostgreSQL + PostGIS inicializada con esquema de zonas, usuarios y rutas.
+\end{itemize}
+\subsection{Capturas del Sistema}
+
+Las figuras~\ref{fig:sprint1-web1}, \ref{fig:sprint1-web2} y~\ref{fig:sprint1-mobile} muestran el estado del sistema al finalizar el Sprint 1. Las figuras~\ref{fig:sprint1-web1} y~\ref{fig:sprint1-web2} corresponden al panel web del administrador, donde se implementaron las funcionalidades iniciales para la gestión de rutas de recolección. En la primera se observa el listado de rutas registradas junto con su visualización geográfica sobre un mapa interactivo basado en OpenStreetMap, mientras que la segunda presenta el formulario de creación de rutas y su representación mediante polilíneas en el mapa. Por otro lado, la figura~\ref{fig:sprint1-mobile} muestra la aplicación móvil desarrollada en Flutter para los operadores, permitiendo consultar las rutas asignadas y gestionar el inicio y la finalización de cada recorrido.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/capitulo3/sprint1-appWeb.png}
+\caption{Panel web del administrador al finalizar el Sprint 1: listado de rutas y visualización en mapa interactivo.}
+\label{fig:sprint1-web1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/capitulo3/sprint1-appWeb1.png}
+\caption{Panel web del administrador al finalizar el Sprint 1: creación de rutas y representación mediante polilíneas sobre el mapa.}
+\label{fig:sprint1-web2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{images/capitulo3/sprint1-mobile.png}
+\caption{Aplicación móvil Flutter del operador al finalizar el Sprint 1: consulta de rutas asignadas y control de inicio y finalización de recorridos.}
+\label{fig:sprint1-mobile}
+\end{figure}
+
+\subsection{Diagramas UML}
+
+\subsubsection*{Diagrama de Clases — Sprint 1}
+
+En esta primera iteración se definió el modelo de datos base del sistema, estableciendo la entidad central \texttt{User} y sus especializaciones \texttt{Administrator}, \texttt{Operator} y \texttt{Citizen}, junto con las entidades \texttt{Zone}, \texttt{Route}, \texttt{Route\_stop} y \texttt{Notification} necesarias para soportar la gestión y seguimiento de rutas. La Figura~\ref{fig:diagrama-sprint1} muestra las relaciones principales entre estas entidades.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo3/diagrama_clases_S1.png}
+    \caption{Diagrama de clases — Sprint 1}
+    \label{fig:diagrama-sprint1}
+\end{figure}
+
+
+% ══════════════════════════════════════════════════════════
+% SPRINT 2
+% ══════════════════════════════════════════════════════════
+\section{Sprint 2}
+
+\subsection{Objetivo del Sprint}
+
+Implementar el panel de gestión de usuarios y roles, el dashboard administrativo con indicadores en tiempo real, la pantalla dedicada de asignación de operadores a rutas, y la gestión de zonas con mapa interactivo. La HU-12 se inició en este sprint pero no pudo completarse en el tiempo planificado por la complejidad de integración de Leaflet.draw, siendo trasladada al Sprint 3.
+
+\subsection{Sprint Planning}
+
+\textbf{Período:} 25 de mayo -- 11 de junio de 2026 \quad \textbf{Duración:} 2.5 semanas
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{2.2cm}|p{3.3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endhead
+HU-11 & Gestionar usuarios y roles (Administrador) & Must Have & Completada \\
+\hline
+HU-12 & Gestionar zonas con polígonos en mapa & Must Have & Parcial $\rightarrow$ Sprint 3 \\
+\hline
+HU-13 & Dashboard / Panel de Control (Administrador) & Must Have & Completada \\
+\hline
+HU-14 & Asignación de operadores a rutas & Must Have & Completada \\
+\hline
+\end{longtable}
+
+\subsection{Resultados y Entregables}
+
+\begin{itemize}
+    \item Panel de gestión de usuarios con listado, creación, edición, eliminación y filtrado por rol/nombre/correo.
+    \item Dashboard administrativo con tarjetas de métricas, barra de progreso y sección ``Próximas Rutas Activas'' actualizadas vía WebSocket.
+    \item Pantalla dedicada de asignación de operadores con detección de conflicto de horario en tiempo real e historial de asignaciones.
+    \item HU-12 iniciada: CRUD de datos de zona operativo; integración de polígonos con Leaflet.draw trasladada al Sprint 3.
+\end{itemize}
+
+\subsection{Capturas del Sistema}
+
+Las figuras~\ref{fig:sprint2-web} y~\ref{fig:sprint2-mobile} presentan el estado del sistema al concluir el Sprint 2. Como se aprecia en la figura~\ref{fig:sprint2-web}, el panel web incorpora el dashboard administrativo con las tarjetas de métricas en tiempo real, la barra de progreso de rutas y el módulo de gestión de usuarios con filtrado por rol. La figura~\ref{fig:sprint2-mobile} muestra la evolución de la aplicación móvil del operador, que en este sprint integró la actualización de estado de rutas vía WebSocket y la pantalla de asignación con detección de conflictos de horario.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/capitulo3/sprint2-appWeb.png}
+    \caption{Panel web del administrador al finalizar el Sprint 2: dashboard con métricas en tiempo real y gestión de usuarios.}
+    \label{fig:sprint2-web}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/capitulo3/sprint2-mobile.png}
+    \caption{Aplicación móvil Flutter al finalizar el Sprint 2: actualización de estado de rutas vía WebSocket.}
+    \label{fig:sprint2-mobile}
+\end{figure}
+
+\subsection{Diagramas UML}
+
+\subsubsection*{Diagrama de Clases — Sprint 2}
+
+Durante el segundo sprint se refinó el modelo de datos definido previamente, ajustando atributos y relaciones entre \texttt{User}, \texttt{Zone}, \texttt{Route}, \texttt{Route\_stop} y \texttt{Notification} con base en los requerimientos detectados en la iteración anterior. La Figura~\ref{fig:diagrama-sprint2} presenta el diagrama actualizado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo3/diagrama_clases_S2.png}
+    \caption{Diagrama de clases — Sprint 2}
+    \label{fig:diagrama-sprint2}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════
+% SPRINT 3
+% ══════════════════════════════════════════════════════════
+\section{Sprint 3}
+
+\subsection{Objetivo del Sprint}
+
+Completar la gestión de zonas con polígonos en mapa (HU-12 arrastrada del Sprint 2), implementar el registro de ciudadanos con integración de API Decolecta y mapa interactivo de selección de zona (HU-15), el módulo de reporte de incidencias ciudadanas (HU-16), el dashboard del ciudadano (HU-17), el detalle de zona (HU-18) y el dashboard del operador (HU-19). Las HU-20 y HU-21 quedan en backlog para completar según disponibilidad. El sprint concluye el 26 de junio con la entrega del documento.
+
+\subsection{Sprint Planning}
+
+\textbf{Período:} 12 de junio -- 26 de junio de 2026 \quad \textbf{Duración:} 2 semanas
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{2.2cm}|p{3.3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endhead
+HU-12 & Gestionar zonas con polígonos (arrastrada) & Must Have & Completada \\
+\hline
+HU-15 & Registro ciudadano con API Decolecta y mapa & Must Have & En progreso \\
+\hline
+HU-16 & Reporte ciudadano de incidencia & Should Have & En progreso \\
+\hline
+HU-17 & Dashboard del ciudadano & Should Have & Completada \\
+\hline
+\end{longtable}
+
+\subsection{Resultados y Entregables}
+
+El Sprint 3 se encuentra en curso al momento de la presente entrega (26 de junio de 2026). Avances confirmados:
+
+\begin{itemize}
+    \item HU-12: CRUD de zonas completado; integración de polígonos con Leaflet.draw en fase de pruebas.
+    \item HU-15: Flujo de registro de dos pasos implementado; integración con API Decolecta funcional; mapa de selección de zona con polígonos renderizado correctamente.
+    \item HU-16: Formulario de reporte con foto y GPS implementado; visualización en mapa del administrador en integración.
+    \item HU-17: Dashboard del ciudadano con tarjeta de puntos, sección de próxima recolección e historial de reportes en desarrollo.
+    \item HU-18 / HU-19: Pantallas de detalle de zona y dashboard del operador en desarrollo.
+\end{itemize}
+
+\subsection{Capturas del Sistema}
+
+Las figuras~\ref{fig:sprint3-mobile}, \ref{fig:sprint3-web1} y~\ref{fig:sprint3-web2} muestran el avance del sistema durante el Sprint 3. Como se observa en la figura~\ref{fig:sprint3-mobile}, la aplicación móvil ciudadana incorpora el flujo de registro con selección de zona mediante un mapa interactivo y la integración con la API Decolecta para el autocompletado de datos a partir del DNI. Por otro lado, las figuras~\ref{fig:sprint3-web1} y~\ref{fig:sprint3-web2} presentan las funcionalidades desarrolladas en el panel web, incluyendo la gestión de zonas de recolección mediante polígonos sobre Leaflet/OpenStreetMap.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{images/capitulo3/sprint3-mobile.png}
+\caption{Aplicación móvil Flutter durante el Sprint 3: registro de ciudadano con selección de zona en mapa interactivo e integración con API Decolecta.}
+\label{fig:sprint3-mobile}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/capitulo3/sprint3-web1.png}
+\caption{Panel web durante el Sprint 3: gestión de zonas de recolección.}
+\label{fig:sprint3-web1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/capitulo3/sprint3-web2.png}
+\caption{Panel web durante el Sprint 3: vista complementaria de la gestión de zonas de recolección con polígonos sobre Leaflet/OpenStreetMap.}
+\label{fig:sprint3-web2}
+\end{figure}
+
+
+\subsection{Diagramas UML}
+
+\subsubsection*{Diagrama de Clases — Sprint 3}
+
+En el tercer sprint se incorporaron las entidades \texttt{Report}, \texttt{Report\_status\_log} y \texttt{Audit\_log}, ampliando el modelo para soportar el módulo de reportes ciudadanos y el registro de auditoría sobre las acciones del sistema. La Figura~\ref{fig:diagrama-sprint3} muestra el diagrama de clases resultante de esta iteración.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo3/diagrama_clases_S3.png}
+    \caption{Diagrama de clases — Sprint 3}
+    \label{fig:diagrama-sprint3}
+\end{figure}
+
+\subsection{Ceremonias Scrum}
+
+\subsubsection{Daily Scrums}
+Durante el Sprint 3 se programaron reuniones diarias de seguimiento a través de Discord. De un total de nueve fechas planificadas, cuatro se realizaron efectivamente y cinco fueron canceladas por motivos académicos o institucionales, según se detalla en la Tabla~\ref{tab:dailys-canceladas-sprint3}.
+
+\begin{table}[H]
+    \centering
+    \caption{Dailys canceladas — Sprint 3}
+    \label{tab:dailys-canceladas-sprint3}
+    \begin{tabular}{|p{2.3cm}|p{6.5cm}|p{4cm}|}
+        \hline
+        \textbf{Fecha} & \textbf{Motivo de la Cancelación} & \textbf{Impacto / Estado} \\
+        \hline
+        Martes 16/06/2026 &
+        \textbf{Pasacalle Institucional de la UNSAAC:} Inasistencia de la mayoría del equipo por participación en las actividades universitarias. &
+        Cancelada por falta de quórum. \\
+        \hline
+        Jueves 18/06/2026 &
+        \textbf{Carga Académica:} Cruce de horarios por entrega de trabajos y exámenes parciales de los integrantes. &
+        Cancelada (inasistencia total). \\
+        \hline
+        Viernes 19/06/2026 &
+        \textbf{Carga Académica:} Cruce de horarios por entrega de trabajos y exámenes parciales de los integrantes. &
+        Cancelada (inasistencia total). \\
+        \hline
+        Lunes 22/06/2026 &
+        \textbf{Carga Académica:} Cruce de horarios por entrega de trabajos y exámenes parciales de los integrantes. &
+        Cancelada (inasistencia total). \\
+        \hline
+        Miércoles 24/06/2026 &
+        \textbf{Feriado Regional (Día del Cusco):} Suspensión de actividades por viaje y festividades familiares de los miembros del equipo. &
+        Cancelada por feriado oficial. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+A continuación se presenta el detalle de las dailys efectivamente realizadas, incluyendo medio de reunión, participantes, duración y los acuerdos registrados por cada integrante del equipo.
+
+\paragraph{Daily — Viernes 12/06/2026}
+\mbox{}\\
+\textbf{Medio:} Discord \quad \textbf{Participantes:} Todos \quad \textbf{Tiempo de reunión:} 9:56 min
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{3.8cm}|p{3.8cm}|p{2.8cm}|}
+        \hline
+        \textbf{Integrante} & \textbf{¿Qué hice hoy?} & \textbf{¿Qué haré mañana?} & \textbf{¿Qué problemas tuve?} \\
+        \hline
+        Oscar & Buscar una API para registro de ciudadano & Probar la API y empezar con la geolocalización de las zonas & Algunas APIs no son gratis \\
+        \hline
+        Luis & Crear el formulario para el reporte ciudadano & Buscar la forma de cómo usar la cámara o galería de fotos & Ninguno \\
+        \hline
+        Denis & Implementar el CRUD de las zonas & Probaré los CRUD en el backend y web & Ninguno \\
+        \hline
+        Brayan & Revisar la lógica de negocio y BD & Buscar los elementos más relevantes para mostrar en el dashboard & Ninguno \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\paragraph{Daily — Lunes 15/06/2026}
+\mbox{}\\
+\textbf{Medio:} Discord \quad \textbf{Participantes:} Todos \quad 
+\textbf{Tiempo de reunión:} 16:01 min
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{3.8cm}|p{3.8cm}|p{2.8cm}|}
+        \hline
+        \textbf{Integrante} & \textbf{¿Qué hice hoy?} & \textbf{¿Qué haré mañana?} & \textbf{¿Qué problemas tuve?} \\
+        \hline
+        Oscar & Autenticación, seguridad y rate limiting del registro & Probar la autenticación & Ninguna \\
+        \hline
+        Luis & Almacenamiento de fotos & Probar el almacenamiento de fotos & Elegir entre guardado de fotos en servidor local o usar Cloudinary \\
+        \hline
+        Denis & Mapa de zonas con polígonos y Leaflet.draw & Comprobar los datos de la BD y las zonas generadas & Ninguno \\
+        \hline
+        Brayan & Comenzar con el panel de dashboard & Probar que el panel muestre información y números correctamente y no mezcle información & Ninguno \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\paragraph{Daily — Miércoles 17/06/2026}
+\mbox{}\\
+\textbf{Medio:} Discord \quad \textbf{Participantes:} Todos \quad 
+\textbf{Tiempo de reunión:} 24:04 min
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{3.8cm}|p{3.8cm}|p{2.8cm}|}
+        \hline
+        \textbf{Integrante} & \textbf{¿Qué hice hoy?} & \textbf{¿Qué haré mañana?} & \textbf{¿Qué problemas tuve?} \\
+        \hline
+        Oscar & Gestión de zona desde perfil & Probar con varios perfiles y diferentes roles & Ninguna \\
+        \hline
+        Luis & Mostrar los reportes ciudadanos en el panel del administrador & Mostrar en mapa los reportes & Ninguno \\
+        \hline
+        Denis & Auditoría y validación de consistencia zona-ruta & Point-in-polygon en paradas de ruta & Ninguno \\
+        \hline
+        Brayan & Accesos rápidos para los reportes & Mostrar información relevante si no hay rutas existentes creadas & Ninguno \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\paragraph{Daily — Martes 23/06/2026}
+\mbox{}\\
+\textbf{Medio:} Discord \quad \textbf{Participantes:} Todos \quad 
+\textbf{Tiempo de reunión:} 36:28 min
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{3.8cm}|p{3.8cm}|p{2.8cm}|}
+        \hline
+        \textbf{Integrante} & \textbf{¿Qué hice hoy?} & \textbf{¿Qué haré mañana?} & \textbf{¿Qué problemas tuve?} \\
+        \hline
+        Oscar & Revisar la HU implementada & Optimizar código & Ninguna \\
+        \hline
+        Luis & Notificación al ciudadano cuando cambie su estado de reporte & Validaré el cambio de estado y auditoría con las fechas & Ninguno \\
+        \hline
+        Denis & Code review, comentarios, cleanup y ajustes finales & Revisar la HU implementada & Ninguno \\
+        \hline
+        Brayan & Validar los estados y autenticación para el rol de ciudadano registrado & Últimas revisiones al panel & Ninguno \\
+        \hline
+    \end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════
+% SPRINT 4
+% ══════════════════════════════════════════════════════════
+\section{Sprint 4}
+
+\subsection{Objetivo del Sprint}
+
+Desarrollar la Landing Page institucional (HU-23), Reporte ciudadano (HU-16 arrastrada del sprint 3), Registro ciudadano en la aplicacion (HU-15 arrastrada del sprint 3), consolidando las interfaces de presentación del sistema tanto para el público general como para los usuarios autenticados.
+
+\subsection{Sprint Planning}
+
+\textbf{Período:} 27 jun -- 12 jul \quad \textbf{Duración:} 16 días
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{2.2cm}|p{3.3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endhead
+HU-23 & Landing Page institucional + descarga app & Should Have & Completada \\
+HU-15 & Registro ciudadano en la aplicacion & Must Have & Completada \\
+HU-16 & Reporte ciudadano de incidencia & Should Have & Completada \\
+\hline
+\end{longtable}
+
+\subsection{Resultados y Entregables}
+
+El Sprint 4 consolidó las interfaces de presentación del sistema, completando la Landing Page institucional, el registro ciudadano en la aplicación móvil y el módulo de reporte de incidencias arrastrado del sprint anterior.
+
+\begin{itemize}
+    \item Landing Page institucional implementada con información del proyecto, sección ``Sobre Nosotros'', política de privacidad y botón de descarga de la aplicación móvil.
+    \item Registro ciudadano en la aplicación móvil (HU-15) completado: flujo de dos pasos, integración con API Decolecta y selección de zona mediante mapa interactivo con polígonos.
+    \item Reporte ciudadano de incidencia (HU-16) completado: formulario con captura de foto y geolocalización, visualización de reportes en el panel del administrador sobre mapa.
+    \item Diseño responsivo para móviles y escritorio en todas las nuevas interfaces.
+\end{itemize}
+
+\subsection{Capturas del Sistema}
+
+\textcolor{red}{Incluir capturas de la Landing Page, vistas de escritorio y móvil.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/landing-page.png}
+    \caption{Landing Page institucional.}
+    \label{fig:landing-page}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════
+% SPRINT 5
+% ══════════════════════════════════════════════════════════
+\section{Sprint 5}
+
+\subsection{Objetivo del Sprint}
+
+Completar el dashboard del ciudadano (HU-17), el detalle de zona (HU-18), el dashboard del operador (HU-19), las notificaciones en tiempo real (HU-20), la transmisión GPS del operador (HU-21), el seguimiento GPS ciudadano (HU-22), la pantalla de inicio informativa (HU-25).
+
+\subsection{Sprint Planning}
+
+\textbf{Período:} 13 jul -- 30 jul \quad \textbf{Duración:} 18 días
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{2.2cm}|p{3.3cm}|}
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Historia (resumen)} & \textbf{Prioridad} & \textbf{Estado} \\
+\hline
+\endhead
+HU-17 & Dashboard del ciudadano & Should Have & Completada \\
+\hline
+HU-18 & Ver detalle de zona (Ciudadano) & Should Have & Completada \\
+\hline
+HU-19 & Dashboard del operador & Should Have & Completada \\
+\hline
+HU-20 & Notificaciones en tiempo real & Must Have & Completada \\
+\hline
+HU-21 & Transmisión GPS del operador & Must Have & Completada \\
+\hline
+HU-22 & Seguimiento GPS del camión (Ciudadano) & Should Have & Completada \\
+\hline
+HU-25 & Pantalla de inicio informativa (App) & Must Have & Completada \\
+\hline
+\end{longtable}
+
+\subsection{Resultados y Entregables}
+
+El Sprint 5 completó los módulos restantes del sistema, abarcando los dashboards de ciudadano y operador, el sistema de notificaciones en tiempo real, la transmisión GPS y la pantalla de inicio informativa de la aplicación móvil.
+
+\begin{itemize}
+    \item Dashboard del ciudadano con tarjeta de puntos acumulados, sección de próxima recolección e historial de reportes realizados.
+    \item Pantalla de detalle de zona con mapa, horarios de recolección y estado del servicio.
+    \item Dashboard del operador con barra de progreso de jornada, listado de rutas asignadas y acceso rápido a acciones.
+    \item Notificaciones push personalizadas mediante FCM por zona y parada, informando cambios de estado y próximas recolecciones.
+    \item Transmisión GPS del operador vía WebSocket cada 5 segundos, con almacenamiento de trazado histórico.
+    \item Seguimiento GPS del camión en tiempo real para ciudadanos desde la aplicación móvil.
+    \item Pantalla de inicio informativa con hero, botones de acceso rápido y sección ``Nuestro Sistema''.
+\end{itemize}
+
+\subsection{Capturas del Sistema}
+
+\textcolor{red}{Incluir capturas de los nuevos módulos implementados en el Sprint 5.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/dashboard-ciudadano.png}
+    \caption{Dashboard del ciudadano.}
+    \label{fig:dashboard-ciudadano}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/detalle-zona.png}
+    \caption{Pantalla de detalle de zona.}
+    \label{fig:detalle-zona}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/dashboard-operador.png}
+    \caption{Dashboard del operador.}
+    \label{fig:dashboard-operador}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/seguimiento-gps.png}
+    \caption{Seguimiento GPS del camión en tiempo real.}
+    \label{fig:seguimiento-gps}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/pantalla-inicio-app.png}
+    \caption{Pantalla de inicio informativa de la app móvil.}
+    \label{fig:pantalla-inicio}
+\end{figure}
+
+\subsection{Diagramas UML}
+
+\textcolor{red}{Incluir los diagramas UML actualizados con las nuevas entidades y relaciones agregadas en los sprints 4 y 5.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/diagrama_clases_final.png}
+    \caption{Diagrama de clases final (sprints 4 y 5).}
+    \label{fig:diagrama-final}
+\end{figure}
+

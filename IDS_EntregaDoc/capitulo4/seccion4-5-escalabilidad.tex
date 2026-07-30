@@ -1,0 +1,38 @@
+\section{Consideraciones de Escalabilidad y Mantenimiento}
+
+\textcolor{red}{--- INSTRUCCIONES: Mencionar brevemente cómo el sistema podría crecer o mantenerse a futuro. ---}
+
+\subsection{Escalabilidad}
+
+\textcolor{red}{Describir las estrategias previstas para manejar un aumento en la carga del sistema:}
+
+\begin{itemize}
+    \item \textbf{Escalabilidad horizontal del backend:} \textcolor{red}{NestJS puede ejecutarse en múltiples instancias detrás de un balanceador de carga (Nginx, Traefik). Las conexiones WebSocket requieren sticky sessions o un adaptador Redis compartido.}
+    \item \textbf{Base de datos:} \textcolor{red}{PostgreSQL soporta replicación lectura/escritura y particionamiento de tablas grandes (ej: logs de auditoría por mes).}
+    \item \textbf{Colas de procesamiento:} \textcolor{red}{BullMQ (Redis) permite procesar notificaciones push de forma asíncrona y escalar los workers horizontalmente.}
+    \item \textbf{Caché:} \textcolor{red}{Redis reduce la carga en BD cacheando consultas frecuentes (rutas activas, posición de camiones, datos de zonas).}
+    \item \textbf{Almacenamiento de imágenes:} \textcolor{red}{Migrar a un servicio cloud (Cloudinary, S3) para no saturar el almacenamiento del servidor.}
+\end{itemize}
+
+\subsection{Mantenimiento}
+
+\textcolor{red}{Describir las prácticas y herramientas que facilitan el mantenimiento continuo:}
+
+\begin{itemize}
+    \item \textbf{CI/CD:} \textcolor{red}{GitHub Actions ejecuta pruebas automáticas y despliegue a staging por cada PR, reduciendo errores en producción.}
+    \item \textbf{Contenedorización:} \textcolor{red}{Docker Compose permite reproducir el entorno completo localmente y en servidores sin conflictos de dependencias.}
+    \item \textbf{Registro de auditoría:} \textcolor{red}{La tabla \texttt{AuditLog} registra todas las acciones del sistema, facilitando la depuración y el cumplimiento normativo.}
+    \item \textbf{Documentación de API:} \textcolor{red}{Swagger/OpenAPI se genera automáticamente desde los decoradores de NestJS, manteniendo la documentación sincronizada con el código.}
+    \item \textbf{Pruebas:} \textcolor{red}{Pruebas unitarias en los casos de uso y pruebas e2e en los endpoints críticos garantizan que los cambios no rompan funcionalidad existente.}
+\end{itemize}
+
+\subsection{Mejoras Futuras}
+
+\textcolor{red}{Listar posibles extensiones del sistema:}
+
+\begin{itemize}
+    \item \textbf{Módulo de IA predictiva:} Predecir volúmenes de residuos por zona y optimizar rutas dinámicamente.
+    \item \textbf{Integración con balanzas de pesaje:} Registrar el peso real de residuos recolectados por ruta y zona.
+    \item \textbf{Soporte multilingüe:} Agregar inglés y quechua para inclusión de comunidades locales.
+    \item \textbf{App de escritorio para administración:} Versión nativa con funcionalidad offline.
+\end{itemize}

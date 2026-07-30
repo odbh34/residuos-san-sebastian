@@ -1,0 +1,54 @@
+\chapter{Método Scrum Aplicado — Bosquejo Inicial}
+
+
+\input{capitulo2/seccion2-1-backlog}
+
+\section{Sprints Planificados}
+
+El proyecto se desarrolla en 5 sprints de duración variable, alineados con las fechas de entrega establecidas por la asignatura. La distribución prioriza entregar funcionalidad crítica de forma temprana, de modo que las entregas parciales siempre incluyan un incremento funcional demostrable.
+
+\begin{longtable}{|p{1.5cm}|p{3.5cm}|p{2.5cm}|p{6cm}|}
+\hline
+\textbf{Sprint} & \textbf{Período} & \textbf{HU} & \textbf{Entregable} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Sprint} & \textbf{Período} & \textbf{HU} & \textbf{Entregable} \\
+\hline
+\endhead
+Sprint 1 & 14 may -- 20 may & HU-01 al HU-10 & Módulo de autenticación con roles JWT. Gestión completa de rutas (crear, editar, eliminar, asignar). Vistas del operador y ciudadano. Base de datos PostgreSQL + PostGIS inicializada. \\
+\hline
+Sprint 2 & 25 may -- 11 jun & HU-11, HU-12 (parcial), HU-13, HU-14 & Panel de gestión de usuarios y roles. Dashboard administrativo con WebSocket. Pantalla de asignación de operadores. HU-12 trasladada al Sprint 3 por complejidad de Leaflet.draw. \\
+\hline
+Sprint 3 & 12 jun -- 26 jun & HU-12, HU-15, HU-16 & Gestión de zonas con polígonos. Registro ciudadano con API Decolecta y mapa. Reportes de incidencia. \\
+\hline
+Sprint 4 & 27 jun -- 12 jul & HU-17, HU-23 & Dashboard del ciudadano y operador. Landing Page institucional. Pantalla de inicio informativa app. \\
+\hline
+Sprint 5 & 13 jul -- 30 jul & HU-18, HU-19, HU-20, HU-21, HU-22, HU-25 & Detalle de zona. Notificaciones FCM. Transmisión GPS operador. Seguimiento GPS ciudadano. \\
+\hline
+\end{longtable}
+
+\section{Herramientas de Colaboración}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Herramienta} & \textbf{Uso en el proyecto} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Herramienta} & \textbf{Uso en el proyecto} \\
+\hline
+\endhead
+GitHub & Control de versiones con estrategia de ramas por feature (feature/HU-XX). Cada historia de usuario tiene su propia rama que se integra a develop mediante Pull Request con revisión obligatoria de al menos un integrante. El pipeline de GitHub Actions ejecuta los tests unitarios automáticamente antes de aprobar cada PR, garantizando integración continua conforme a la práctica XP adoptada. \\
+\hline
+Trello & Tablero Kanban del sprint con columnas: Backlog $\rightarrow$ To Do $\rightarrow$ In Progress $\rightarrow$ In Review $\rightarrow$ Done. Se aplican WIP limits: máximo 2 tareas simultáneas en In Progress por integrante, previniendo la acumulación de trabajo incompleto entre ceremonias. Al inicio de cada sprint se mueven las historias seleccionadas desde el Backlog hacia To Do. \\
+\hline
+Figma & Diseño y prototipado de las interfaces del panel web (React) y las dos aplicaciones móviles (Flutter). Los prototipos de alta fidelidad se revisan con el Product Owner antes de iniciar el desarrollo de cada historia, reduciendo retrabajo en la capa de presentación. \\
+\hline
+Discord & Comunicación asíncrona del equipo y canal dedicado para los Daily Scrums escritos. Cada integrante publica diariamente: qué hizo, qué hará y si tiene algún impedimento. Se mantiene un canal separado por sprint para registrar decisiones técnicas relevantes tomadas fuera de las ceremonias formales. \\
+\hline
+Notion & Repositorio central de documentación del proyecto. Se utiliza para almacenar actas de reuniones, historias de usuario, criterios de aceptación, acuerdos técnicos, retrospectivas y decisiones de arquitectura. Permite mantener la trazabilidad de los requerimientos y facilita el acceso a la información por parte de todos los integrantes del equipo durante el desarrollo del proyecto.
+\\
+\hline
+\end{longtable}
+

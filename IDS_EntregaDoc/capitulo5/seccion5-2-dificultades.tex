@@ -1,0 +1,53 @@
+\section{Dificultades, Riesgos Encontrados y Cómo se Solucionaron}
+
+\textcolor{red}{--- INSTRUCCIONES: Documentar los principales riesgos (éticos, legales, sociales, técnicos) identificados y las acciones de mitigación aplicadas durante el proyecto. ---}
+
+\subsection{Riesgos Técnicos}
+
+\begin{longtable}{|p{2.5cm}|p{3cm}|p{4cm}|p{3.5cm}|}
+\hline
+\textbf{Riesgo} & \textbf{Impacto} & \textbf{Solución Aplicada} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Riesgo} & \textbf{Impacto} & \textbf{Solución Aplicada} & \textbf{Estado} \\
+\hline
+\endhead
+\textcolor{red}{Ej: Latencia en transmisión GPS} & \textcolor{red}{Alto} & \textcolor{red}{Implementar WebSocket con Redis adaptador} & \textcolor{red}{Mitigado} \\
+\hline
+\textcolor{red}{} & & & \\
+\hline
+\textcolor{red}{} & & & \\
+\hline
+\end{longtable}
+
+\subsection{Riesgos Éticos y Legales}
+
+\begin{longtable}{|p{2.5cm}|p{3cm}|p{4cm}|p{3.5cm}|}
+\hline
+\textbf{Riesgo} & \textbf{Marco Legal} & \textbf{Solución Aplicada} & \textbf{HU relacionada} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Riesgo} & \textbf{Marco Legal} & \textbf{Solución Aplicada} & \textbf{HU relacionada} \\
+\hline
+\endhead
+Exposición de datos personales del ciudadano (DNI, ubicación) & Ley N.\textdegree{} 29733 de Protección de Datos Personales & Almacenamiento cifrado, hash bcrypt, la ubicación no se almacena en servidor, solo se usa para centrar mapa en el dispositivo. & HU-15 \\
+\hline
+Fotos de reportes accesibles públicamente & Ley N.\textdegree{} 29733 & Almacenamiento con acceso restringido; no hay URLs públicas directas. & HU-16 \\
+\hline
+Discriminación por brecha digital & Principio de igualdad & Interfaz operable sin instrucción previa, compatible con Android 8.0+, soporte offline. & RNF-04, RNF-06 \\
+\hline
+\textcolor{red}{Agregar otros riesgos identificados} & & & \\
+\hline
+\end{longtable}
+
+\subsection{Riesgos Sociales y Organizativos}
+
+\textcolor{red}{Describir aquí riesgos relacionados con la adopción del sistema por parte de la municipalidad, resistencia al cambio por parte de operadores, etc.}
+
+\begin{itemize}
+    \item \textbf{Resistencia al cambio:} \textcolor{red}{Explicar cómo se manejó la capacitación o sensibilización.}
+    \item \textbf{Disponibilidad del equipo:} \textcolor{red}{Las dailys canceladas evidencian riesgos de disponibilidad. Explicar cómo se mitigó.}
+    \item \textbf{Sostenibilidad del proyecto:} \textcolor{red}{Acciones para que el proyecto continúe después del ciclo académico.}
+\end{itemize}

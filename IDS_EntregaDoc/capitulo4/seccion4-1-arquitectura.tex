@@ -1,0 +1,38 @@
+\section{Arquitectura General del Sistema}
+
+\textcolor{red}{--- INSTRUCCIONES: Describir la arquitectura general del sistema. Incluir un diagrama de arquitectura (por capas, cliente-servidor, MVC, etc.). ---}
+
+\subsection{Vista General}
+
+\textcolor{red}{Explicar aquí qué estilo arquitectónico se adoptó (Arquitectura Hexagonal / Puertos y Adaptadores) y por qué. Mencionar las capas: dominio, aplicación, infraestructura, y cómo se comunican.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/diagrama_arquitectura.png}
+    \caption{Diagrama de arquitectura general del sistema.}
+    \label{fig:arquitectura}
+\end{figure}
+
+\textcolor{red}{Si el diagrama anterior no está disponible, reemplazar por la imagen correspondiente.}
+
+\subsection{Distribución de Componentes}
+
+\textcolor{red}{Describir los componentes principales:}
+\begin{itemize}
+    \item \textbf{Frontend Web (React + TypeScript):} \textcolor{red}{Indicar cómo se despliega, qué puertos usa, cómo se comunica con el backend.}
+    \item \textbf{Backend (NestJS):} \textcolor{red}{Describir los módulos, uso de WebSocket, autenticación JWT, etc.}
+    \item \textbf{Aplicación Móvil (Flutter):} \textcolor{red}{Mencionar que consume las mismas API REST y WebSocket que el frontend web.}
+    \item \textbf{Base de Datos (PostgreSQL + PostGIS):} \textcolor{red}{Indicar que almacena datos relacionales y geoespaciales.}
+    \item \textbf{Caché y Colas (Redis):} \textcolor{red}{Mencionar su rol en sesiones, caché de GPS y notificaciones asíncronas.}
+\end{itemize}
+
+\subsection{Diagrama de Despliegue}
+
+\textcolor{red}{Incluir aquí un diagrama de despliegue (opcional) mostrando servidores, contenedores Docker, dominio, etc.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/diagrama_despliegue.png}
+    \caption{Diagrama de despliegue del sistema.}
+    \label{fig:despliegue}
+\end{figure}

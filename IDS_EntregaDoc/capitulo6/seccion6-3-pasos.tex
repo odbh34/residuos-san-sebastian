@@ -1,0 +1,61 @@
+\section{Pasos para Usar el Sistema}
+
+\textcolor{red}{--- INSTRUCCIONES: Proporcionar una guía paso a paso con capturas de pantalla para las tareas más comunes en cada perfil. ---}
+
+\subsection{Administrador}
+
+\textcolor{red}{Completar los pasos con las capturas reales del sistema:}
+
+\begin{enumerate}
+    \item \textbf{Iniciar sesión:} \textcolor{red}{Ingresar correo y contraseña en la pantalla de inicio. El sistema redirige al dashboard según el rol.}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{images/manual-admin-login.png}
+        \caption{Pantalla de inicio de sesión del administrador.}
+        \label{fig:manual-admin-login}
+    \end{figure}
+    
+    \item \textbf{Crear una ruta:} \textcolor{red}{Ir a ``Gestión de rutas'' $\rightarrow$ ``Crear ruta''. Completar nombre, zona, fecha y horario. Asignar operador (opcional). Guardar.}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.85\textwidth]{images/manual-admin-crear-ruta.png}
+        \caption{Creación de una nueva ruta de recolección.}
+        \label{fig:manual-admin-crear-ruta}
+    \end{figure}
+    
+    \item \textbf{Ver dashboard:} \textcolor{red}{El dashboard muestra las métricas actualizadas en tiempo real. Revisar tarjetas de resumen, barra de progreso y próximas rutas activas.}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.85\textwidth]{images/manual-admin-dashboard.png}
+        \caption{Dashboard administrativo.}
+        \label{fig:manual-admin-dashboard}
+    \end{figure}
+\end{enumerate}
+
+\subsection{Ciudadano}
+
+\textcolor{red}{Completar los pasos con capturas reales de la app móvil:}
+
+\begin{enumerate}
+    \item \textbf{Ver rutas sin registrarse:} \textcolor{red}{Abrir la app. En la pantalla principal se muestra el mapa con las rutas activas y el listado de horarios. No requiere autenticación.}
+    
+    \item \textbf{Registrarse:} \textcolor{red}{Tocar ``Crear cuenta''. Ingresar DNI (se autocompleta con API Decolecta). Seleccionar zona de recolección en el mapa. Crear contraseña.}
+    
+    \item \textbf{Reportar una incidencia:} \textcolor{red}{Ir a ``Reportar''. Tomar o seleccionar una foto. Agregar descripción. Enviar. El reporte aparecerá en el mapa del administrador.}
+    
+    \item \textbf{Recibir notificación:} \textcolor{red}{Cuando el camión esté a menos de 500 m, llegará una notificación push al dispositivo.}
+\end{enumerate}
+
+\subsection{Operador}
+
+\textcolor{red}{Completar los pasos con capturas reales:}
+
+\begin{enumerate}
+    \item \textbf{Iniciar sesión:} \textcolor{red}{Ingresar credenciales de operador.}
+    \item \textbf{Ver rutas asignadas:} \textcolor{red}{En la pantalla principal aparecen las rutas del día.}
+    \item \textbf{Iniciar ruta:} \textcolor{red}{Seleccionar una ruta y tocar ``Iniciar''. El GPS comienza a transmitir la ubicación.}
+    \item \textbf{Finalizar ruta:} \textcolor{red}{Al completar el recorrido, tocar ``Finalizar'' y confirmar.}
+\end{enumerate}

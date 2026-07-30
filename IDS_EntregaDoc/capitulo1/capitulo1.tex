@@ -1,0 +1,167 @@
+% =========================================================
+% CAPITULO I
+% =========================================================
+\chapter{Datos Generales del Proyecto}
+
+\section{Objetivo General y Objetivos Específicos}
+
+\subsection{Objetivo General}
+
+Diseñar e implementar un sistema web y móvil inteligente para la gestión de residuos sólidos segregados en el Distrito de San Sebastián, que permita optimizar las rutas de recolección, mejorar la comunicación entre la Municipalidad y los ciudadanos, incentivar la correcta segregación de residuos, y generar información estratégica para la toma de decisiones en la gestión ambiental urbana.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}
+    \item Implementar un módulo de gestión de usuarios y zonas que permita registrar ciudadanos, definir las 17 zonas de recolección del distrito y asignar operadores a cada una.
+    \item Desarrollar un módulo de monitoreo GPS en tiempo real que transmita la ubicación de los camiones recolectores a los ciudadanos y administradores mediante WebSocket.
+    \item Diseñar un módulo de notificaciones push que alerte automáticamente a los ciudadanos cuando el camión esté a menos de 500 metros de su zona de recolección, integrando Firebase Cloud Messaging.
+    \item Construir un módulo de gestión de residuos que permita el registro y clasificación de residuos (orgánico, reciclable y no reciclable) con un sistema de incentivos por segregación correcta.
+    \item Implementar un módulo de reportes y analítica que provea a la municipalidad información estructurada sobre cumplimiento de rutas, volúmenes recolectados y participación ciudadana por zona.
+    \item Aplicar Arquitectura Hexagonal (Ports \& Adapters) con el patrón Repository para garantizar el desacoplamiento de la lógica de negocio respecto a frameworks e infraestructuras externas.
+\end{itemize}
+
+\section{Alcance del Sistema}
+
+El sistema abarca el Distrito de San Sebastián del Cusco y está dirigido a las 17 zonas de recolección de residuos sólidos identificadas en el horario oficial publicado por la Municipalidad Distrital de San Sebastián (MDSS). El sistema comprende tres interfaces diferenciadas:
+
+\subsection{Panel web administrativo}
+Destinado a la Municipalidad y administradores del sistema. Desarrollado con React + TypeScript, permite gestionar zonas, usuarios, rutas y horarios, así como visualizar dashboards de analítica en tiempo real.
+
+\subsection{Aplicación móvil ciudadana}
+Desarrollada en Flutter, está orientada a los vecinos del distrito. Permite consultar el horario de recolección según su zona, recibir notificaciones push de proximidad del camión, reportar acumulación de residuos con geolocalización y foto, y participar en el sistema de incentivos por segregación correcta.
+
+\subsection{Aplicación móvil para operadores}
+Desarrollada en Flutter, dirigida a choferes y operadores municipales. Permite recibir la ruta y zona asignada para el turno, registrar su ubicación GPS en tiempo real y marcar las zonas atendidas.
+
+Quedan fuera del alcance del proyecto: la integración con sistemas tributarios o de facturación municipal, el control de vehículos mediante hardware IoT embebido, y la gestión de residuos peligrosos o industriales. El sistema se desplegará en un entorno de nube (VPS o servicio cloud gratuito) para la entrega final.
+
+\section{Justificación del Proyecto}
+
+El Distrito de San Sebastián es uno de los ocho distritos de la provincia del Cusco y alberga una población de aproximadamente 120,000 habitantes distribuidos en más de 200 asociaciones de propietarios y urbanizaciones. La Municipalidad Distrital gestiona actualmente 17 zonas de recolección con rutas bisemanales en turno mañana y algunas en turno tarde, publicadas en su portal oficial en formato de imagen estática, sin mecanismo digital alguno de notificación o trazabilidad.
+
+Esta situación genera consecuencias concretas: acumulación de residuos en espacios públicos cuando los ciudadanos desconocen el horario exacto, rutas recorridas sin evidencia de cumplimiento, y ausencia de datos para que la Gerencia de Gestión del Medio Ambiente tome decisiones basadas en evidencia. Asimismo, la municipalidad cuenta con certificación ISO en gestión ambiental y ha recibido el Premio Nacional Antonio Brack, lo que evidencia una voluntad institucional de mejora continua que el sistema puede potenciar.
+
+Desde una perspectiva tecnológica, el uso de Arquitectura Hexagonal garantiza que la solución sea mantenible y extensible más allá del ciclo académico, permitiendo incorporar nuevos módulos (como integración con balanzas de pesaje o inteligencia artificial predictiva) sin reescribir la lógica de negocio. La elección de tecnologías de código abierto (NestJS, React, Flutter, PostgreSQL, Leaflet/OpenStreetMap) elimina costos de licenciamiento, alineándose con la capacidad presupuestaria de una municipalidad distrital.
+
+En términos de impacto social y ambiental, el sistema contribuye directamente al Objetivo de Desarrollo Sostenible 11 (Ciudades y Comunidades Sostenibles) y al ODS 12 (Producción y Consumo Responsables), al reducir la contaminación por residuos mal gestionados y promover la cultura de segregación en una ciudad Patrimonio Mundial de la Humanidad.
+
+\section{Tecnologías Utilizadas}
+
+La selección tecnológica prioriza la coherencia de lenguaje (TypeScript en backend y frontend web), la madurez del ecosistema, la gratuidad de licencias y la compatibilidad con arquitectura hexagonal.
+
+\begin{longtable}{|p{3cm}|p{4cm}|p{7cm}|}
+\hline
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Justificación} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Justificación} \\
+\hline
+\endhead
+
+Backend &
+NestJS (TypeScript) &
+Framework modular con soporte nativo para WebSocket, inyección de dependencias y decoradores. TypeScript unifica el lenguaje con el frontend web, reduciendo la curva de aprendizaje del equipo.
+\\
+\hline
+
+Frontend web &
+React + TypeScript + Vite &
+Biblioteca UI con ecosistema amplio (\texttt{react-leaflet} para mapas, \texttt{recharts} para gráficos). Vite ofrece HMR rápido y build optimizado para producción.
+\\
+\hline
+
+App móvil &
+Flutter (Dart) &
+Genera binarios nativos para Android e iOS desde una única base de código. El plugin \texttt{firebase\_messaging} está maduro y soportado oficialmente.
+\\
+\hline
+
+Base de datos &
+PostgreSQL + PostGIS &
+PostgreSQL es robusto y de código abierto. La extensión PostGIS habilita consultas geoespaciales (distancia camión-ciudadano, zonas de recolección como polígonos).
+\\
+\hline
+
+Caché y colas &
+Redis &
+Gestión de sesiones, caché de posiciones GPS y colas BullMQ para envíos de notificaciones asíncronos.
+\\
+\hline
+
+Mapas &
+Leaflet + OpenStreetMap &
+Solución gratuita y sin cuota de API. OpenStreetMap tiene cobertura completa del Cusco incluyendo zonas rurales del distrito.
+\\
+\hline
+
+Notificaciones &
+Firebase Cloud Messaging &
+Servicio gratuito hasta cuotas elevadas. Soporta tópicos por zona (\texttt{zona-01}, \texttt{zona-02}, etc.) permitiendo notificaciones masivas segmentadas geográficamente.
+\\
+\hline
+
+Herramientas de gestión &
+GitHub · Trello · Figma &
+GitHub para control de versiones con ramas por feature y Pull Requests. Trello como tablero Kanban del sprint. Figma para prototipos de UI.
+\\
+\hline
+
+DevOps &
+Docker + GitHub Actions &
+Contenedorización para reproducibilidad del entorno y pipeline CI/CD que ejecuta pruebas y despliega automáticamente en staging.
+\\
+\hline
+
+\end{longtable}
+
+\section{Roles del Equipo Scrum}
+
+El equipo sigue la estructura Scrum con roles definidos desde el inicio del proyecto para garantizar claridad de responsabilidades:
+
+\begin{longtable}{|p{3cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Rol} & \textbf{Integrante} & \textbf{Responsabilidades principales} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Rol} & \textbf{Integrante} & \textbf{Responsabilidades principales} \\
+\hline
+\endhead
+
+Product Owner & Oscar David \newline Barrientos Huillca &
+Mantiene y prioriza el Product Backlog. Valida que las historias de usuario reflejen las necesidades reales de ciudadanos y la municipalidad de San Sebastián. Aprueba el incremento en cada Sprint Review. \\
+\hline
+
+Scrum Master & Luis Fernando \newline Gallegos Ballon &
+Facilita las ceremonias Scrum (Planning, Daily, Review, Retrospectiva). Elimina impedimentos técnicos y organizativos. Vela por el cumplimiento del método híbrido adoptado. \\
+\hline
+
+Developer & Denis Jair \newline Cancinas Cardenas &
+Desarrollo del backend NestJS (módulos de rutas, notificaciones y dominio hexagonal). Implementación de WebSocket para tracking GPS. Pruebas unitarias de use cases. \\
+\hline
+
+Developer & Brayan Rodrigo \newline Quispe Castillo &
+Desarrollo de la aplicación Flutter (ciudadano y operador). Integración con FCM, mapas Leaflet y WebSocket. Diseño de interfaces en Figma. \\
+\hline
+
+\end{longtable}
+
+\section{Público Objetivo del Sistema}
+
+El sistema se basa en un enfoque de ecosistema colaborativo, integrando a tres perfiles clave para optimizar la gestión de residuos en el Distrito de San Sebastián. Cada actor desempeña un rol crítico y posee necesidades específicas que la plataforma resuelve de manera diferenciada.
+
+\subsection{Ciudadanía del Distrito}
+
+Este grupo abarca a los residentes de las 17 zonas de recolección. Dada la diversidad generacional y tecnológica de los vecinos, el diseño se centra en una interfaz móvil simple e intuitiva basada en notificaciones automáticas. Así, el ciudadano recibe alertas precisas en su móvil sobre la proximidad del camión sin necesidad de realizar búsquedas activas. El valor principal radica en la puntualidad del servicio, la eliminación de basura acumulada en las calles y la mejora de la salud ambiental en el entorno vecinal.
+
+\subsection{Municipalidad / Administradores}
+
+Conformado por el personal técnico y directivo de la Municipalidad Distrital de San Sebastián, este perfil se encarga de la planificación estratégica y el cumplimiento de metas ambientales. El sistema les provee un panel de control para monitorear las operaciones en tiempo real y generar reportes automáticos. Esta herramienta permite transitar hacia una gestión basada en datos, optimizando rutas y tiempos de atención para una toma de decisiones institucional más eficiente.
+
+\subsection{Operadores Municipales}
+
+Este grupo incluye a los conductores y ayudantes que recorren las rutas diarias. El sistema profesionaliza su labor al sustituir las instrucciones verbales o en papel por una aplicación móvil optimizada para el trabajo operativo. La aplicación muestra la ruta óptima, transmite la ubicación GPS automáticamente y permite registrar el inicio y fin de cada zona con un solo toque. Esto reduce errores de cobertura, garantiza transparencia en el reporte del desempeño y facilita el cumplimiento de la jornada laboral de forma digitalizada.
+

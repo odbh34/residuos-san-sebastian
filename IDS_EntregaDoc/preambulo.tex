@@ -1,0 +1,39 @@
+\documentclass[12pt,a4paper]{report}
+
+% =========================
+% PAQUETES
+% =========================
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{geometry}
+\geometry{
+    left=3cm,
+    right=3cm,
+    top=3cm,
+    bottom=3cm
+}
+
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\let\origincludegraphics\includegraphics
+\renewcommand\includegraphics[2][]{%
+  \IfFileExists{#2}{\origincludegraphics[#1]{#2}}{\PackageWarning{}{Imagen `#2' no encontrada}}%
+}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{mdframed}
+
+% Índice sin color azul
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=false,
+    hidelinks
+}

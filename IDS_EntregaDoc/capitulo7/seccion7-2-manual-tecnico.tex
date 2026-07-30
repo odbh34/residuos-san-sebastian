@@ -1,0 +1,69 @@
+\section{Manual Técnico}
+
+\textcolor{red}{--- INSTRUCCIONES: Proporcionar una referencia técnica breve sobre la arquitectura, configuración y despliegue del sistema. ---}
+
+\subsection{Tecnologías Utilizadas}
+
+\begin{longtable}{|p{3cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Versión / Detalle} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Versión / Detalle} \\
+\hline
+\endhead
+Backend & NestJS + TypeScript & \textcolor{red}{v10+} \\
+\hline
+Frontend web & React + TypeScript + Vite & \textcolor{red}{v18+} \\
+\hline
+App móvil & Flutter & \textcolor{red}{v3.10+} \\
+\hline
+Base de datos & PostgreSQL + PostGIS & \textcolor{red}{v14+} \\
+\hline
+Caché / Colas & Redis + BullMQ & \textcolor{red}{v7+} \\
+\hline
+Mapas & Leaflet + OpenStreetMap & API gratuita \\
+\hline
+Notificaciones & Firebase Cloud Messaging & \textcolor{red}{Configurar credenciales} \\
+\hline
+Contenedores & Docker + Docker Compose & \textcolor{red}{v24+} \\
+\hline
+CI/CD & GitHub Actions & \textcolor{red}{Workflow definido en .github/} \\
+\hline
+\end{longtable}
+
+\subsection{Configuración del Entorno}
+
+\textcolor{red}{Explicar las variables de entorno necesarias:}
+
+\begin{verbatim}
+# Backend (.env)
+DATABASE_URL=postgresql://user:pass@localhost:5432/residuos
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your-secret-key
+FCM_SERVER_KEY=your-firebase-server-key
+API_DECOLECTA_URL=https://api.decolecta.com/v1
+PORT=3000
+
+# Frontend (.env)
+VITE_API_URL=http://localhost:3000
+VITE_WS_URL=ws://localhost:3000
+
+# Mobile (.env o config)
+API_BASE_URL=https://api.san-sebastian.gob.pe
+FCM_TOPIC_PREFIX=zona-
+\end{verbatim}
+
+\subsection{Despliegue}
+
+\textcolor{red}{Pasos para desplegar el sistema en un servidor:}
+
+\begin{enumerate}
+    \item \textcolor{red}{Clonar el repositorio en el servidor.}
+    \item \textcolor{red}{Configurar las variables de entorno en un archivo \texttt{.env}.}
+    \item \textcolor{red}{Ejecutar \texttt{docker-compose up -d} para levantar todos los servicios.}
+    \item \textcolor{red}{Ejecutar las migraciones de base de datos: \texttt{npx prisma migrate deploy}.}
+    \item \textcolor{red}{Configurar Nginx como proxy inverso para los dominios correspondientes.}
+    \item \textcolor{red}{Configurar SSL con Let's Encrypt / Certbot.}
+\end{enumerate}

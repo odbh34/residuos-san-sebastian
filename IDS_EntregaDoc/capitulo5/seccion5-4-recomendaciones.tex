@@ -1,0 +1,40 @@
+\section{Recomendaciones para Futuros Desarrollos o Mantenimiento}
+
+\textcolor{red}{--- INSTRUCCIONES: Proporcionar recomendaciones basadas en la experiencia del proyecto para quienes continúen el desarrollo o realicen mantenimiento. ---}
+
+\subsection{Recomendaciones Técnicas}
+
+\begin{itemize}
+    \item \textbf{Gestión de dependencias:} \textcolor{red}{Mantener las dependencias actualizadas usando herramientas como Dependabot o Renovate para evitar vulnerabilidades de seguridad.}
+    \item \textbf{Pruebas automatizadas:} \textcolor{red}{Incrementar la cobertura de pruebas, especialmente en los casos de uso y en los adaptadores de infraestructura (base de datos, servicios externos).}
+    \item \textbf{Monitoreo y logging:} \textcolor{red}{Implementar un sistema de monitoreo (ej: Sentry para errores, Prometheus + Grafana para métricas) para detectar problemas en producción.}
+    \item \textbf{Documentación:} \textcolor{red}{Mantener actualizada la documentación de la API (Swagger) y el diagrama de arquitectura a medida que se agreguen nuevos módulos.}
+\end{itemize}
+
+\subsection{Recomendaciones para el Trabajo en Equipo}
+
+\begin{itemize}
+    \item \textbf{Ramas por feature:} \textcolor{red}{Continuar usando la estrategia de ramas por HU (feature/HU-XX) con Pull Requests y revisión obligatoria de al menos un integrante.}
+    \item \textbf{WIP Limits:} \textcolor{red}{Mantener el límite de máximo 2 tareas simultáneas por persona en el tablero Trello para evitar sobrecarga.}
+    \item \textbf{Retrospectivas:} \textcolor{red}{Realizar retrospectivas al final de cada sprint para identificar mejoras en el proceso.}
+\end{itemize}
+
+\subsection{Recomendaciones para la Municipalidad}
+
+\begin{itemize}
+    \item \textbf{Capacitación:} \textcolor{red}{Realizar talleres de capacitación para administradores y operadores antes del despliegue en producción.}
+    \item \textbf{Infraestructura:} \textcolor{red}{Asegurar que el VPS o servicio cloud cumpla con los requisitos mínimos (2 vCPU, 4 GB RAM, 50 GB SSD) para el funcionamiento del sistema.}
+    \item \textbf{Soporte técnico:} \textcolor{red}{Establecer un canal de soporte para que los ciudadanos puedan reportar problemas técnicos con la aplicación móvil.}
+    \item \textbf{Continuidad:} \textcolor{red}{Evaluar la posibilidad de asignar un equipo técnico municipal para dar continuidad al proyecto después de la entrega académica.}
+\end{itemize}
+
+\subsection{Posibles Extensiones}
+
+\textcolor{red}{Listar ideas concretas para futuras versiones:}
+
+\begin{enumerate}
+    \item \textbf{App en quechua:} Incluir soporte para idioma quechua, hablado por una parte significativa de la población del distrito.
+    \item \textbf{Predicción de volúmenes:} Usar machine learning para predecir la cantidad de residuos por zona según datos históricos.
+    \item \textbf{Portal de transparencia:} Panel público con estadísticas agregadas del servicio de recolección (sin datos personales).
+    \item \textbf{Integración con el SAT:} Conectar con el sistema tributario municipal para cruzar datos de morosidad con servicio de recolección.
+\end{enumerate}
