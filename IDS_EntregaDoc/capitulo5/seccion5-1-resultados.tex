@@ -1,65 +1,108 @@
 \section{Resultados Obtenidos}
 
-\textcolor{red}{--- INSTRUCCIONES: Comparar los resultados con los objetivos planteados. Evaluar el grado de cumplimiento del Product Backlog y la trazabilidad entre problema, funcionalidad e impacto. ---}
+Al cierre del Sprint 5 (30 de julio de 2026) el sistema cubre la totalidad de los
+módulos Must Have del Product Backlog y la mayoría de los Should Have, quedando
+únicamente pendiente la funcionalidad de gamificación avanzada (HU-24), cuya base
+de datos (campo \texttt{points} en la entidad \texttt{Citizen}) y visualización parcial
+(tarjeta de puntos en el dashboard del ciudadano, HU-17) sí fueron implementadas,
+pero no así el esquema completo de incentivos y niveles planteado originalmente.
 
 \subsection{Cumplimiento de Objetivos}
 
-\begin{longtable}{|p{5cm}|p{4cm}|p{4cm}|}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|p{5cm}|c|p{5cm}|}
 \hline
 \textbf{Objetivo Específico} & \textbf{Estado} & \textbf{Evidencia / Módulo} \\
 \hline
-\endfirsthead
+Implementar módulo de gestión de usuarios y zonas & Completado &
+HU-11, HU-12, HU-15 \\
 \hline
-\textbf{Objetivo Específico} & \textbf{Estado} & \textbf{Evidencia / Módulo} \\
+Desarrollar módulo de monitoreo GPS en tiempo real & Completado &
+HU-03, HU-09, HU-21, WebSocket \\
 \hline
-\endhead
-Implementar módulo de gestión de usuarios y zonas & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{HU-11, HU-12, HU-15} \\
+Diseñar módulo de notificaciones push (FCM) & Completado &
+HU-07, HU-20 \\
 \hline
-Desarrollar módulo de monitoreo GPS en tiempo real & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{HU-03, HU-09, WebSocket} \\
+Construir módulo de gestión de residuos con incentivos & Parcial &
+Campo de puntos y tarjeta de puntos en HU-17; el esquema completo de
+incentivos y niveles (HU-24) no se implementó por priorización de historias
+Must Have y Should Have \\
 \hline
-Diseñar módulo de notificaciones push (FCM) & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{HU-07, HU-20} \\
+Implementar módulo de reportes y analítica & Completado &
+HU-13, HU-16, HU-17, HU-19 \\
 \hline
-Construir módulo de gestión de residuos con incentivos & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{HU-21, sistema de puntos} \\
+Aplicar Arquitectura Hexagonal con Repository & Completado &
+Estructura del backend (dominio, aplicación, infraestructura) \\
 \hline
-Implementar módulo de reportes y analítica & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{HU-13, HU-16, HU-17, HU-19} \\
-\hline
-Aplicar Arquitectura Hexagonal con Repository & \textcolor{red}{Completado / Parcial / Pendiente} & \textcolor{red}{Estructura del backend} \\
-\hline
-\end{longtable}
+\end{tabular}
+\caption{Cumplimiento de los objetivos específicos del proyecto.}
+\end{table}
 
 \subsection{Trazabilidad Problema -- Funcionalidad -- Impacto}
 
-\textcolor{red}{Para cada problema identificado al inicio del proyecto, indicar qué funcionalidad lo resuelve y qué impacto tuvo:}
+Dado que el sistema concluyó su ciclo de desarrollo académico sin haber sido
+desplegado aún en producción para el uso masivo de la ciudadanía, los impactos
+descritos a continuación corresponden a impactos \textbf{esperados}, sustentados en
+el diseño de la solución, y no a mediciones de campo con usuarios reales.
 
-\begin{longtable}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3cm}|}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|p{3.2cm}|p{3.2cm}|p{2cm}|p{4cm}|}
 \hline
-\textbf{Problema} & \textbf{Funcionalidad} & \textbf{HU relacionadas} & \textbf{Impacto} \\
+\textbf{Problema} & \textbf{Funcionalidad} & \textbf{HU relacionadas} & \textbf{Impacto esperado} \\
 \hline
-\endfirsthead
+Desconocimiento del horario de recolección &
+Mapa público de rutas y notificaciones de proximidad &
+HU-10, HU-20 &
+Reducción del tiempo que los residuos permanecen en la vía pública, al
+permitir que el ciudadano saque su basura solo cuando el camión está próximo. \\
 \hline
-\textbf{Problema} & \textbf{Funcionalidad} & \textbf{HU relacionadas} & \textbf{Impacto} \\
+Falta de trazabilidad de rutas &
+Monitoreo GPS en tiempo real y registro de estados &
+HU-03, HU-09, HU-21 &
+Visibilidad total del recorrido para la Gerencia de Gestión del Medio
+Ambiente, permitiendo verificar el cumplimiento real de cada ruta y
+detectar zonas desatendidas. \\
 \hline
-\endhead
-Desconocimiento del horario de recolección & Mapa público de rutas y notificaciones de proximidad & HU-10, HU-20 & \textcolor{red}{Describir impacto observado o esperado} \\
+Acumulación de residuos no reportada &
+Reporte ciudadano con foto y geolocalización &
+HU-16 &
+Canal digital directo entre el vecino y la municipalidad para focos de
+contaminación, con seguimiento de estado, reduciendo la dependencia de
+llamadas telefónicas o reportes informales. \\
 \hline
-Falta de trazabilidad de rutas & Monitoreo GPS en tiempo real y registro de estados & HU-03, HU-09 & \textcolor{red}{Describir impacto} \\
+Baja cultura de segregación &
+Sistema de puntos (parcial) &
+HU-17, HU-24 (parcial) &
+Incentivo inicial mediante visualización de puntos acumulados; el impacto
+completo sobre el cambio de hábito de segregación queda como trabajo
+futuro al no haberse implementado el esquema completo de incentivos. \\
 \hline
-Acumulación de residuos no reportada & Reporte ciudadano con foto y geolocalización & HU-16 & \textcolor{red}{Describir impacto} \\
+Ausencia de datos para toma de decisiones &
+Dashboard administrativo y reportes exportables &
+HU-13, HU-17, HU-19 &
+Disponibilidad de indicadores en tiempo real (rutas completadas,
+operadores activos, cobertura por zona) para sustentar decisiones de la
+Municipalidad con evidencia en lugar de estimaciones. \\
 \hline
-Baja cultura de segregación & Sistema de puntos y gamificación & HU-21 & \textcolor{red}{Describir impacto} \\
-\hline
-Ausencia de datos para toma de decisiones & Dashboard administrativo y reportes exportables & HU-13, HU-17, HU-19 & \textcolor{red}{Describir impacto} \\
-\hline
-\end{longtable}
+\end{tabular}
+\caption{Trazabilidad entre problemas identificados, funcionalidades desarrolladas
+e impacto esperado.}
+\end{table}
 
 \subsection{Resumen de Cumplimiento del Product Backlog}
 
-\textcolor{red}{Completar con los números finales:}
-
 \begin{itemize}
-    \item Total de HU planificadas: \textcolor{red}{21}
-    \item HU completadas: \textcolor{red}{XX}
-    \item HU parciales: \textcolor{red}{XX}
-    \item HU en backlog (no iniciadas): \textcolor{red}{XX}
-    \item Porcentaje de cumplimiento: \textcolor{red}{XX\%}
+    \item Total de HU planificadas: 25 (HU-01 a HU-25)
+    \item HU completadas: 24
+    \item HU parciales: 0
+    \item HU en backlog (no iniciadas o incompletas): 1 (HU-24, Gamificación
+    ciudadana)
+    \item Porcentaje de cumplimiento: 96\%
 \end{itemize}
+
+El único elemento no completado del backlog corresponde a la gamificación
+ciudadana avanzada (HU-24), que no llegó a priorizarse frente a las historias
+Must Have y Should Have dentro de los cinco sprints planificados, y queda
+identificada como recomendación para una futura iteración (ver Sección 5.4.4).

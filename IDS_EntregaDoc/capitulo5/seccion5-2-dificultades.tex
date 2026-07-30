@@ -1,29 +1,69 @@
 \section{Dificultades, Riesgos Encontrados y Cómo se Solucionaron}
 
-\textcolor{red}{--- INSTRUCCIONES: Documentar los principales riesgos (éticos, legales, sociales, técnicos) identificados y las acciones de mitigación aplicadas durante el proyecto. ---}
+Los riesgos del proyecto fueron identificados y formalizados en una matriz de
+riesgos (Laboratorio 9: Gestión de Riesgos en Proyectos de Software), evaluando
+cada uno según su probabilidad e impacto (Bajo, Medio, Alto, Crítico). A
+continuación se resumen los riesgos más relevantes de esa matriz, agrupados según
+su naturaleza, indicando cuáles llegaron a materializarse durante el desarrollo y
+cuáles se mantuvieron como riesgos monitoreados sin necesidad de activar un plan
+de contingencia adicional.
 
 \subsection{Riesgos Técnicos}
 
-\begin{longtable}{|p{2.5cm}|p{3cm}|p{4cm}|p{3.5cm}|}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{4.2cm}|c|c|p{5cm}|}
+\caption{Riesgos técnicos identificados en la matriz de riesgos del proyecto.}
 \hline
-\textbf{Riesgo} & \textbf{Impacto} & \textbf{Solución Aplicada} & \textbf{Estado} \\
+\textbf{Riesgo} & \textbf{Prob.} & \textbf{Nivel} & \textbf{Mitigación aplicada} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Riesgo} & \textbf{Impacto} & \textbf{Solución Aplicada} & \textbf{Estado} \\
+\textbf{Riesgo} & \textbf{Prob.} & \textbf{Nivel} & \textbf{Mitigación aplicada} \\
 \hline
 \endhead
-\textcolor{red}{Ej: Latencia en transmisión GPS} & \textcolor{red}{Alto} & \textcolor{red}{Implementar WebSocket con Redis adaptador} & \textcolor{red}{Mitigado} \\
+Complejidad de integración de Leaflet.draw para la edición de polígonos de
+zona (HU-12) &
+Alta & Alto &
+Investigación previa (spike técnico) y reserva de tiempo adicional; la
+historia se replanificó del Sprint 2 al Sprint 3, sin afectar el hito
+general de entrega. \textbf{Riesgo materializado.} \\
 \hline
-\textcolor{red}{} & & & \\
+Falla en la transmisión de GPS del operador vía WebSocket &
+Media & Alto &
+Envío de coordenadas cada 5 segundos con adaptador Redis; caché local en
+la app Flutter que reenvía automáticamente las últimas coordenadas al
+recuperar la conexión. Riesgo monitoreado, no materializado. \\
 \hline
-\textcolor{red}{} & & & \\
+Dependencia de servicios externos gratuitos (Firebase Cloud Messaging,
+API Decolecta) &
+Media & Medio &
+Manejo de errores ante fallas de la API y habilitación de ingreso manual
+de datos como respaldo si el servicio no responde. Riesgo monitoreado. \\
+\hline
+Falla del GPS en el dispositivo del operador &
+Media & Alto &
+Alternativa de registro manual de avance de ruta ante pérdida prolongada
+de señal. Riesgo monitoreado. \\
+\hline
+Ataque a la base de datos (inyección SQL, accesos no autorizados) &
+Media & Alto &
+Consultas parametrizadas, validación estricta de entradas y control de
+acceso por rol mediante JWT en todos los endpoints sensibles. Riesgo
+monitoreado. \\
+\hline
+Saturación de caché y colas (Redis / BullMQ) ante notificaciones
+simultáneas &
+Baja & Bajo &
+Escalamiento horizontal de workers y monitoreo de colas de notificación
+(ver Sección 4.5.1). Riesgo monitoreado. \\
 \hline
 \end{longtable}
 
 \subsection{Riesgos Éticos y Legales}
 
-\begin{longtable}{|p{2.5cm}|p{3cm}|p{4cm}|p{3.5cm}|}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{3.3cm}|p{2.7cm}|p{4.5cm}|p{1.7cm}|}
+\caption{Riesgos éticos y legales identificados y su tratamiento normativo.}
 \hline
 \textbf{Riesgo} & \textbf{Marco Legal} & \textbf{Solución Aplicada} & \textbf{HU relacionada} \\
 \hline
@@ -32,22 +72,89 @@
 \textbf{Riesgo} & \textbf{Marco Legal} & \textbf{Solución Aplicada} & \textbf{HU relacionada} \\
 \hline
 \endhead
-Exposición de datos personales del ciudadano (DNI, ubicación) & Ley N.\textdegree{} 29733 de Protección de Datos Personales & Almacenamiento cifrado, hash bcrypt, la ubicación no se almacena en servidor, solo se usa para centrar mapa en el dispositivo. & HU-15 \\
+Uso del DNI y la zona del ciudadano para fines distintos a la autenticación
+y gestión del perfil &
+Ley N.\textdegree{} 29733 &
+Restricción del uso del DNI únicamente a la identificación de cuenta,
+contraseñas cifradas con hash bcrypt, comunicación exclusivamente por
+HTTPS/WSS &
+HU-15 \\
 \hline
-Fotos de reportes accesibles públicamente & Ley N.\textdegree{} 29733 & Almacenamiento con acceso restringido; no hay URLs públicas directas. & HU-16 \\
+Exposición de la identidad del ciudadano que reporta una incidencia,
+pudiendo generar represalias vecinales o desincentivar el uso del módulo &
+Ley N.\textdegree{} 29733 &
+La identidad del ciudadano no se expone públicamente en el mapa general
+de reportes; solo es visible para el equipo administrador &
+HU-16 \\
 \hline
-Discriminación por brecha digital & Principio de igualdad & Interfaz operable sin instrucción previa, compatible con Android 8.0+, soporte offline. & RNF-04, RNF-06 \\
+Uso indebido de la ubicación GPS del dispositivo durante el registro del
+ciudadano &
+Ley N.\textdegree{} 29733 &
+La coordenada del dispositivo se usa solo localmente para centrar el
+mapa, se descarta de inmediato tras confirmar la zona y no se transmite
+ni almacena en ningún servidor &
+HU-15 \\
 \hline
-\textcolor{red}{Agregar otros riesgos identificados} & & & \\
+Sesgo o exclusión digital de adultos mayores o ciudadanos sin acceso a
+smartphones &
+Principio de igualdad &
+Interfaz operable con una sola mano y sin instrucción previa; se
+recomienda mantener el horario también por medios tradicionales de la
+municipalidad como canal complementario &
+RNF-04, RNF-06 \\
+\hline
+Trazabilidad insuficiente de acciones administrativas que podría derivar
+en abuso de privilegios &
+Ley N.\textdegree{} 29733 &
+Registro de auditoría (\texttt{AuditLog}) con timestamp y usuario
+responsable para toda acción administrativa relevante (zonas, rutas,
+usuarios) &
+HU-12, HU-14 \\
+\hline
+Uso del GPS del operador fuera de su turno laboral &
+Ley N.\textdegree{} 29733 &
+La transmisión de ubicación se activa únicamente mientras la ruta está
+en estado ``en progreso'' y se detiene automáticamente al finalizarla &
+HU-21 \\
 \hline
 \end{longtable}
 
+\FloatBarrier
 \subsection{Riesgos Sociales y Organizativos}
 
-\textcolor{red}{Describir aquí riesgos relacionados con la adopción del sistema por parte de la municipalidad, resistencia al cambio por parte de operadores, etc.}
+\textbf{Disponibilidad del equipo (riesgo materializado).} La matriz de riesgos
+ya anticipaba la sobrecarga académica del equipo como un riesgo de probabilidad
+alta e impacto medio. Este riesgo se materializó durante el Sprint 3: de nueve
+Daily Scrums planificados, solo cuatro se realizaron efectivamente, cancelándose
+los cinco restantes por el Pasacalle Institucional de la UNSAAC, la carga
+académica por exámenes parciales de los integrantes y un feriado regional (ver
+Tabla 3.4). Se mitigó manteniendo la comunicación asíncrona por Discord y Notion
+como respaldo cuando no fue posible reunir al equipo en la fecha programada.
 
-\begin{itemize}
-    \item \textbf{Resistencia al cambio:} \textcolor{red}{Explicar cómo se manejó la capacitación o sensibilización.}
-    \item \textbf{Disponibilidad del equipo:} \textcolor{red}{Las dailys canceladas evidencian riesgos de disponibilidad. Explicar cómo se mitigó.}
-    \item \textbf{Sostenibilidad del proyecto:} \textcolor{red}{Acciones para que el proyecto continúe después del ciclo académico.}
-\end{itemize}
+\textbf{Retraso en el desarrollo (riesgo crítico, materializado).} Identificado en
+la matriz como el riesgo de mayor nivel (probabilidad alta, impacto alto), se
+confirmó parcialmente con el traslado de la HU-12 del Sprint 2 al Sprint 3 por la
+complejidad de integración de Leaflet.draw. Se mitigó mediante planificación por
+sprint y seguimiento continuo del backlog, priorizando siempre las historias Must
+Have.
+
+\textbf{Baja adopción por parte de adultos mayores.} Dada la diversidad
+generacional de la ciudadanía del distrito, existe el riesgo de que este segmento
+no adopte la aplicación móvil. Se mitigó mediante el diseño de una interfaz
+operable con una sola mano y sin instrucción previa (RNF-04), y se recomienda
+a la municipalidad mantener el horario también por medios tradicionales (ver
+Sección 5.4.3).
+
+\textbf{Renuncia o indisponibilidad prolongada de un integrante.} Riesgo de baja
+probabilidad pero impacto alto; se mantiene como aceptable dentro del proyecto ya
+que cuenta con mitigación permanente mediante la documentación compartida del
+conocimiento técnico en Notion y GitHub, evitando dependencia de una sola persona
+sobre algún módulo.
+
+\textbf{Sostenibilidad del proyecto.} Al tratarse de un proyecto desarrollado en
+el marco de la asignatura de Ingeniería de Software I, existe el riesgo de que el
+sistema no continúe manteniéndose una vez concluido el ciclo académico. El equipo
+adoptó Arquitectura Hexagonal para facilitar la incorporación de nuevos
+desarrolladores, y recomienda a la Municipalidad asignar un equipo técnico propio
+o dar continuidad mediante una práctica preprofesional (ver Sección 5.4.3).
+EOF
