@@ -1,10 +1,14 @@
 \section{Arquitectura General del Sistema}
 
-\textcolor{red}{--- INSTRUCCIONES: Describir la arquitectura general del sistema. Incluir un diagrama de arquitectura (por capas, cliente-servidor, MVC, etc.). ---}
-
 \subsection{Vista General}
 
-\textcolor{red}{Explicar aquí qué estilo arquitectónico se adoptó (Arquitectura Hexagonal / Puertos y Adaptadores) y por qué. Mencionar las capas: dominio, aplicación, infraestructura, y cómo se comunican.}
+El sistema adopta el estilo de Arquitectura Hexagonal, también conocido como Puertos y Adaptadores. Este estilo separa la lógica de negocio del resto de las preocupaciones técnicas de la aplicación, organizando el código en tres capas concéntricas: dominio, aplicación e infraestructura.
+
+La capa de dominio contiene las entidades del negocio y las reglas que las gobiernan, sin ninguna dependencia hacia frameworks o tecnologías externas. La capa de aplicación contiene los casos de uso del sistema, expresados como interfaces (puertos) que definen qué operaciones se necesitan sin especificar cómo se implementan. La capa de infraestructura contiene los adaptadores concretos que implementan esos puertos: controladores HTTP, repositorios que acceden a la base de datos, clientes de servicios externos y gateways de WebSocket.
+
+Esta separación se adsoptó porque el sistema debe integrar múltiples clientes (frontend web, aplicación móvil) contra la misma lógica de negocio, y porque se requiere que los casos de uso sean testeables de forma aislada, sin depender de una base de datos real ni de un framework específico. En el backend, implementado con NestJS, cada uno de los nueve módulos del sistema (auth, users, zones, routes, route-stops, reports, notifications, vehicle-locations, audit) sigue esta misma organización interna en subcarpetas \texttt{domain/}, \texttt{application/} e \texttt{infrastructure/}.
+
+La comunicación entre capas ocurre exclusivamente a través de las interfaces definidas en el dominio: los adaptadores de infraestructura dependen de los puertos de la aplicación, y nunca al revés. Esto permite reemplazar una implementación de infraestructura sin modificar la lógica de negocio que la utiliza.
 
 \begin{figure}[H]
     \centering
@@ -13,26 +17,22 @@
     \label{fig:arquitectura}
 \end{figure}
 
-\textcolor{red}{Si el diagrama anterior no está disponible, reemplazar por la imagen correspondiente.}
+La arquitectura general del sistema se compone de cuatro capas que interactúan entre sí: en el nivel superior se encuentran los clientes (frontend web y aplicación móvil), que consumen la API expuesta por el backend mediante peticiones REST y conexiones WebSocket. El backend concentra la lógica de negocio organizada de forma hexagonal y expone sus servicios a través de controladores HTTP y un gateway de WebSocket. En el nivel de persistencia, el backend se comunica con PostgreSQL para el almacenamiento relacional y geoespacial, y con Redis para caché y colas de procesamiento asíncrono.
 
 \subsection{Distribución de Componentes}
 
-\textcolor{red}{Describir los componentes principales:}
+El sistema está compuesto por los siguientes elementos:
+
 \begin{itemize}
-    \item \textbf{Frontend Web (React + TypeScript):} \textcolor{red}{Indicar cómo se despliega, qué puertos usa, cómo se comunica con el backend.}
-    \item \textbf{Backend (NestJS):} \textcolor{red}{Describir los módulos, uso de WebSocket, autenticación JWT, etc.}
-    \item \textbf{Aplicación Móvil (Flutter):} \textcolor{red}{Mencionar que consume las mismas API REST y WebSocket que el frontend web.}
-    \item \textbf{Base de Datos (PostgreSQL + PostGIS):} \textcolor{red}{Indicar que almacena datos relacionales y geoespaciales.}
-    \item \textbf{Caché y Colas (Redis):} \textcolor{red}{Mencionar su rol en sesiones, caché de GPS y notificaciones asíncronas.}
+    \item \textbf{Frontend Web (React + TypeScript):} aplicación de una sola página que se comunica con el backend mediante peticiones REST para las operaciones convencionales de creación, lectura, actualización y eliminación, y mediante WebSocket para recibir actualizaciones en tiempo real de la posición de los vehículos. Consume la misma API documentada con Swagger que utiliza la aplicación móvil.
+
+    \item \textbf{Backend (NestJS):} concentra la lógica de negocio del sistema en nueve módulos: \texttt{auth}, \texttt{users}, \texttt{zones}, \texttt{routes}, \texttt{route-stops}, \texttt{reports}, \texttt{notifications}, \texttt{vehicle-locations} y \texttt{audit}. La autenticación se gestiona mediante JSON Web Tokens (JWT), la documentación de la API se expone automáticamente en la ruta \texttt{/api} mediante Swagger, y el módulo de vehicle-locations utiliza un gateway de WebSocket para transmitir la posición GPS de los camiones recolectores en tiempo real a los clientes conectados. El archivo \texttt{app.module.ts} centraliza la importación de todos los módulos junto con \texttt{EventEmitterModule} para el manejo de eventos internos, \texttt{ThrottlerModule} para limitar la tasa de peticiones, y \texttt{TypeOrmModule} para la conexión con la base de datos. El archivo \texttt{main.ts} configura Swagger, las políticas de CORS, el \texttt{ValidationPipe} global para la validación de datos de entrada, y expone el servidor en el puerto 3000.
+
+    \item \textbf{Aplicación Móvil (Flutter):} dirigida a los ciudadanos y operadores que requieren acceso desde dispositivos móviles. Consume las mismas API REST y WebSocket que el frontend web, sin duplicar lógica de negocio en el cliente. Internamente, define sus propios puertos mediante interfaces de repositorio (\texttt{i\_auth\_repository}, \texttt{i\_zone\_repository}, \texttt{i\_route\_repository}, 
+    \\ \texttt{i\_route\_stop\_repository}, \texttt{i\_report\_repository}, 
+    \\ \texttt{i\_notification\_repository}), replicando en el cliente el mismo principio de separación entre dominio e infraestructura que se aplica en el backend.
+
+    \item \textbf{Base de Datos (PostgreSQL + PostGIS):} almacena tanto los datos relacionales del sistema (usuarios, rutas, reportes, notificaciones, auditoría) como los datos geoespaciales, mediante la extensión PostGIS. Esta extensión permite representar y consultar los polígonos que delimitan las zonas de recolección, así como las coordenadas de las paradas de ruta y las posiciones GPS registradas.
+
+    \item \textbf{Caché y Colas (Redis):} cumple dos funciones dentro del sistema. Por un lado, actúa como caché de las posiciones GPS más recientes de los vehículos, reduciendo la carga sobre la base de datos ante consultas frecuentes de ubicación. Por otro lado, mediante BullMQ, gestiona las colas de notificaciones push, permitiendo que su envío se procese de forma asíncrona sin bloquear las peticiones del usuario.
 \end{itemize}
-
-\subsection{Diagrama de Despliegue}
-
-\textcolor{red}{Incluir aquí un diagrama de despliegue (opcional) mostrando servidores, contenedores Docker, dominio, etc.}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{images/diagrama_despliegue.png}
-    \caption{Diagrama de despliegue del sistema.}
-    \label{fig:despliegue}
-\end{figure}

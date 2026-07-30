@@ -1,7 +1,5 @@
 \section{Patrones de Diseño Aplicados}
 
-\textcolor{red}{--- INSTRUCCIONES: Listar y explicar los patrones de diseño utilizados explícitamente en el sistema. ---}
-
 \begin{longtable}{|p{3cm}|p{4.5cm}|p{6cm}|}
 \hline
 \textbf{Patrón} & \textbf{Categoría} & \textbf{Aplicación en el sistema} \\
@@ -29,11 +27,12 @@ Strategy & Comportamental & Permite seleccionar algoritmos de notificación (pus
 
 \subsection{Justificación de la Arquitectura Hexagonal}
 
-\textcolor{red}{Explicar brevemente por qué se eligió este patrón y cómo beneficia al proyecto:}
-
 \begin{itemize}
-    \item \textbf{Independencia del framework:} La lógica de negocio no depende de NestJS ni de ninguna librería externa.
-    \item \textbf{Testeabilidad:} Los casos de uso pueden probarse sin necesidad de base de datos ni servicios externos, simulando los puertos.
-    \item \textbf{Mantenibilidad:} Los cambios en la infraestructura (cambiar de base de datos, agregar un nuevo proveedor de notificaciones, etc.) no afectan el dominio.
-    \item \textbf{Evolución:} Permite incorporar nuevos módulos (IA predictiva, integración con balanzas, etc.) sin reescribir la lógica existente.
+    \item \textbf{Independencia del framework:} la lógica de negocio, contenida en los casos de uso de la capa \texttt{application/} de cada módulo, no importa ninguna dependencia de NestJS. Los controladores y los repositorios actúan como adaptadores que implementan las interfaces definidas en \texttt{domain/}, de modo que el dominio permanece ajeno a los detalles del framework que lo expone.
+
+    \item \textbf{Testeabilidad:} los casos de uso reciben los puertos como dependencias inyectadas, lo que permite sustituirlos por implementaciones simuladas durante las pruebas. Los archivos \texttt{backend/src/modules/*/application/*.service.ts} y sus correspondientes pruebas unitarias verifican la lógica de negocio sin necesidad de levantar una base de datos real ni servicios externos.
+
+    \item \textbf{Mantenibilidad:} un cambio en la fuente de datos de los reportes, por ejemplo migrar de PostgreSQL a MongoDB, solo exige implementar un nuevo adaptador que satisfaga la interfaz \texttt{IReportRepository}, sin modificar el dominio ni los casos de uso que la consumen.
+
+    \item \textbf{Evolución:} nuevas capacidades, como un módulo de inteligencia artificial predictiva para la planificación de rutas o la integración con balanzas para el pesaje de residuos, pueden incorporarse como módulos adicionales de NestJS sin afectar los módulos existentes, siempre que se comuniquen a través de los puertos definidos.
 \end{itemize}
