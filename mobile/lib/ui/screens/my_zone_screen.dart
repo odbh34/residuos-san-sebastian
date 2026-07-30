@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../../domain/entities/user.dart';
 import '../../domain/entities/zone.dart';
 import '../../domain/entities/route.dart';
 import '../../infrastructure/service_locator.dart';
 import '../shared/app_colors.dart';
 import '../shared/status_badge.dart';
+import '../widgets/app_drawer.dart';
 
 class MyZoneScreen extends StatefulWidget {
   const MyZoneScreen({super.key});
@@ -15,6 +17,7 @@ class MyZoneScreen extends StatefulWidget {
 }
 
 class _MyZoneScreenState extends State<MyZoneScreen> {
+  User? _user;
   Zone? _zone;
   RouteEntity? _todayRoute;
   bool _loading = true;
@@ -42,6 +45,7 @@ class _MyZoneScreenState extends State<MyZoneScreen> {
         zoneId = args;
       } else {
         final user = await ServiceLocator.getSavedUser();
+        _user = user;
         if (user?.zone != null) {
           final zones = await ServiceLocator.getZones();
           final zoneNum = int.tryParse(
@@ -110,6 +114,7 @@ class _MyZoneScreenState extends State<MyZoneScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.fondoPantalla,
+      drawer: _user != null ? AppDrawer(user: _user, currentRoute: '/my-zone') : null,
       appBar: AppBar(
         backgroundColor: AppColors.verdePrimario,
         foregroundColor: Colors.white,

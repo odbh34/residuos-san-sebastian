@@ -39,20 +39,6 @@ export function MapPage() {
       const routeData = await fetchRoutes();
       setRoutes(routeData);
 
-      if (traceRouteId) {
-        const route = routeData.find((r) => r.id === traceRouteId);
-        if (route) setTraceRouteName(route.name);
-        try {
-          const res = await axiosClient.get<{ latitude: number; longitude: number }[]>(
-            `/vehicle-locations/${traceRouteId}`,
-          );
-          const trace = res.data.map((loc) => [loc.latitude, loc.longitude] as [number, number]);
-          setVehicleTrace(trace);
-        } catch {
-          setVehicleTrace([]);
-        }
-      }
-
       const stopsEntries = await Promise.all(
         routeData.map(async (r) => {
           try {
@@ -64,14 +50,43 @@ export function MapPage() {
         }),
       );
       setRouteStops(Object.fromEntries(stopsEntries));
+
+      if (traceRouteId) {
+        const route = routeData.find((r) => r.id === traceRouteId);
+        if (route) {
+          setSelected(route);
+          setTraceRouteName(route.name);
+          try {
+            const res = await axiosClient.get<{ latitude: number; longitude: number }[]>(
+              `/vehicle-locations/${traceRouteId}`,
+            );
+            setVehicleTrace(res.data.map((loc) => [loc.latitude, loc.longitude] as [number, number]));
+          } catch {
+            setVehicleTrace([]);
+          }
+        }
+      }
+
       setLoading(false);
     };
     void load();
   }, [traceRouteId]);
 
   const handleRouteClick = useCallback((route: Route) => {
-    setSelected((prev) => (prev?.id === route.id ? null : route));
-  }, []);
+    if (selected?.id === route.id) {
+      setSelected(null);
+      setVehicleTrace([]);
+      setTraceRouteName(null);
+    } else {
+      setSelected(route);
+      setTraceRouteName(route.name);
+      axiosClient.get<{ latitude: number; longitude: number }[]>(
+        `/vehicle-locations/${route.id}`,
+      ).then((res) => {
+        setVehicleTrace(res.data.map((loc) => [loc.latitude, loc.longitude] as [number, number]));
+      }).catch(() => setVehicleTrace([]));
+    }
+  }, [selected]);
 
   const routesWithStops = routes.filter((r) => (routeStops[r.id]?.length ?? 0) >= 2);
 
@@ -110,7 +125,7 @@ export function MapPage() {
           {loading ? (
             <div className="map-loading">Cargando mapa...</div>
           ) : (
-            <RoutesMap routes={routesWithStops} routeStops={routeStops} onRouteClick={handleRouteClick} vehicleTrace={vehicleTrace.length >= 2 ? vehicleTrace : undefined} />
+            <RoutesMap routes={routesWithStops} routeStops={routeStops} onRouteClick={handleRouteClick} vehicleTrace={vehicleTrace.length >= 2 ? vehicleTrace : undefined} selectedRouteId={selected?.id} />
           )}
         </div>
 

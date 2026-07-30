@@ -12,6 +12,8 @@ import { AuditLog } from './modules/audit/domain/audit-log.entity';
 import { Report } from './modules/reports/domain/report.entity';
 import { ReportStatusLog } from './modules/reports/domain/report-status-log.entity';
 import { VehicleLocation } from './modules/vehicle-locations/domain/vehicle-location.entity';
+import { FcmToken } from './modules/notifications/domain/fcm-token.entity';
+import { NotificationPreference } from './modules/notifications/domain/notification-preference.entity';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ZonesModule } from './modules/zones/zones.module';
@@ -46,6 +48,8 @@ import { VehicleLocationsModule } from './modules/vehicle-locations/vehicle-loca
           Report,
           ReportStatusLog,
           VehicleLocation,
+          FcmToken,
+          NotificationPreference,
         ],
         synchronize: false,
       }),

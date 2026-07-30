@@ -77,7 +77,13 @@ export function DashboardPage() {
   const currentZones = routesPerZone.slice(zonePage * ZONES_PER_PAGE, (zonePage + 1) * ZONES_PER_PAGE);
 
   const upcomingRoutes = useMemo(() => {
-    return routes.filter((r) => r.status !== 'completed').slice(0, 4);
+    return routes
+      .filter((r) => r.status !== 'completed')
+      .sort((a, b) => {
+        if (a.scheduledDate !== b.scheduledDate) return a.scheduledDate.localeCompare(b.scheduledDate);
+        return a.scheduledTime.localeCompare(b.scheduledTime);
+      })
+      .slice(0, 4);
   }, [routes]);
 
   if (loading) {

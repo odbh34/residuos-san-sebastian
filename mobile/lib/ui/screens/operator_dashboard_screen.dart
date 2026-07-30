@@ -6,6 +6,7 @@ import '../../domain/entities/zone.dart';
 import '../../infrastructure/auth/token_storage.dart';
 import '../../infrastructure/http/api_client.dart';
 import '../../infrastructure/service_locator.dart';
+import '../../main.dart';
 import '../shared/app_colors.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/notification_bell.dart';
@@ -29,6 +30,7 @@ class _OperatorDashboardScreenState extends State<OperatorDashboardScreen>
   bool _loading = true;
   String? _error;
   bool _wsInitialized = false;
+  DateTime? _lastBackPress;
 
   late AnimationController _shimmerCtrl;
   late Animation<double> _shimmerAnim;
@@ -158,6 +160,40 @@ class _OperatorDashboardScreenState extends State<OperatorDashboardScreen>
       return '$h:$m';
     } catch (_) {
       return iso;
+    }
+  }
+
+  Future<void> _handleBackPress(BuildContext context) async {
+    final now = DateTime.now();
+    if (_lastBackPress != null && now.difference(_lastBackPress!).inSeconds < 2) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Cerrar Sesión'),
+          content: const Text('¿Estás seguro que deseas cerrar sesión?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Confirmar', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true && context.mounted) {
+        await fcmService?.unsubscribeFromZoneTopic(_user?.zone);
+        await ServiceLocator.logout();
+        if (context.mounted) {
+          Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false);
+        }
+      }
+      _lastBackPress = null;
+    } else {
+      _lastBackPress = now;
     }
   }
 
@@ -818,23 +854,30 @@ class _OperatorDashboardScreenState extends State<OperatorDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.fondoPantalla,
-      appBar: AppBar(
-        backgroundColor: AppColors.verdePrimario,
-        foregroundColor: Colors.white,
-        title: const Text('Mi Jornada'),
-        actions: [
-          NotificationBell(
-            wsService: ServiceLocator.wsService,
-            userId: _user?.id ?? '',
-          ),
-        ],
-      ),
-      drawer: AppDrawer(user: _user, currentRoute: '/operator-dashboard'),
-      body: NotificationOverlay(
-        wsService: ServiceLocator.wsService,
-        child: _buildContent(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBackPress(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.fondoPantalla,
+        appBar: AppBar(
+          backgroundColor: AppColors.verdePrimario,
+          foregroundColor: Colors.white,
+          title: const Text('Mi Jornada'),
+          actions: [
+            NotificationBell(
+              wsService: ServiceLocator.wsService,
+              userId: _user?.id ?? '',
+            ),
+          ],
+        ),
+        drawer: AppDrawer(user: _user, currentRoute: '/operator-dashboard'),
+        body: NotificationOverlay(
+          wsService: ServiceLocator.wsService,
+          child: _buildContent(),
+        ),
       ),
     );
   }

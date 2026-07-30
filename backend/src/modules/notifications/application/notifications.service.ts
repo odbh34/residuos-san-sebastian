@@ -6,6 +6,7 @@ import {
 } from '../domain/notification.repository.interface';
 import { Notification, NotificationType } from '../domain/notification.entity';
 import { NotificationsGateway } from '../infrastructure/notifications.gateway';
+import { FcmService } from './fcm.service';
 
 @Injectable()
 export class NotificationsService {
@@ -15,6 +16,7 @@ export class NotificationsService {
     @Inject(NOTIFICATION_REPOSITORY)
     private readonly notificationRepository: INotificationRepository,
     private readonly gateway: NotificationsGateway,
+    private readonly fcmService: FcmService,
   ) {}
 
   findAllByUserId(userId: string): Promise<Notification[]> {
@@ -227,5 +229,85 @@ export class NotificationsService {
     this.logger.log(
       `Notificación de cambio de estado enviada al ciudadano ${payload.citizenId} para el reporte ${payload.reportId}`,
     );
+  }
+
+  @OnEvent('zone.schedule.changed')
+  async handleZoneScheduleChanged(payload: {
+    zoneId: string;
+    zoneNumber: number;
+    zoneName: string;
+    collectionDays: string;
+    collectionTime: string;
+    shift: string;
+  }) {
+    const topic = `zona_${payload.zoneNumber}_schedule`;
+    const daysLabel = payload.collectionDays === 'LUN_WED_FRI' ? 'Lunes, Miércoles, Viernes'
+      : payload.collectionDays === 'TUE_THU_SAT' ? 'Martes, Jueves, Sábado'
+      : payload.collectionDays;
+
+    const shiftLabel = payload.shift === 'morning' ? 'Mañana'
+      : payload.shift === 'afternoon' ? 'Tarde'
+      : payload.shift;
+
+    await this.fcmService.sendToTopic(topic, {
+      title: 'Cambio de horario en tu zona',
+      body: `La zona ${payload.zoneName} ahora recolecta los ${daysLabel} en el turno ${shiftLabel} a las ${payload.collectionTime}`,
+      data: {
+        type: 'schedule_changed',
+        zoneId: payload.zoneId,
+        collectionDays: payload.collectionDays,
+        collectionTime: payload.collectionTime,
+        shift: payload.shift,
+      },
+    });
+
+    this.logger.log(
+      `Notificación de cambio de horario enviada al topic ${topic} para zona ${payload.zoneId}`,
+    );
+  }
+
+  @OnEvent('route.schedule.changed')
+  async handleRouteScheduleChanged(payload: {
+    routeId: string;
+    routeName: string;
+    zoneId: string;
+    zoneNumber: number;
+    zoneName: string;
+    newTime: string;
+    newDate: string;
+    oldTime: string;
+    oldDate: string;
+    operatorId: string | null;
+  }) {
+    const topic = `zona_${payload.zoneNumber}_schedule`;
+
+    await this.fcmService.sendToTopic(topic, {
+      title: 'Cambio de horario en tu ruta',
+      body: `La ruta "${payload.routeName}" de tu zona ha cambiado su horario. Ahora pasará a las ${payload.newTime} (antes era ${payload.oldTime})`,
+      data: {
+        type: 'schedule_changed',
+        routeId: payload.routeId,
+        zoneId: payload.zoneId,
+        newTime: payload.newTime,
+        oldTime: payload.oldTime,
+      },
+    });
+
+    this.logger.log(
+      `Notificación de cambio de horario de ruta enviada al topic ${topic} para ruta ${payload.routeId}`,
+    );
+
+    if (payload.operatorId) {
+      const timeLabel = payload.newDate
+        ? `${payload.newDate} ${payload.newTime}`
+        : payload.newTime;
+      await this.createAndSend({
+        userId: payload.operatorId,
+        title: 'Ruta reprogramada',
+        body: `La ruta "${payload.routeName}" ha sido reprogramada para ${timeLabel}`,
+        type: NotificationType.SCHEDULE_CHANGED,
+        relatedId: payload.routeId,
+      });
+    }
   }
 }

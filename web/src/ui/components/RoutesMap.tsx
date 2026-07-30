@@ -26,9 +26,14 @@ interface RoutesMapProps {
   routeStops: Record<string, RouteStop[]>;
   onRouteClick?: (route: Route) => void;
   vehicleTrace?: [number, number][];
+  selectedRouteId?: string;
 }
 
-export function RoutesMap({ routes, routeStops, onRouteClick, vehicleTrace }: RoutesMapProps) {
+export function RoutesMap({ routes, routeStops, onRouteClick, vehicleTrace, selectedRouteId }: RoutesMapProps) {
+  const displayRoutes = selectedRouteId
+    ? routes.filter((r) => r.id === selectedRouteId)
+    : routes;
+
   return (
     <MapContainer center={CENTER} zoom={13} style={{ height: '100%', width: '100%' }}>
       <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
@@ -37,27 +42,19 @@ export function RoutesMap({ routes, routeStops, onRouteClick, vehicleTrace }: Ro
         <Polyline
           positions={vehicleTrace}
           color="#3b82f6"
-          weight={3}
+          weight={6}
           opacity={0.7}
         />
       )}
 
-      {routes.map((route, i) => {
+      {displayRoutes.map((route, i) => {
         const stops = routeStops[route.id] ?? [];
-        if (stops.length < 2) return null;
+        if (stops.length === 0) return null;
 
         const color = ROUTE_COLORS[i % ROUTE_COLORS.length];
-        const positions: [number, number][] = stops.map((s) => [s.latitude, s.longitude]);
 
         return (
           <Fragment key={route.id}>
-            <Polyline
-              positions={positions}
-              color={color}
-              weight={4}
-              opacity={0.85}
-              eventHandlers={onRouteClick ? { click: () => onRouteClick(route) } : {}}
-            />
             {stops.map((stop) => (
               <Marker
                 key={stop.id}

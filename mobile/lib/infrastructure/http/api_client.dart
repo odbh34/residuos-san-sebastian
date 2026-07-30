@@ -31,6 +31,19 @@ class ApiClient {
     return _handleResponse(res);
   }
 
+  Future<dynamic> put(
+    String path,
+    Map<String, dynamic> body, {
+    String? token,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl$path'),
+      headers: _headers(token),
+      body: jsonEncode(body),
+    );
+    return _handleResponse(res);
+  }
+
   Future<dynamic> patch(
     String path, {
     String? token,

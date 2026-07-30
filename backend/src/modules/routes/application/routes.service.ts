@@ -5,6 +5,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ROUTE_REPOSITORY } from '../domain/route.repository.interface';
 import type {
@@ -20,6 +22,7 @@ import {
   INotificationRepository,
 } from '../../notifications/domain/notification.repository.interface';
 import { NotificationType } from '../../notifications/domain/notification.entity';
+import { Zone } from '../../zones/domain/zone.entity';
 import { AuditService } from '../../audit/application/audit.service';
 
 @Injectable()
@@ -32,6 +35,8 @@ export class RoutesService {
     private readonly usersService: UsersService,
     private readonly eventEmitter: EventEmitter2,
     private readonly auditService: AuditService,
+    @InjectRepository(Zone)
+    private readonly zoneRepo: Repository<Zone>,
   ) {}
 
   findAll(filters?: RouteFilters): Promise<Route[]> {
@@ -60,9 +65,34 @@ export class RoutesService {
   async update(id: string, dto: UpdateRouteDto): Promise<Route> {
     const route = await this.routeRepository.findById(id);
     if (!route) throw new NotFoundException('Ruta no encontrada');
+
+    const scheduleChanged =
+      (dto.scheduledTime !== undefined && dto.scheduledTime !== route.scheduledTime) ||
+      (dto.scheduledDate !== undefined && dto.scheduledDate !== route.scheduledDate);
+
+    const oldTime = route.scheduledTime;
+    const oldDate = route.scheduledDate;
     const prevOperatorId = route.operatorId;
     Object.assign(route, dto);
     const saved = await this.routeRepository.save(route);
+
+    if (scheduleChanged && route.zoneId) {
+      const zone = await this.zoneRepo.findOneBy({ id: route.zoneId });
+      if (zone) {
+        this.eventEmitter.emit('route.schedule.changed', {
+          routeId: saved.id,
+          routeName: saved.name,
+          zoneId: zone.id,
+          zoneNumber: zone.number,
+          zoneName: zone.name,
+          newTime: saved.scheduledTime,
+          newDate: saved.scheduledDate,
+          oldTime,
+          oldDate,
+          operatorId: saved.operatorId,
+        });
+      }
+    }
 
     if (saved.operatorId && saved.operatorId !== prevOperatorId) {
       this.eventEmitter.emit('route.created', {
@@ -131,7 +161,9 @@ export class RoutesService {
   }
 
   async findMyRoutesToday(operatorId: string, date?: string): Promise<Route[]> {
-    const targetDate = date ?? new Date().toISOString().substring(0, 10);
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const targetDate = date ?? localDate;
     return this.routeRepository.findByOperatorAndDateAll(
       operatorId,
       targetDate,
@@ -143,11 +175,13 @@ export class RoutesService {
   }
 
   async findMyUpcoming(operatorId: string): Promise<Route[]> {
-    const today = new Date();
-    const fromDate = today.toISOString().substring(0, 10);
-    const toDate = new Date(today);
+    const now = new Date();
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const fromDate = fmt(now);
+    const toDate = new Date(now);
     toDate.setDate(toDate.getDate() + 7);
-    const toStr = toDate.toISOString().substring(0, 10);
+    const toStr = fmt(toDate);
     return this.routeRepository.findUpcomingByOperator(
       operatorId,
       fromDate,

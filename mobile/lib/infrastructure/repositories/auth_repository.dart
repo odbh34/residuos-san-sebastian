@@ -59,6 +59,7 @@ class AuthRepository implements IAuthRepository {
       'email': email,
       'password': password,
       if (zone != null) 'zone': zone,
+      if (dni != null) 'dni': dni,
       'role': 'citizen',
     });
     final response = LoginResponse.fromJson(data as Map<String, dynamic>);

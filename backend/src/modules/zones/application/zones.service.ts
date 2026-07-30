@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ZONE_REPOSITORY } from '../domain/zone.repository.interface';
 import type { IZoneRepository } from '../domain/zone.repository.interface';
 import { ROUTE_REPOSITORY } from '../../routes/domain/route.repository.interface';
@@ -22,6 +23,7 @@ export class ZonesService {
     @Inject(ROUTE_REPOSITORY)
     private readonly routeRepository: IRouteRepository,
     private readonly auditService: AuditService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /** Devuelve todas las zonas ordenadas por número. */
@@ -161,6 +163,17 @@ export class ZonesService {
         action: 'UPDATE',
         changes: changedFields,
         changedBy,
+      });
+    }
+
+    if (scheduleChanged) {
+      this.eventEmitter.emit('zone.schedule.changed', {
+        zoneId: id,
+        zoneNumber: updated.number,
+        zoneName: updated.name,
+        collectionDays: updated.collectionDays,
+        collectionTime: updated.collectionTime,
+        shift: updated.shift,
       });
     }
 

@@ -11,6 +11,8 @@ export enum NotificationType {
   ROUTE_COMPLETED = 'route_completed',
   ROUTE_UNASSIGNED = 'route_unassigned',
   REPORT_STATUS_CHANGED = 'report_status_changed',
+  VEHICLE_APPROACHING = 'vehicle_approaching',
+  SCHEDULE_CHANGED = 'schedule_changed',
 }
 
 @Entity('notifications')

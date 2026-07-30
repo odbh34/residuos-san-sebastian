@@ -132,14 +132,25 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
   }
 
   RouteEntity? _selectRoute(List<RouteEntity> routes) {
+    final now = DateTime.now();
+    final todayStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
+    final todayRoutes = routes.where((r) => r.scheduledDate == todayStr).toList();
+
     final activeRoutes =
-        routes.where((route) => route.status == RouteStatus.inProgress).toList();
+        todayRoutes.where((r) => r.status == RouteStatus.inProgress).toList();
     if (activeRoutes.isNotEmpty) return activeRoutes.first;
 
     final pendingRoutes =
-        routes.where((route) => route.status == RouteStatus.pending).toList()
+        todayRoutes.where((r) => r.status == RouteStatus.pending).toList()
           ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
-    return pendingRoutes.isNotEmpty ? pendingRoutes.first : null;
+    if (pendingRoutes.isNotEmpty) return pendingRoutes.first;
+
+    final anyPending =
+        routes.where((r) => r.status == RouteStatus.pending).toList()
+          ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+    return anyPending.isNotEmpty ? anyPending.first : null;
   }
 
   Future<void> _refreshRouteStatus() async {

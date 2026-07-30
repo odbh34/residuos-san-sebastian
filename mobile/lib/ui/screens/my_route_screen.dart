@@ -4,6 +4,7 @@ import '../../domain/entities/user.dart';
 import '../../infrastructure/service_locator.dart';
 import '../../infrastructure/http/api_client.dart';
 import '../../infrastructure/auth/token_storage.dart';
+import '../../main.dart';
 import '../shared/app_colors.dart';
 import '../shared/date_filter.dart';
 import '../shared/route_card.dart';
@@ -28,6 +29,7 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
   User? _user;
   bool _wsInitialized = false;
   DateFilter _selectedFilter = DateFilter.today;
+
 
   @override
   void initState() {
@@ -77,10 +79,31 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
   }
 
   Future<void> _logout() async {
-    ServiceLocator.wsService.disconnect();
-    _wsInitialized = false;
-    await ServiceLocator.logout();
-    if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Cerrar Sesión'),
+        content: const Text('¿Estás seguro que deseas cerrar sesión?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmar', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      ServiceLocator.wsService.disconnect();
+      _wsInitialized = false;
+      await fcmService?.unsubscribeFromZoneTopic(_user?.zone);
+      await ServiceLocator.logout();
+      if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false);
+    }
   }
 
   List<RouteEntity> get _filteredRoutes =>
@@ -109,18 +132,22 @@ class _MyRouteScreenState extends State<MyRouteScreen> {
           children: [
             const Icon(Icons.local_shipping_outlined, color: Colors.white, size: 24),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Gestión de Rutas',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-                Text(
-                  (_user?.name ?? '').isEmpty ? 'Operador' : _user!.name,
-                  style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.7)),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Gestión de Rutas',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    (_user?.name ?? '').isEmpty ? 'Operador' : _user!.name,
+                    style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.7)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/user.dart';
 import '../../infrastructure/service_locator.dart';
+import '../../main.dart';
 import '../shared/app_colors.dart';
 
 /// Menú lateral (drawer) reutilizable para todas las pantallas autenticadas.
@@ -9,6 +10,7 @@ import '../shared/app_colors.dart';
 /// - Dashboard
 /// - Horarios de Rutas
 /// - Mi Perfil
+/// - Notificaciones
 /// - Historial
 /// - Cerrar Sesión
 ///
@@ -30,13 +32,15 @@ class AppDrawer extends StatelessWidget {
         return 1;
       case '/':
         return 2;
-      case '/profile':
+      case '/notification-settings':
         return 3;
+      case '/profile':
+        return 4;
       case '/historial':
       case '/my-route':
-        return 4;
-      case '/zone-detail':
         return 5;
+      case '/zone-detail':
+        return 6;
       default:
         return 0;
     }
@@ -63,6 +67,7 @@ class AppDrawer extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
+      await fcmService?.unsubscribeFromZoneTopic(user?.zone);
       await ServiceLocator.logout();
       if (context.mounted) {
         Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false);
@@ -105,46 +110,55 @@ class AppDrawer extends StatelessWidget {
             },
           ),
           if (!_isOperator)
-            ListTile(
-              leading: const Icon(Icons.person_pin_circle_outlined),
-              title: const Text('Mi Zona'),
-              selected: _selectedIndex == 1,
-              onTap: () {
-                Navigator.pushReplacementNamed(context, '/my-zone');
-              },
-            ),
+          ListTile(
+            leading: const Icon(Icons.person_pin_circle_outlined),
+            title: const Text('Mi Zona'),
+            selected: _selectedIndex == 1,
+            onTap: () {
+              Navigator.pushNamed(context, '/my-zone');
+            },
+          ),
           if (!_isOperator)
             ListTile(
               leading: const Icon(Icons.route_outlined),
               title: const Text('Horarios de Rutas'),
               selected: _selectedIndex == 2,
               onTap: () {
-                Navigator.pushReplacementNamed(context, '/');
+                Navigator.pushNamed(context, '/');
               },
             ),
           if (!_isOperator)
             ListTile(
               leading: const Icon(Icons.map_outlined),
               title: const Text('Seguimiento en Tiempo Real'),
-              selected: _selectedIndex == 5,
+              selected: _selectedIndex == 6,
               onTap: () {
-                Navigator.pushReplacementNamed(context, '/zone-detail');
+                Navigator.pushNamed(context, '/zone-detail');
+              },
+            ),
+          if (!_isOperator)
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: const Text('Notificaciones'),
+              selected: _selectedIndex == 3,
+              onTap: () {
+                Navigator.pushNamed(context, '/notification-settings');
               },
             ),
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Mi Perfil'),
-            selected: _selectedIndex == 3,
+            selected: _selectedIndex == 4,
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/profile');
+              Navigator.pushNamed(context, '/profile');
             },
           ),
           ListTile(
             leading: Icon(_isOperator ? Icons.local_shipping_outlined : Icons.history),
             title: Text(_isOperator ? 'Mis Rutas' : 'Historial'),
-            selected: _selectedIndex == 4,
+            selected: _selectedIndex == 5,
             onTap: () {
-              Navigator.pushReplacementNamed(
+              Navigator.pushNamed(
                 context,
                 _isOperator ? '/my-route' : '/historial',
               );

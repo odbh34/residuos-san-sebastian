@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/user.dart';
 import '../../infrastructure/service_locator.dart';
+import '../../main.dart';
 import '../shared/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -42,6 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
       final response = await ServiceLocator.login(email, password);
 
       if (mounted) {
+        await fcmService?.registerAfterLogin();
+        if (response.user.role != UserRole.operator) {
+          await fcmService?.subscribeToZoneTopic(response.user.zone);
+        }
         if (response.user.role == UserRole.operator) {
           Navigator.pushReplacementNamed(context, '/operator-dashboard');
         } else {

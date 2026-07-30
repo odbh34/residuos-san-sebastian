@@ -31,3 +31,7 @@ build/
 
 # Diagramas de sprint
 Sprint_*.plantUML
+
+# Firebase credentials
+firebase-service-account.json
+google-services.json

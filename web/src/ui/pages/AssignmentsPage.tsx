@@ -73,13 +73,14 @@ export function AssignmentsPage() {
         fetchZones(),
         axiosClient.get<User[]>("/users"),
       ]);
-      // Mostrar solo pendientes (no vencidas) y en progreso
-      const today = new Date().toISOString().substring(0, 10);
+      // Mostrar solo pendientes no vencidas y en progreso
+      const now = new Date();
       setRoutes(
         routeData.filter(
           (r) =>
             r.status === "in_progress" ||
-            (r.status === "pending" && r.scheduledDate >= today),
+            (r.status === "pending" &&
+              new Date(r.scheduledDate + "T" + r.scheduledTime) > now),
         ),
       );
       setZones(zoneData);
@@ -115,11 +116,13 @@ export function AssignmentsPage() {
 
   // Filtrar por zona, fecha y no mostrar pendientes vencidas
   const filteredRoutes = useMemo(() => {
-    const today = new Date().toISOString().substring(0, 10);
+    const now = new Date();
     return routes.filter((route) => {
       const matchesZone = zoneFilter === "all" || route.zoneId === zoneFilter;
       const matchesDate = !dateFilter || route.scheduledDate === dateFilter;
-      const notExpired = route.status !== "pending" || route.scheduledDate >= today;
+      const notExpired =
+        route.status !== "pending" ||
+        new Date(route.scheduledDate + "T" + route.scheduledTime) > now;
       return matchesZone && matchesDate && notExpired;
     });
   }, [routes, zoneFilter, dateFilter]);
