@@ -24,12 +24,11 @@ const stopIcon = (order: number, color: string) =>
 interface RoutesMapProps {
   routes: Route[];
   routeStops: Record<string, RouteStop[]>;
-  onRouteClick?: (route: Route) => void;
   vehicleTrace?: [number, number][];
   selectedRouteId?: string;
 }
 
-export function RoutesMap({ routes, routeStops, onRouteClick, vehicleTrace, selectedRouteId }: RoutesMapProps) {
+export function RoutesMap({ routes, routeStops, vehicleTrace, selectedRouteId }: RoutesMapProps) {
   const displayRoutes = selectedRouteId
     ? routes.filter((r) => r.id === selectedRouteId)
     : routes;

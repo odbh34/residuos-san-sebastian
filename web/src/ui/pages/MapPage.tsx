@@ -125,7 +125,7 @@ export function MapPage() {
           {loading ? (
             <div className="map-loading">Cargando mapa...</div>
           ) : (
-            <RoutesMap routes={routesWithStops} routeStops={routeStops} onRouteClick={handleRouteClick} vehicleTrace={vehicleTrace.length >= 2 ? vehicleTrace : undefined} selectedRouteId={selected?.id} />
+            <RoutesMap routes={routesWithStops} routeStops={routeStops} vehicleTrace={vehicleTrace.length >= 2 ? vehicleTrace : undefined} selectedRouteId={selected?.id} />
           )}
         </div>
 
