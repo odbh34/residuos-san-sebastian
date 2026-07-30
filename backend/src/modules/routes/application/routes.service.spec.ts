@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { RoutesService } from './routes.service';
 import { ROUTE_REPOSITORY } from '../domain/route.repository.interface';
@@ -12,6 +13,7 @@ import { Route, RouteStatus } from '../domain/route.entity';
 import { UsersService } from '../../users/application/users.service';
 import { NOTIFICATION_REPOSITORY } from '../../notifications/domain/notification.repository.interface';
 import type { INotificationRepository } from '../../notifications/domain/notification.repository.interface';
+import { Zone } from '../../zones/domain/zone.entity';
 import { AuditService } from '../../audit/application/audit.service';
 
 const mockRoute = (overrides: Partial<Route> = {}): Route => ({
@@ -79,6 +81,10 @@ describe('RoutesService', () => {
           useValue: {
             log: jest.fn(),
           },
+        },
+        {
+          provide: getRepositoryToken(Zone),
+          useValue: { findOne: jest.fn(), find: jest.fn() },
         },
       ],
     }).compile();
@@ -293,7 +299,8 @@ describe('RoutesService', () => {
 
       const result = await service.findMyRoutesToday('operator-uuid');
 
-      const today = new Date().toISOString().substring(0, 10);
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       expect(routeRepository.findByOperatorAndDateAll).toHaveBeenCalledWith(
         'operator-uuid',
         today,
@@ -386,10 +393,12 @@ describe('RoutesService', () => {
       ];
       routeRepository.findUpcomingByOperator.mockResolvedValue(upcoming);
 
-      const today = new Date().toISOString().substring(0, 10);
+      const fmt = (d: Date) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const today = fmt(new Date());
       const future = new Date();
       future.setDate(future.getDate() + 7);
-      const toStr = future.toISOString().substring(0, 10);
+      const toStr = fmt(future);
 
       const result = await service.findMyUpcoming('operator-uuid');
 

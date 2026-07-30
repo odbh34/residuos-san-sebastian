@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ZonesService } from './zones.service';
 import { ZONE_REPOSITORY } from '../domain/zone.repository.interface';
 import type { IZoneRepository } from '../domain/zone.repository.interface';
@@ -82,6 +83,10 @@ describe('ZonesService', () => {
           useValue: {
             log: jest.fn(),
           },
+        },
+        {
+          provide: EventEmitter2,
+          useValue: { emit: jest.fn() },
         },
       ],
     }).compile();
