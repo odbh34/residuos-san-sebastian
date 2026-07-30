@@ -60,7 +60,7 @@ export function HomePage() {
           <img src={qrImage} alt="QR Descargar App" className="home-hero-qr" />
           <div className="home-hero-download-text">
             <p className="home-hero-download-label">Descarga nuestra app</p>
-            <a href="#" className="home-hero-btn">
+            <a href="https://drive.google.com/file/d/1VPimg1o85BDPtu5FpQOBDO25xjh5yN2m/view?usp=drive_link" className="home-hero-btn">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <path d="M10.5 18.75a.75.75 0 0 0 0 1.5h3a.75.75 0 0 0 0-1.5h-3Z" />
                 <path fillRule="evenodd" d="M10.5 2.25a5.25 5.25 0 0 0-5.25 5.25v9a5.25 5.25 0 0 0 5.25 5.25h3a5.25 5.25 0 0 0 5.25-5.25v-9a5.25 5.25 0 0 0-5.25-5.25h-3Zm3.75 11.5a.75.75 0 0 1-.75.75h-6a.75.75 0 0 1 0-1.5h6a.75.75 0 0 1 .75.75Z" />
