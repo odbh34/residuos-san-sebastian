@@ -1,35 +1,60 @@
-\section{Capturas de Herramientas de Seguimiento Scrum}
-
-\textcolor{red}{--- INSTRUCCIONES: Incluir capturas de pantalla de las herramientas utilizadas para el seguimiento del proyecto (Trello, GitHub Projects, Jira, etc.). ---}
+\section{Capturas de Seguimiento Scrum}
 
 \subsection{Tablero Trello / Kanban}
 
-\textcolor{red}{Insertar captura del tablero Kanban mostrando las columnas: Backlog, To Do, In Progress, In Review, Done. Incluir una breve descripción del estado del sprint al momento de la captura.}
+El equipo utilizó Trello como tablero Kanban para la gestión visual del sprint, con las columnas: Backlog, To Do, In Progress, In Review y Done. Cada historia de usuario se representó como una tarjeta con su prioridad, criterios de aceptación y responsable asignado. Se aplicaron límites de trabajo en progreso (WIP) de máximo 2 tareas simultáneas por integrante.
+
+La Figura~\ref{fig:trello} muestra el estado del tablero durante el Sprint 2, donde se gestionaron las historias HU-11 a HU-14 correspondientes al panel de gestión de usuarios, dashboard administrativo y asignación de operadores.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/captura-trello-sprint3.png}
-    \caption{Tablero Trello del Sprint 3.}
+    \includegraphics[width=0.9\textwidth]{images/capitulo7/captura-trello-sprint2.png}
+    \caption{Tablero Trello del Sprint 2.}
     \label{fig:trello}
 \end{figure}
 
 \subsection{GitHub Actions (CI/CD)}
 
-\textcolor{red}{Insertar captura del pipeline de GitHub Actions mostrando la ejecución de pruebas y despliegue.}
+El repositorio cuenta con un pipeline de integración continua definido en \path{.github/workflows/ci.yml}, que se ejecuta automáticamente ante cada push a la rama \texttt{main}. El workflow consta de tres pasos: configuración de Node.js, instalación de dependencias con \texttt{npm ci} y ejecución de la suite de pruebas unitarias con Jest.
+
+La Figura~\ref{fig:github-actions} muestra el historial de ejecuciones del pipeline sobre la rama \texttt{main}, evidenciando la integración continua exitosa a lo largo del desarrollo del proyecto.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/captura-github-actions.png}
-    \caption{Pipeline de integración continua en GitHub Actions.}
+    \includegraphics[width=0.9\textwidth]{images/capitulo7/captura-github-actions.png}
+    \caption{Historial de ejecuciones del pipeline en GitHub Actions.}
     \label{fig:github-actions}
 \end{figure}
 
 \subsection{Otras Herramientas}
 
-\textcolor{red}{Si se usaron otras herramientas (Figma, Notion, Discord, etc.), incluir capturas relevantes:}
+Además de Trello y GitHub Actions, el equipo empleó las siguientes herramientas de apoyo durante el desarrollo del proyecto:
 
 \begin{itemize}
-    \item \textbf{Figma:} \textcolor{red}{Prototipos de alta fidelidad de las interfaces. [Insertar captura]}
-    \item \textbf{Notion:} \textcolor{red}{Documentación del proyecto, actas de reuniones. [Insertar captura]}
-    \item \textbf{Discord:} \textcolor{red}{Canal de Daily Scrums con los mensajes de cada integrante. [Insertar captura]}
+    \item \textbf{Discord:} Canal principal de comunicación asíncrona del equipo. Se utilizó para los Daily Scrums escritos, donde cada integrante publicaba diariamente sus avances, planes e impedimentos. La Figura~\ref{fig:discord} muestra un registro de estas reuniones diarias. Este canal fue particularmente relevante durante el Sprint 3, cuando 5 de 9 dailys planificadas se cancelaron por motivos académicos e institucionales, y la comunicación asíncrona por Discord (junto con Notion) actuó como respaldo para mantener la trazabilidad del progreso del equipo.
+
+    \item \textbf{Notion:} Repositorio central de documentación del proyecto. Almacena las actas de reuniones, acuerdos técnicos, retrospectivas y decisiones de arquitectura. La Figura~\ref{fig:notion} muestra la página principal del proyecto con la estructura de documentación mantenida durante el semestre.
+
+    \item \textbf{Figma:} Herramienta de diseño y prototipado de interfaces. Se empleó para crear prototipos de alta fidelidad de las tres interfaces del sistema: panel web administrativo, aplicación móvil ciudadana y aplicación móvil del operador, permitiendo validar el flujo de interacción con el Product Owner antes del desarrollo. La Figura~\ref{fig:figma} muestra una vista del prototipo correspondiente al módulo de autenticación y dashboard del administrador.
 \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo7/captura-discord.jpeg}
+    \caption{Canal de Daily Scrums en Discord.}
+    \label{fig:discord}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo7/captura-notion.png}
+    \caption{Página del proyecto en Notion.}
+    \label{fig:notion}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo7/captura-figma.png}
+    \caption{Prototipos de interfaz en Figma.}
+    \label{fig:figma}
+\end{figure}

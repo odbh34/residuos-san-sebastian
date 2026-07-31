@@ -1,12 +1,11 @@
-\section{Encuestas, Entrevistas y Feedback del Cliente}
+\section{Feedback y Revisiones del Proyecto}
 
-\textcolor{red}{--- INSTRUCCIONES: Documentar el feedback recibido del cliente (docente, municipalidad, usuarios) durante el desarrollo del proyecto. Incluir encuestas, entrevistas o reuniones de revisión. ---}
+\subsection{Reuniones de Revisión y Sprint Reviews}
 
-\subsection{Reuniones con el Cliente}
+El equipo mantuvo reuniones periódicas con los docentes de la asignatura para la revisión de avances, así como Sprint Reviews internas al final de cada iteración. La Tabla~\ref{tab:feedback} resume el feedback recibido en cada reunión.
 
-\textcolor{red}{Registrar las reuniones de Sprint Review y feedback del Product Owner:}
-
-\begin{longtable}{|p{2cm}|p{2.5cm}|p{4cm}|p{4cm}|}
+\begin{longtable}{|p{1.8cm}|p{2.2cm}|p{3cm}|p{6.5cm}|}
+\caption{Feedback recibido en las reuniones del proyecto.}\label{tab:feedback}\\
 \hline
 \textbf{Fecha} & \textbf{Tipo} & \textbf{Participantes} & \textbf{Feedback recibido} \\
 \hline
@@ -15,31 +14,37 @@
 \textbf{Fecha} & \textbf{Tipo} & \textbf{Participantes} & \textbf{Feedback recibido} \\
 \hline
 \endhead
-\textcolor{red}{[Fecha]} & Sprint Review & \textcolor{red}{[Nombres]} & \textcolor{red}{[Descripción del feedback]} \\
+\endlastfoot
+21--22 may & Revisión con docentes & Equipo + Docentes & Presentación del MVP. Adoptar User Story Mapping, aplicar la técnica de priorización MoSCoW e incluir criterios de aceptación en todas las historias de usuario. \\
 \hline
-\textcolor{red}{[Fecha]} & Sprint Review & & \\
+23 jun & Revisión de código & Equipo + Docente & Integrar pruebas unitarias automatizadas como parte del flujo de desarrollo antes de integrar cambios a la rama principal. \\
 \hline
-\textcolor{red}{[Fecha]} & Reunión con docente & & \\
+26 jun & Revisión con docentes & Equipo + Docentes & Incorporar criterios de aceptación éticos y legales (Ley N.\textdegree{} 29733) en cada HU. Validar el cumplimiento de los criterios de aceptación antes de marcar una historia como completada. \\
+\hline
+24 may & Sprint Review & Equipo & Definir un formato estandarizado de commits y establecer un Definition of Done para las siguientes iteraciones. \\
+\hline
+11 jun & Sprint Review & Equipo & Ajustar las métricas del dashboard administrativo y agregar filtros combinados por estado y zona para mejorar la usabilidad del panel. \\
+\hline
+26 jun & Sprint Review & Equipo & Incorporar las pruebas unitarias como requisito obligatorio en el flujo de integración, validado por el pipeline de CI. \\
+\hline
+12 jul & Sprint Review & Equipo & Optimizar los flujos de registro ciudadano y reporte de incidencias para reducir la fricción del usuario durante la interacción con la aplicación móvil. \\
+\hline
+30 jul & Sprint Review & Equipo & Validación final del sistema completo. Revisión de historias de usuario pendientes para documentar el cierre del proyecto. \\
 \hline
 \end{longtable}
 
-\subsection{Encuestas de Satisfacción (Opcional)}
+\subsection{Levantamiento de Información del Dominio}
 
-\textcolor{red}{Si se realizaron encuestas a ciudadanos o funcionarios municipales, incluir los resultados aquí:}
+No se realizaron encuestas formales a ciudadanos o funcionarios municipales durante el desarrollo del proyecto. La información sobre las zonas, horarios y rutas de recolección del Distrito de San Sebastián se obtuvo del portal oficial de la Municipalidad Distrital de San Sebastián y del horario de recolección publicado en formato oficial por la Gerencia de Gestión del Medio Ambiente.
 
-\begin{itemize}
-    \item \textcolor{red}{Número de encuestados: XX}
-    \item \textcolor{red}{Satisfacción general: X.X / 5.0}
-    \item \textcolor{red}{Principales aspectos positivos: ...}
-    \item \textcolor{red}{Áreas de mejora: ...}
-\end{itemize}
-
-\subsection{Lecciones Aprendidas del Cliente}
-
-\textcolor{red}{Resumir las lecciones más importantes obtenidas del feedback:}
+\subsection{Lecciones Aprendidas}
 
 \begin{enumerate}
-    \item \textcolor{red}{[Lección aprendida 1]}
-    \item \textcolor{red}{[Lección aprendida 2]}
-    \item \textcolor{red}{[Lección aprendida 3]}
+    \item \textbf{Estandarización temprana del flujo de trabajo:} El feedback recibido en el Sprint 1 llevó al equipo a definir un formato de commits identificados por historia de usuario (\texttt{HU-XX: descripción}) y un Definition of Done explícito, lo que mejoró significativamente la trazabilidad y consistencia de las entregas a lo largo del proyecto.
+
+    \item \textbf{Pruebas como barrera de calidad:} La revisión de código del 23 de junio evidenció la necesidad de incorporar pruebas automatizadas. A partir del Sprint 3, se integró Jest en el pipeline de CI como requisito obligatorio antes de fusionar cualquier rama a \texttt{main}, reduciendo la incidencia de regresiones.
+
+    \item \textbf{Planificación ajustada a la capacidad real:} La recomendación de los docentes de registrar los puntos completados por sprint permitió al equipo calibrar su velocidad real y ajustar el compromiso de historias a partir del Sprint 3, evitando la sobrecarga observada en las primeras iteraciones.
+
+    \item \textbf{Valor de los criterios éticos y legales:} La inclusión de criterios de aceptación éticos y legales, señalada por los docentes en la revisión del 26 de junio, elevó el estándar del entregable y fue reconocida como una práctica alineada con la normativa peruana de protección de datos personales.
 \end{enumerate}

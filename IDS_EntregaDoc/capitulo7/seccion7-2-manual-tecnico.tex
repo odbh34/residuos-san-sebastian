@@ -1,7 +1,5 @@
 \section{Manual Técnico}
 
-\textcolor{red}{--- INSTRUCCIONES: Proporcionar una referencia técnica breve sobre la arquitectura, configuración y despliegue del sistema. ---}
-
 \subsection{Tecnologías Utilizadas}
 
 \begin{longtable}{|p{3cm}|p{4cm}|p{6cm}|}
@@ -13,57 +11,77 @@
 \textbf{Capa} & \textbf{Tecnología} & \textbf{Versión / Detalle} \\
 \hline
 \endhead
-Backend & NestJS + TypeScript & \textcolor{red}{v10+} \\
+Backend & NestJS + TypeScript & v11 + TS 5.7 \\
 \hline
-Frontend web & React + TypeScript + Vite & \textcolor{red}{v18+} \\
+Frontend web & React + TypeScript + Vite & React 19, Vite 8, TS 6 \\
 \hline
-App móvil & Flutter & \textcolor{red}{v3.10+} \\
+App móvil & Flutter & SDK 3.11+ (Dart) \\
 \hline
-Base de datos & PostgreSQL + PostGIS & \textcolor{red}{v14+} \\
+Base de datos & PostgreSQL + PostGIS & 15 + PostGIS 3.3 \\
 \hline
-Caché / Colas & Redis + BullMQ & \textcolor{red}{v7+} \\
+Caché / Colas & Redis + BullMQ & 7 Alpine \\
 \hline
-Mapas & Leaflet + OpenStreetMap & API gratuita \\
+Mapas & Leaflet + OpenStreetMap (web) / flutter\_map 7 (móvil) & API gratuita \\
 \hline
-Notificaciones & Firebase Cloud Messaging & \textcolor{red}{Configurar credenciales} \\
+Notificaciones & Firebase Cloud Messaging & firebase\_messaging 15 \\
 \hline
-Contenedores & Docker + Docker Compose & \textcolor{red}{v24+} \\
+Contenedores & Docker + Docker Compose & v24+ \\
 \hline
-CI/CD & GitHub Actions & \textcolor{red}{Workflow definido en .github/} \\
+CI/CD & GitHub Actions & Workflow en \texttt{.github/workflows/ci.yml} \\
 \hline
 \end{longtable}
 
 \subsection{Configuración del Entorno}
 
-\textcolor{red}{Explicar las variables de entorno necesarias:}
+El backend se configura mediante variables de entorno definidas en un archivo \texttt{.env} en la raíz del proyecto. A continuación se listan las variables disponibles:
 
 \begin{verbatim}
 # Backend (.env)
-DATABASE_URL=postgresql://user:pass@localhost:5432/residuos
-REDIS_URL=redis://localhost:6379
-JWT_SECRET=your-secret-key
-FCM_SERVER_KEY=your-firebase-server-key
-API_DECOLECTA_URL=https://api.decolecta.com/v1
-PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=residuos
+DB_PASSWORD=residuos123
+DB_NAME=residuos_db
+JWT_SECRET=clave_super_secreta_cambiar_en_produccion
+JWT_EXPIRES_IN=24h
+REDIS_HOST=localhost
+REDIS_PORT=6379
+DNI_API_TOKEN=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+FIREBASE_SERVICE_ACCOUNT_PATH=./firebase-service-account.json
 
-# Frontend (.env)
-VITE_API_URL=http://localhost:3000
-VITE_WS_URL=ws://localhost:3000
-
-# Mobile (.env o config)
-API_BASE_URL=https://api.san-sebastian.gob.pe
-FCM_TOPIC_PREFIX=zona-
+# Mobile (.env)
+API_BASE_URL=http://10.0.1.1:3000
 \end{verbatim}
 
 \subsection{Despliegue}
 
-\textcolor{red}{Pasos para desplegar el sistema en un servidor:}
+El sistema se despliega en cuatro componentes independientes:
 
 \begin{enumerate}
-    \item \textcolor{red}{Clonar el repositorio en el servidor.}
-    \item \textcolor{red}{Configurar las variables de entorno en un archivo \texttt{.env}.}
-    \item \textcolor{red}{Ejecutar \texttt{docker-compose up -d} para levantar todos los servicios.}
-    \item \textcolor{red}{Ejecutar las migraciones de base de datos: \texttt{npx prisma migrate deploy}.}
-    \item \textcolor{red}{Configurar Nginx como proxy inverso para los dominios correspondientes.}
-    \item \textcolor{red}{Configurar SSL con Let's Encrypt / Certbot.}
+    \item \textbf{Backend (Render):} El servicio web de Node.js se despliega en
+    Render a partir del repositorio de GitHub en la URL
+    \url{https://residuos-backend-8t21.onrender.com}.
+    Render ejecuta automáticamente \texttt{npm run build} y \texttt{npm run start:prod}
+    (\texttt{node dist/main}). Las variables de entorno se configuran en el panel de
+    Render, incluyendo las credenciales de Redis, JWT, Cloudinary y Firebase.
+
+    \item \textbf{Base de datos (Neon):} PostgreSQL con extensión PostGIS se
+    aloja en Neon como servicio administrado, mediante una conexión pooled
+    con SSL obligatorio (\texttt{sslmode=require}). La cadena de conexión se
+    configura como variable de entorno en el panel de Render y no se expone
+    en el repositorio ni en este documento.
+
+    \item \textbf{Frontend web (Vercel):} El panel web se despliega en Vercel
+    mediante integración con el repositorio de GitHub, disponible en
+    \url{https://residuos-san-sebastian-8j9mlypv7-san-sebas-ids.vercel.app}.
+    Vercel detecta automáticamente el framework Vite y ejecuta
+    \texttt{npm run build}, sirviendo la carpeta \texttt{dist/}.
+
+    \item \textbf{App móvil (APK directo):} La aplicación Flutter se compila
+    manualmente con \texttt{flutter build apk --release} desde la carpeta
+    \texttt{mobile/}. El APK generado se distribuye mediante enlace de descarga
+    desde la Landing Page institucional.
 \end{enumerate}

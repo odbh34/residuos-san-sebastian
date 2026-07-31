@@ -1,48 +1,54 @@
 \section{Código Fuente}
 
-\textcolor{red}{--- INSTRUCCIONES: Referenciar el repositorio del código fuente del proyecto. ---}
-
 El código fuente completo del sistema está disponible en el siguiente repositorio:
 
 \begin{itemize}
-    \item \textbf{Plataforma:} \textcolor{red}{GitHub / GitLab}
-    \item \textbf{URL:} \textcolor{red}{\url{https://github.com/usuario/residuos-san-sebastian}}
-    \item \textbf{Ramas principales:} \textcolor{red}{\texttt{main}} (producción), \textcolor{red}{\texttt{develop}} (desarrollo), \texttt{feature/HU-XX} (por historia de usuario)
+    \item \textbf{Plataforma:} GitHub
+    \item \textbf{URL:} \url{https://github.com/odbh34/residuos-san-sebastian}
+    \item \textbf{Ramas principales:} \texttt{main} (producción, única rama estable). El desarrollo se realizó sobre ramas personales por integrante (\texttt{brayan}, \texttt{oscar}, \texttt{luis}, \texttt{Denis}), con commits identificados por historia de usuario (p. ej. \texttt{HU-20}: Notificaciones en tiempo real, \texttt{HU-21}: Transmisión GPS) e integración a \texttt{main} mediante Pull Request.
 \end{itemize}
 
 \subsection{Estructura del Repositorio}
 
-\textcolor{red}{Describir la organización de carpetas del repositorio:}
-
 \begin{verbatim}
 residuos-san-sebastian/
-+-- backend/              # NestJS + TypeScript
++-- backend/                # NestJS + TypeScript
 |   +-- src/
-|   |   +-- domain/       # Entidades, puertos (interfaces)
-|   |   +-- application/  # Casos de uso
-|   |   +-- infrastructure/ # Adaptadores (DB, servicios externos)
-|   |   +-- ...
-|   +-- test/
-|   +-- docker-compose.yml
-+-- frontend/             # React + TypeScript + Vite
+|   |   +-- common/         # Utilidades compartidas
+|   |   +-- modules/        # Módulos por feature
+|   |   +-- migrations/     # Migraciones de BD
+|   |   +-- seeds/          # Datos semilla
+|   |   +-- main.ts
+|   +-- test/               # Pruebas unitarias y e2e
++-- web/                    # React + TypeScript + Vite
 |   +-- src/
-|   |   +-- components/
-|   |   +-- pages/
-|   |   +-- ...
-|   +-- ...
-+-- mobile/               # Flutter (ciudadano + operador)
+|   |   +-- ui/             # Componentes de interfaz
+|   |   +-- domain/         # Lógica de dominio
+|   |   +-- infrastructure/ # Adaptadores de servicios
+|   |   +-- application/    # Casos de uso
+|   |   +-- types/          # Tipos TypeScript
+|   |   +-- assets/         # Recursos estáticos
+|   |   +-- styles/         # Estilos globales
+|   +-- public/
++-- mobile/                 # Flutter (ciudadano + operador)
 |   +-- lib/
-|   +-- android/
-|   +-- ios/
-+-- docs/                 # Documentacion del proyecto
+|   |   +-- ui/             # Pantallas y widgets
+|   |   +-- domain/         # Entidades y repositorios
+|   |   +-- infrastructure/ # Servicios y adaptadores
+|   +-- test/               # Pruebas unitarias
+|   +-- assets/             # Recursos de la app
++-- IDS_EntregaDoc/         # Documento del proyecto (LaTeX)
++-- docker/                 # Configuración Docker (init.sql, etc.)
++-- docker-compose.yml
++-- .github/                # Workflows de GitHub Actions
++-- DB.plantuml             # Diagrama de base de datos
++-- USM.plantuml            # Diagrama de casos de uso
 +-- README.md
 \end{verbatim}
 
 \subsection{Instrucciones de Acceso}
 
-\textcolor{red}{Indicar si el repositorio es público o privado y cómo solicitar acceso:}
-
 \begin{itemize}
-    \item \textcolor{red}{El repositorio es privado. Para acceder, contactar al equipo de desarrollo.}
-    \item \textcolor{red}{Los integrantes del equipo tienen acceso con permisos de colaborador.}
+    \item El repositorio es privado. Solo los integrantes del equipo tienen acceso con permisos de colaborador.
+    \item Para solicitar acceso, contactar directamente al equipo de desarrollo.
 \end{itemize}

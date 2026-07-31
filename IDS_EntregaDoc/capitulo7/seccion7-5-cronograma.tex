@@ -1,10 +1,11 @@
 \section{Cronograma Real vs. Planeado}
 
-\textcolor{red}{--- INSTRUCCIONES: Comparar el cronograma planificado al inicio del proyecto con el avance real. Incluir un diagrama de Gantt o tabla comparativa. ---}
-
 \subsection{Comparación de Sprints}
 
+La Tabla~\ref{tab:cronograma} compara las fechas planificadas al inicio del proyecto con las fechas reales de ejecución de cada sprint, registradas durante el desarrollo.
+
 \begin{longtable}{|p{1.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{3cm}|}
+\caption{Cronograma real vs. planeado.}\label{tab:cronograma}\\
 \hline
 \textbf{Sprint} & \textbf{Planificado} & \textbf{Real} & \textbf{Diferencia} & \textbf{Observaciones} \\
 \hline
@@ -13,31 +14,40 @@
 \textbf{Sprint} & \textbf{Planificado} & \textbf{Real} & \textbf{Diferencia} & \textbf{Observaciones} \\
 \hline
 \endhead
-Sprint 1 & 14 may -- 20 may & \textcolor{red}{14 may -- 24 may} & \textcolor{red}{+4 días} & \textcolor{red}{Se extendió por complejidad en integración de mapa Leaflet.} \\
+\endlastfoot
+Sprint 1 & 14 may -- 20 may & 14 may -- 24 may & +4 días & Se extendió por complejidad en integración de mapa Leaflet con las rutas. Se compensó con trabajo adicional en los días siguientes. \\
 \hline
-Sprint 2 & 25 may -- 11 jun & \textcolor{red}{25 may -- 11 jun} & \textcolor{red}{0 días} & \textcolor{red}{Se cumplió el plazo. HU-12 pasó al Sprint 3.} \\
+Sprint 2 & 25 may -- 11 jun & 25 may -- 11 jun & 0 días & Se cumplió el plazo. HU-12 (gestión de zonas con polígonos) se trasladó al Sprint 3 por requerir más tiempo de integración con Leaflet.draw del estimado. \\
 \hline
-Sprint 3 & 12 jun -- 26 jun & \textcolor{red}{12 jun -- 26 jun} & \textcolor{red}{0 días} & \textcolor{red}{HU-20 y HU-21 quedaron en backlog.} \\
+Sprint 3 & 12 jun -- 26 jun & 12 jun -- 26 jun & 0 días & Se cumplió el plazo del sprint. HU-12 (arrastrada del Sprint 2) se completó dentro del período; HU-15 y HU-16, introducidas en este sprint, no se completaron y se trasladaron al Sprint 4. \\
+\hline
+Sprint 4 & 27 jun -- 12 jul & 27 jun -- 12 jul & 0 días & Se cumplió el plazo. Se consolidaron las interfaces de presentación (Landing Page, registro ciudadano, reporte de incidencias). \\
+\hline
+Sprint 5 & 13 jul -- 30 jul & 13 jul -- 30 jul & 0 días & Se cumplió el plazo. Todos los módulos restantes se completaron según lo planificado al cierre del proyecto. \\
 \hline
 \end{longtable}
 
 \subsection{Diagrama de Gantt}
 
-\textcolor{red}{Incluir aquí un diagrama de Gantt que muestre la planificación original y el avance real de cada sprint y sus historias.}
+La Figura~\ref{fig:gantt} presenta el diagrama de Gantt comparativo entre la planificación original (barras grises) y la ejecución real (barras azules) de cada sprint, permitiendo visualizar las desviaciones de fechas y de alcance ocurridas a lo largo del proyecto.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{images/diagrama-gantt.png}
+    \includegraphics[width=0.95\textwidth]{images/capitulo7/diagrama-gantt.png}
     \caption{Cronograma real vs. planeado.}
     \label{fig:gantt}
 \end{figure}
 
 \subsection{Análisis de Desviaciones}
 
-\textcolor{red}{Explicar brevemente las causas de las desviaciones y cómo se manejaron:}
-
 \begin{itemize}
-    \item \textbf{Sprint 1:} \textcolor{red}{La integración del mapa Leaflet con las rutas tomó más tiempo del estimado. Se compensó con trabajo adicional en los días siguientes.}
-    \item \textbf{HU-12 (Sprint 2 $\rightarrow$ 3):} \textcolor{red}{La funcionalidad de dibujo de polígonos con Leaflet.draw resultó más compleja de lo previsto. Se trasladó al Sprint 3 sin afectar el hito de entrega.}
-    \item \textbf{HU-20 y HU-21 (Backlog):} \textcolor{red}{Quedaron pendientes por priorizar las HU ``Must Have'' y ``Should Have''. Se recomienda completarlas en una siguiente iteración.}
+    \item \textbf{Sprint 1 (extensión de +4 días):} La integración del mapa Leaflet con la visualización de polilíneas de rutas y marcadores de paradas tomó más tiempo del estimado inicialmente, debido a la necesidad de coordinar el renderizado con los datos geoespaciales de PostGIS. Se compensó con trabajo adicional del equipo en los días siguientes, logrando entregar todas las HU comprometidas dentro del período real del sprint.
+
+    \item \textbf{HU-12 (Sprint 2 $\rightarrow$ Sprint 3):} La funcionalidad de dibujo y edición de polígonos de zonas con Leaflet.draw resultó más compleja de lo previsto, requiriendo investigación adicional sobre la integración con el backend. Se trasladó al Sprint 3 sin afectar el hito de entrega, y se completó exitosamente en ese período.
+
+    \item \textbf{HU-15 y HU-16 (Sprint 3 $\rightarrow$ Sprint 4):} El registro ciudadano con integración de API Decolecta (HU-15) y el reporte de incidencias con foto y geolocalización (HU-16), planificados para completarse en el Sprint 3, quedaron en progreso al cierre del sprint y se trasladaron al Sprint 4, donde se completaron junto con la Landing Page institucional.
+
+    \item \textbf{HU-20 y HU-21 (Sprint 3 $\rightarrow$ Sprint 5):} Las notificaciones en tiempo real (HU-20) y la transmisión GPS del operador (HU-21) quedaron en backlog al cierre del Sprint 3 por priorización de las historias Must Have en curso, completándose finalmente en el Sprint 5.
+
+    \item \textbf{HU-24 (Gamificación ciudadana, backlog):} Quedó fuera del alcance de los 5 sprints por priorizar las historias Must Have y Should Have; en la Tabla resumen del Product Backlog (Sección 2.1.3) no llegó a asignársele una categoría MoSCoW. La base de datos (campo \texttt{points} en \texttt{Citizen}) y su visualización parcial en el dashboard ciudadano (HU-17) sí fueron implementadas, quedando el esquema completo de incentivos como trabajo futuro.
 \end{itemize}
