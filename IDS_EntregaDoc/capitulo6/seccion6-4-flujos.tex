@@ -1,57 +1,65 @@
 \section{Flujos Principales}
 
-\textcolor{red}{--- INSTRUCCIONES: Describir los flujos de uso más importantes del sistema, desde que el usuario inicia hasta que completa la tarea. Incluir diagramas de flujo si es posible. ---}
+A continuación se describen los flujos de uso más importantes del sistema, desde que el usuario inicia hasta que completa la tarea.
 
 \subsection{Flujo de Inicio de Sesión}
 
-\textcolor{red}{Describir el proceso de autenticación:}
-
 \begin{enumerate}
-    \item \textcolor{red}{El usuario ingresa correo y contraseña.}
-    \item \textcolor{red}{El sistema valida las credenciales contra la base de datos.}
-    \item \textcolor{red}{Si son correctas, genera un token JWT con el rol embebido.}
-    \item \textcolor{red}{Redirige al panel correspondiente según el rol (admin, operador, ciudadano).}
-    \item \textcolor{red}{Si son incorrectas 3 veces, la cuenta se bloquea por 5 minutos.}
+    \item El usuario ingresa su correo y contraseña en la pantalla de inicio de sesión (panel web o app móvil).
+    \item El sistema busca el usuario en la base de datos y compara la contraseña encriptada con el algoritmo bcrypt.
+    \item Si las credenciales son válidas, genera un token JWT con el rol embebido y lo devuelve junto con los datos del usuario.
+    \item El sistema redirige al panel correspondiente según el rol: el administrador al panel web y el operador o ciudadano a su dashboard en la app móvil.
+    \item Si las credenciales son incorrectas tres veces consecutivas, la cuenta se bloquea durante cinco minutos.
 \end{enumerate}
 
 \subsection{Flujo de Registro de Ciudadano}
 
 \begin{enumerate}
-    \item \textcolor{red}{El ciudadano ingresa su DNI.}
-    \item \textcolor{red}{El sistema consulta la API Decolecta y autocompleta el nombre.}
-    \item \textcolor{red}{El ciudadano selecciona su zona de recolección en el mapa interactivo.}
-    \item \textcolor{red}{Ingresa correo electrónico y crea una contraseña.}
-    \item \textcolor{red}{El sistema crea la cuenta y redirige al dashboard ciudadano.}
+    \item El ciudadano abre la app y toca ``Crear cuenta''.
+    \item En el primer paso ingresa su DNI de 8 dígitos; el sistema consulta la API de Decolecta y autocompleta el nombre.
+    \item Completa su correo electrónico y crea una contraseña con indicador de fortaleza, aceptando los términos y condiciones.
+    \item En el segundo paso selecciona su zona de recolección en el mapa interactivo, que se detecta automáticamente mediante GPS.
+    \item El sistema crea la cuenta con el rol de ciudadano y redirige al dashboard ciudadano.
+\end{enumerate}
+
+\subsection{Flujo de Inicio y Finalización de Ruta (Operador)}
+
+\begin{enumerate}
+    \item El administrador asigna una ruta al operador; este recibe la notificación ``Nueva ruta asignada'' en su dispositivo.
+    \item El operador abre el detalle de la ruta y toca ``Iniciar recolección''.
+    \item El sistema verifica que la ruta le pertenezca y esté en estado pendiente; la cambia a ``en curso'' e inicia la transmisión GPS en tiempo real.
+    \item El operador recorre las paradas de la ruta siguiendo el mapa.
+    \item Al completar el recorrido, toca ``Finalizar recolección'' y confirma en el diálogo.
+    \item La ruta pasa al estado ``completada'', se detiene el GPS y se envía la notificación ``Ruta completada''.
+\end{enumerate}
+
+\subsection{Flujo de Seguimiento de la Ruta en Tiempo Real}
+
+\begin{enumerate}
+    \item El operador inicia su ruta y el GPS del dispositivo envía la posición del camión al backend vía WebSocket.
+    \item El backend publica cada actualización de ubicación a los clientes conectados (panel web y app móvil) mediante Socket.IO.
+    \item El panel de monitoreo muestra en el mapa los vehículos activos con su estado: activo, obsoleto u offline.
+    \item El sistema detecta alertas: desvío de más de 200 metros de la ruta planificada o retraso superior a 15 minutos sobre el horario programado.
+    \item El ciudadano ve la posición del camión dentro de su zona, las paradas numeradas y la distancia estimada a la siguiente parada.
 \end{enumerate}
 
 \subsection{Flujo de Notificación de Proximidad}
 
 \begin{enumerate}
-    \item \textcolor{red}{El operador inicia su ruta y transmite GPS en tiempo real.}
-    \item \textcolor{red}{El backend calcula la distancia entre la posición del camión y las zonas de recolección.}
-    \item \textcolor{red}{Cuando la distancia es $\leq$ 500 m, el backend envía una notificación push vía FCM.}
-    \item \textcolor{red}{El ciudadano recibe la alerta en su dispositivo.}
+    \item El operador inicia su ruta y el GPS comienza a transmitir la ubicación del camión en tiempo real al backend.
+    \item El backend recibe cada actualización de posición y calcula la distancia entre el camión y cada parada de la ruta mediante la fórmula de Haversine.
+    \item Cuando la distancia es menor o igual a la configurada por el ciudadano (100, 200 o 500 metros, por defecto 500), el backend envía una notificación push vía Firebase Cloud Messaging.
+    \item El ciudadano recibe la alerta ``Camión cerca de tu zona'' en su dispositivo móvil.
 \end{enumerate}
 
 \subsection{Flujo de Reporte de Incidencia}
 
 \begin{enumerate}
-    \item \textcolor{red}{El ciudadano abre la app y toca ``Reportar incidencia''.}
-    \item \textcolor{red}{Toma una foto o la selecciona de la galería.}
-    \item \textcolor{red}{Agrega una descripción opcional.}
-    \item \textcolor{red}{El GPS captura automáticamente las coordenadas.}
-    \item \textcolor{red}{Envía el reporte.}
-    \item \textcolor{red}{El administrador ve el reporte en el mapa y cambia su estado (recibido $\rightarrow$ en atención $\rightarrow$ resuelto).}
-    \item \textcolor{red}{El ciudadano recibe una notificación cuando el estado cambia.}
+    \item El ciudadano abre la app y toca ``Reportar''.
+    \item Selecciona la ubicación de la incidencia mediante GPS o tocando el mapa.
+    \item Toma una foto o la selecciona de la galería, siendo obligatoria.
+    \item Agrega una descripción opcional y acepta la declaración jurada.
+    \item Envía el reporte; la foto se sube a Cloudinary y el reporte se registra con sus coordenadas.
+    \item El administrador ve el reporte en el mapa y cambia su estado: pendiente (recibido) $\rightarrow$ en proceso (en atención) $\rightarrow$ resuelto.
+    \item El ciudadano recibe una notificación cuando el estado de su reporte cambia.
 \end{enumerate}
-
-\subsection{Diagrama de Flujo General}
-
-\textcolor{red}{Opcional: incluir un diagrama de flujo que integre los principales procesos del sistema.}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{images/diagrama_flujo_general.png}
-    \caption{Diagrama de flujo general del sistema.}
-    \label{fig:flujo-general}
-\end{figure}

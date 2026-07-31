@@ -1,58 +1,50 @@
-\section{Requisitos de Instalación o Acceso al Sistema}
-
-\textcolor{red}{--- INSTRUCCIONES: Detallar los requisitos mínimos para acceder al sistema (web y móvil) y, si aplica, los pasos para instalar el entorno de desarrollo. ---}
-
-\subsection{Requisitos de Hardware}
-
-\begin{longtable}{|p{4cm}|p{5cm}|p{5cm}|}
-\hline
-\textbf{Tipo} & \textbf{Requisito mínimo} & \textbf{Recomendado} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Tipo} & \textbf{Requisito mínimo} & \textbf{Recomendado} \\
-\hline
-\endhead
-Servidor (VPS) & \textcolor{red}{1 vCPU, 2 GB RAM, 20 GB SSD} & \textcolor{red}{2 vCPU, 4 GB RAM, 50 GB SSD} \\
-\hline
-Cliente web & \textcolor{red}{Navegador actualizado (Chrome 90+, Firefox 88+, Edge 90+)} & \textcolor{red}{Navegador actualizado} \\
-\hline
-Cliente móvil (ciudadano) & \textcolor{red}{Android 8.0+, 2 GB RAM, 100 MB libres} & \textcolor{red}{Android 10+, 3 GB RAM} \\
-\hline
-Cliente móvil (operador) & \textcolor{red}{Android 8.0+, 2 GB RAM, 100 MB libres, GPS} & \textcolor{red}{Android 10+, 3 GB RAM, GPS} \\
-\hline
-\end{longtable}
-
+\section{Requisitos de Instalación}
 \subsection{Requisitos de Software}
 
-\textcolor{red}{Listar el software necesario para ejecutar el sistema en desarrollo o producción:}
+Para ejecutar el sistema en desarrollo se requiere el siguiente software:
 
 \begin{itemize}
-    \item \textbf{Sistema operativo:} \textcolor{red}{Ubuntu 22.04+ (servidor), Windows 10+ / macOS 12+ (desarrollo)}
-    \item \textbf{Docker y Docker Compose:} \textcolor{red}{v24+ / v2.20+}
-    \item \textbf{Node.js:} \textcolor{red}{v18+ (para backend NestJS y frontend React)}
-    \item \textbf{Flutter SDK:} \textcolor{red}{v3.10+ (para apps móviles)}
-    \item \textbf{PostgreSQL:} \textcolor{red}{v14+ con extensión PostGIS}
-    \item \textbf{Redis:} \textcolor{red}{v7+}
+    \item \textbf{Sistema operativo:} Ubuntu 22.04+ (servidor), Windows 10+ / macOS 12+ (desarrollo)
+    \item \textbf{Docker y Docker Compose:} v24+ / Compose v2.20+ (para PostgreSQL y Redis)
+    \item \textbf{Node.js:} v20+ (backend NestJS) y v24+ (panel web React)
+    \item \textbf{Flutter SDK:} v3.11+ con Dart 3.11+ (para las apps móviles)
+    \item \textbf{PostgreSQL:} v15 con extensión PostGIS 3.3
+    \item \textbf{Redis:} v7+
+    \item \textbf{Navegador web:} versión reciente de Chrome, Firefox o Edge (para el panel administrativo)
+\end{itemize}
+
+Además, el backend integra servicios externos que deben estar configurados mediante variables de entorno: \textbf{Cloudinary} para el almacenamiento de las fotos de los reportes, \textbf{Firebase Cloud Messaging (FCM)} para las notificaciones push y la \textbf{API de Decolecta} para la consulta de DNI de los ciudadanos.
+
+\subsection{Instalación Local - Desarrollo}
+
+Para ejecutar el sistema en un entorno local, seguir los siguientes pasos:
+
+\begin{enumerate}
+    \item \textbf{Clonar el repositorio:} git clone https://github.com/odbh34/residuos-san-sebastian e ingresar a la carpeta del proyecto.
+    \item \textbf{Levantar las bases de datos:} ejecutar \texttt{docker-compose up -d}. Este comando levanta PostgreSQL (puerto 5432) y Redis (puerto 6379).
+    \item \textbf{Configurar el backend:} crear el archivo backend/.env a partir de backend/.env.example y completar las credenciales de base de datos, JWT y servicios externos.
+    \item \textbf{Instalar y arrancar el backend:} ejecutar \texttt{cd backend \&\& npm install}, aplicar las migraciones con \texttt{npm run migration:run}, poblar los datos iniciales con \texttt{npm run seed} (crea el usuario administrador) y \texttt{npm run seed:zones} (carga las 17 zonas del distrito), y finalmente \texttt{npm run start:dev}. La API queda disponible en \texttt{http://localhost:3000} y la documentación Swagger en \texttt{http://localhost:3000/api}.
+    \item \textbf{Instalar y arrancar el panel web:} ejecutar \texttt{cd web \&\& npm install \&\& npm run dev}. El panel queda disponible en \texttt{http://localhost:5173}.
+    \item \textbf{Instalar y arrancar la app móvil:} ejecutar \texttt{cd mobile \&\& flutter pub get \&\& flutter run}. Configurar la variable \texttt{API\_BASE\_URL} en \texttt{mobile/.env}: \texttt{http://10.0.2.2:3000} para el emulador Android o la IP del equipo para un dispositivo físico.
+\end{enumerate}
+
+Las credenciales por defecto del usuario administrador creado por el \texttt{seed} son:
+
+\begin{itemize}
+    \item \textbf{Correo:} \texttt{admin@sanSebastian.gob.pe}
+    \item \textbf{Contraseña:} \texttt{admin123}
 \end{itemize}
 
 \subsection{Acceso al Sistema}
 
-\textcolor{red}{Indicar la URL del sistema desplegado y cómo acceder:}
+El sistema desplegado en producción se accede desde las siguientes direcciones:
 
 \begin{itemize}
-    \item \textbf{Panel web:} \textcolor{red}{https://admin.san-sebastian.gob.pe/residuos}
-    \item \textbf{App ciudadana:} \textcolor{red}{Descargar desde Google Play Store o APK directo}
-    \item \textbf{App operador:} \textcolor{red}{Descargar desde Google Play Store o APK directo}
+    \item \textbf{Panel web:} \url{https://residuos-san-sebastian-8j9mlypv7-san-sebas-ids.vercel.app}
+    \item \textbf{API backend:} \url{https://residuos-backend-8t21.onrender.com}
+    \item \textbf{App ciudadana-operador:} APK descargable desde el enlace de la Landing Page institucional o mediante este link:\\ 
+                https://drive.google.com/file/d/1VPimg1o85BDPtu5FpQOBDO25xjh5yN2m\\
+                /view?usp=sharing
 \end{itemize}
 
-\subsection{Instalación Local (Desarrollo)}
 
-\textcolor{red}{Si se desea ejecutar el sistema en un entorno local, seguir estos pasos:}
-
-\begin{enumerate}
-    \item \textcolor{red}{Clonar el repositorio:} \texttt{git clone https://github.com/...}
-    \item \textcolor{red}{Ejecutar} \texttt{docker-compose up -d} \textcolor{red}{para levantar PostgreSQL, Redis y el backend.}
-    \item \textcolor{red}{Ejecutar} \texttt{cd frontend \&\& npm install \&\& npm run dev} \textcolor{red}{para el panel web.}
-    \item \textcolor{red}{Ejecutar} \texttt{cd mobile \&\& flutter run} \textcolor{red}{para la app móvil.}
-\end{enumerate}

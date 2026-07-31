@@ -1,61 +1,38 @@
 \section{Pasos para Usar el Sistema}
 
-\textcolor{red}{--- INSTRUCCIONES: Proporcionar una guía paso a paso con capturas de pantalla para las tareas más comunes en cada perfil. ---}
+Esta sección describe paso a paso las tareas más comunes que realiza cada perfil de usuario del sistema: administrador, ciudadano y operador.
 
 \subsection{Administrador}
 
-\textcolor{red}{Completar los pasos con las capturas reales del sistema:}
+Los siguientes pasos describen las tareas principales que realiza el administrador municipal en el panel web:
 
 \begin{enumerate}
-    \item \textbf{Iniciar sesión:} \textcolor{red}{Ingresar correo y contraseña en la pantalla de inicio. El sistema redirige al dashboard según el rol.}
-    
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=0.7\textwidth]{images/manual-admin-login.png}
-        \caption{Pantalla de inicio de sesión del administrador.}
-        \label{fig:manual-admin-login}
-    \end{figure}
-    
-    \item \textbf{Crear una ruta:} \textcolor{red}{Ir a ``Gestión de rutas'' $\rightarrow$ ``Crear ruta''. Completar nombre, zona, fecha y horario. Asignar operador (opcional). Guardar.}
-    
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=0.85\textwidth]{images/manual-admin-crear-ruta.png}
-        \caption{Creación de una nueva ruta de recolección.}
-        \label{fig:manual-admin-crear-ruta}
-    \end{figure}
-    
-    \item \textbf{Ver dashboard:} \textcolor{red}{El dashboard muestra las métricas actualizadas en tiempo real. Revisar tarjetas de resumen, barra de progreso y próximas rutas activas.}
-    
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=0.85\textwidth]{images/manual-admin-dashboard.png}
-        \caption{Dashboard administrativo.}
-        \label{fig:manual-admin-dashboard}
-    \end{figure}
+    \item \textbf{Iniciar sesión:} Ingresar correo y contraseña de la cuenta de administrador en la pantalla de inicio. El sistema valida el rol y redirige al panel de control.  
+    \item \textbf{Crear una ruta:} Ir a ``Gestión de rutas'' y pulsar ``Nueva ruta''. En el primer paso completar el nombre, la descripción, la zona, la fecha y la hora programada; el sistema valida que el día coincida con los días de recolección de la zona. En el segundo paso agregar las paradas haciendo clic en el mapa, que se numeran automáticamente en orden. Finalmente guardar la ruta. 
+    \item \textbf{Ver dashboard:} El dashboard muestra las métricas actualizadas en tiempo real. Revisar las tarjetas de resumen (rutas, operadores y zonas), la barra de avance general del día, las próximas rutas activas, los reportes ciudadanos por estado y la cobertura por zonas.
 \end{enumerate}
 
 \subsection{Ciudadano}
 
-\textcolor{red}{Completar los pasos con capturas reales de la app móvil:}
+Los siguientes pasos describen las tareas más comunes que realiza un vecino del distrito en la app móvil:
 
 \begin{enumerate}
-    \item \textbf{Ver rutas sin registrarse:} \textcolor{red}{Abrir la app. En la pantalla principal se muestra el mapa con las rutas activas y el listado de horarios. No requiere autenticación.}
+    \item \textbf{Ver rutas sin registrarse:} Abrir la app. En ``Rutas de recolección'' se muestran las rutas activas en las pestañas Lista y Mapa, con filtros por fecha (hoy, semana, mes). No requiere autenticación.
     
-    \item \textbf{Registrarse:} \textcolor{red}{Tocar ``Crear cuenta''. Ingresar DNI (se autocompleta con API Decolecta). Seleccionar zona de recolección en el mapa. Crear contraseña.}
+    \item \textbf{Registrarse:} Tocar ``Crear cuenta''. En el primer paso ingresar el DNI, cuyo nombre se autocompleta con la API de Decolecta, junto con el correo y una contraseña con indicador de fortaleza. En el segundo paso seleccionar la zona de recolección en el mapa, que se detecta automáticamente con GPS. Aceptar los términos y condiciones y crear la cuenta.
     
-    \item \textbf{Reportar una incidencia:} \textcolor{red}{Ir a ``Reportar''. Tomar o seleccionar una foto. Agregar descripción. Enviar. El reporte aparecerá en el mapa del administrador.}
+    \item \textbf{Reportar una incidencia:} Ir a ``Reportar''. Seleccionar la ubicación mediante GPS o tocando el mapa, tomar o elegir una foto (obligatoria), agregar una descripción opcional y aceptar la declaración jurada. Enviar. El reporte aparecerá en el mapa del administrador.
     
-    \item \textbf{Recibir notificación:} \textcolor{red}{Cuando el camión esté a menos de 500 m, llegará una notificación push al dispositivo.}
+    \item \textbf{Recibir notificación:} Cuando el camión se acerque a la distancia configurada (100, 200 o 500 metros), el dispositivo recibe una notificación push de proximidad. La distancia se configura en los ajustes de notificaciones.
 \end{enumerate}
 
 \subsection{Operador}
 
-\textcolor{red}{Completar los pasos con capturas reales:}
+Los siguientes pasos describen las tareas principales que realiza un operador durante su jornada de recolección:
 
 \begin{enumerate}
-    \item \textbf{Iniciar sesión:} \textcolor{red}{Ingresar credenciales de operador.}
-    \item \textbf{Ver rutas asignadas:} \textcolor{red}{En la pantalla principal aparecen las rutas del día.}
-    \item \textbf{Iniciar ruta:} \textcolor{red}{Seleccionar una ruta y tocar ``Iniciar''. El GPS comienza a transmitir la ubicación.}
-    \item \textbf{Finalizar ruta:} \textcolor{red}{Al completar el recorrido, tocar ``Finalizar'' y confirmar.}
+    \item \textbf{Iniciar sesión:} Ingresar correo y contraseña de la cuenta de operador. El sistema valida el rol y redirige al dashboard del operador.
+    \item \textbf{Ver rutas asignadas:} En ``Mi jornada'' se muestran las rutas del día asignadas con su estado, hora y número de paradas. Usar los filtros por fecha (hoy, semana, mes) para consultarlas.
+    \item \textbf{Iniciar ruta:} Seleccionar la ruta y tocar ``Iniciar recolección'' en el detalle. El GPS comienza a transmitir la ubicación en tiempo real y la ruta pasa al estado ``en curso''.
+    \item \textbf{Finalizar ruta:} Al completar el recorrido, tocar ``Finalizar recolección'' y confirmar en el diálogo. El GPS se detiene y la ruta pasa al estado ``completada''.
 \end{enumerate}

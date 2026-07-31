@@ -1,80 +1,138 @@
-\section{Descripción de Módulos o Pantallas Principales}
+\section{Descripción de Pantallas Principales}
 
-\textcolor{red}{--- INSTRUCCIONES: Describir cada módulo del sistema y las pantallas principales que lo componen. Incluir capturas de pantalla representativas. ---}
 
 \subsection{Panel Web Administrativo}
 
-\textcolor{red}{Descripción del panel web al que acceden los administradores municipales.}
+El panel web es la aplicación de administración exclusiva para usuarios con rol \texttt{admin}. Permite gestionar rutas, zonas, usuarios, asignaciones y reportes ciudadanos, además de monitorear los vehículos de recolección en tiempo real sobre un mapa interactivo.
 
-\begin{longtable}{|p{3cm}|p{5cm}|p{5cm}|}
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endhead
-Inicio de sesión & \textcolor{red}{Formulario de autenticación con correo y contraseña. Redirección por rol.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Dashboard & \textcolor{red}{Métricas en tiempo real: rutas activas, completadas, operadores en servicio, cobertura por zona.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Gestión de rutas & \textcolor{red}{Listado, creación, edición y eliminación de rutas. Mapa con polilíneas y marcadores.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Gestión de zonas & \textcolor{red}{CRUD de zonas con polígonos en mapa interactivo (Leaflet.draw).} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Gestión de usuarios & \textcolor{red}{CRUD de usuarios con asignación de roles (admin, operador, ciudadano).} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Asignación de operadores & \textcolor{red}{Asignar operadores a rutas con detección de conflictos de horario.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Reportes ciudadanos & \textcolor{red}{Visualización de reportes con foto y ubicación en mapa. Cambio de estado.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-\end{longtable}
+\subsubsection*{Inicio de sesión}
+% Insertar captura: sprint2-appWeb.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo6/imagen1.png}
+    \caption{Pantalla de inicio de sesión del panel administrativo.}
+    \label{fig:mod-web-login}
+\end{figure}
 
-\subsection{Aplicación Móvil Ciudadana}
+Pantalla de autenticación del panel administrativo. Muestra un formulario de correo y contraseña con validación de campos, estado de carga y mensajes de error. Al autenticarse, el sistema valida el rol \texttt{admin} y redirige al panel de control.
 
-\textcolor{red}{Descripción de la app para los vecinos del distrito.}
+\subsubsection*{Panel de Control}
+% Insertar captura: sprint3-web1.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/capitulo6/imagen2.png}
+    \caption{Panel de control del administrador.}
+    \label{fig:mod-web-dashboard}
+\end{figure}
 
-\begin{longtable}{|p{3cm}|p{5cm}|p{5cm}|}
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endhead
-Mapa público & \textcolor{red}{Visualización de rutas activas sin necesidad de autenticación.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Registro de ciudadano & \textcolor{red}{Registro en dos pasos: DNI + API Decolecta, selección de zona en mapa.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Dashboard ciudadano & \textcolor{red}{Próxima recolección, puntos acumulados, historial de reportes.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Reportar incidencia & \textcolor{red}{Formulario con foto, descripción y geolocalización automática.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Notificaciones & \textcolor{red}{Alertas de proximidad del camión (a menos de 500 m).} & \textcolor{red}{[Insertar captura]} \\
-\hline
-\end{longtable}
+\begin{itemize}
+    \item \textbf{Dashboard:} Resumen general con tarjetas (rutas totales, en progreso, operadores y zonas activas), avance general del día (porcentaje de completado), próximas rutas activas, reportes ciudadanos por estado y cobertura por zonas. 
+    \item \textbf{Rutas:} Tabla de rutas con nombre, fecha/hora programada, zona, estado y operador asignado. Permite crear, editar, eliminar y filtrar rutas, así como ver el trazado de las rutas completadas en el mapa.
+    \item \textbf{Monitoreo:} Seguimiento en tiempo real de los vehículos. Muestra en el mapa la posición GPS de cada camión, el estado de conexión (activo/obsoleto/offline), las alertas de desvío y el detalle de la última ubicación registrada.
+    \item \textbf{Asignación:} Asignación y desasignación de operadores a rutas pendientes, con selector de operador, historial de asignaciones y detección de conflictos de horario.
+    \item \textbf{Zonas:} Gestión de las 17 zonas de recolección del distrito. Incluye la tabla con días, horario, turno y barrios, el formulario de creación/edición con polígono dibujado en el mapa y la vista geoespacial de cobertura por zona.
+    \item \textbf{Usuarios:} Gestión de usuarios del sistema. Tabla con nombre, correo y rol; permite crear usuarios, cambiar el rol y asignar la zona de trabajo a los operadores.
+    \item \textbf{Reportes:} Revisión de los reportes de los ciudadanos. Tabla con estado, detalle con foto y descripción, historial de cambios de estado y mapa con la ubicación de los reportes según su estado.
+\end{itemize}
 
-\subsection{Aplicación Móvil del Operador}
 
-\textcolor{red}{Descripción de la app para los conductores municipales.}
 
-\begin{longtable}{|p{3cm}|p{5cm}|p{5cm}|}
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Pantalla} & \textbf{Funcionalidad} & \textbf{Captura} \\
-\hline
-\endhead
-Mis rutas & \textcolor{red}{Listado de rutas asignadas ordenadas por fecha y hora.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Detalle de ruta & \textcolor{red}{Mapa del recorrido con paradas numeradas. Botones de inicio/finalización.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-GPS en vivo & \textcolor{red}{Transmisión automática de ubicación al servidor vía WebSocket.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-Dashboard operador & \textcolor{red}{Resumen de rutas completadas, pendientes y notificaciones.} & \textcolor{red}{[Insertar captura]} \\
-\hline
-\end{longtable}
+\subsection{Aplicación Móvil Ciudadana - Operador}
+
+La app móvil ciudadana permite a los vecinos del distrito consultar las rutas de recolección de forma pública, registrarse con su DNI, reportar incidencias y recibir notificaciones de proximidad del camión.
+
+\subsubsection*{Página Principal}
+% Insertar captura: pantalla-inicio-app.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen3.png}
+    \caption{Página principal de la app ciudadana.}
+    \label{fig:mod-mob-home}
+\end{figure}
+
+Pantalla de bienvenida pública que no requiere autenticación. Muestra la imagen del distrito, el logo de la municipalidad y dos acciones principales: ``Ver Rutas'' e ``Iniciar Sesión'', junto con tarjetas informativas de las funcionalidades del sistema.
+
+\subsubsection*{Rutas de recolección - público}
+% Insertar captura: seguimiento-gps.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/mapa.png}
+    \caption{Rutas de recolección públicas.}
+    \label{fig:mod-mob-public-routes}
+\end{figure}
+
+Consulta pública de las rutas programadas con dos vistas conmutables: \textbf{Lista} (tarjetas con nombre, estado, fecha y hora) y \textbf{Mapa} (polilíneas de colores sobre OpenStreetMap). Incluye filtros por fecha (hoy, semana, mes) y no requiere iniciar sesión.
+
+\subsubsection*{Iniciar sesión o Registrarse}
+% Insertar captura: sprint1-mobile.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen4.png}
+    \caption{Pantallas de inicio de sesión y registro.}
+    \label{fig:mod-mob-auth}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Inicio de sesión:} formulario de correo y contraseña con validación de campos. Al autenticarse redirige según el rol: operador al dashboard del operador y ciudadano al dashboard ciudadano.
+    \item \textbf{Registrarse:} registro en dos pasos. Primero los datos personales (DNI de 8 dígitos que autocompleta el nombre mediante la API de Decolecta, nombre, correo y contraseña con indicador de fortaleza); luego la selección de la zona de recolección en el mapa, con detección automática mediante GPS y validación de términos y condiciones.
+\end{itemize}
+
+
+\subsubsection*{Dashboard - Ciudadano}
+% Insertar captura: dashboard-ciudadano.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen5.png}
+    \caption{Dashboard del ciudadano.}
+    \label{fig:mod-mob-citizen-dashboard}
+\end{figure}
+
+Resumen personal del vecino. Muestra la bienvenida con su nombre y zona, la próxima recolección con el estado de la ruta del día (pendiente, en curso, completada), sus reportes con contadores por estado y accesos rápidos (nuevo reporte, mapa de rutas y perfil). Se actualiza en tiempo real vía WebSocket.
+
+
+\subsubsection*{Panel - Ciudadano}
+% Insertar captura: detalle-zona.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen6.png}
+    \caption{Panel de opciones del ciudadano.}
+    \label{fig:mod-mob-citizen-panel}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Dashboard:} resumen personal con próxima recolección, estado de la ruta del día, reportes por estado y accesos rápidos.
+    \item \textbf{Mi Zona:} detalle de la zona del ciudadano: polígono que la delimita en el mapa, lista de barrios y APVs y horario de recolección por día y turno.
+    \item \textbf{Horarios de Rutas:} horarios de recolección de la zona consultados desde la vista pública de rutas, con filtros por fecha.
+    \item \textbf{Seguimiento en Tiempo Real:} mapa en vivo con la posición del camión dentro de la zona, el recorrido de la ruta, las paradas numeradas y la distancia estimada a la siguiente parada.
+    \item \textbf{Notificaciones:} configuración de notificaciones push: avisos de cambios de horario y alertas de proximidad del camión con distancia configurable (100, 200 o 500 metros).
+    \item \textbf{Mi perfil:} datos del ciudadano (avatar, nombre, correo), su zona asignada y la opción de cambiar de zona mediante un mapa interactivo.
+    \item \textbf{Historial:} lista de los reportes realizados por el ciudadano con estado, foto y fecha; permite abrir el detalle de cada uno.
+    \item \textbf{Políticas de Privacidad:} documento de privacidad conforme a la Ley N.° 29733 sobre el tratamiento de datos personales y la geolocalización del vehículo durante las rutas.
+\end{itemize}
+
+\subsubsection*{Dashboard - Operador}
+% Insertar captura: dashboard-operador.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen7.png}
+    \caption{Dashboard del operador.}
+    \label{fig:mod-mob-operator-dashboard}
+\end{figure}
+
+Resumen de la jornada del operador. Muestra la bienvenida con nombre, zona y turno; el progreso de la jornada con contadores de rutas asignadas, en curso, completadas y pendientes; la ruta activa o próxima con botón para ir a la navegación y las últimas rutas completadas. Se actualiza en tiempo real vía WebSocket.
+
+
+\subsubsection*{Panel - Operador}
+% Insertar captura: seguimiento-gps.jpeg
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/capitulo6/imagen8.png}
+    \label{fig:mod-mob-operator-panel}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Dashboard:} resumen de la jornada con progreso, ruta activa o próxima y últimas rutas completadas.
+    \item \textbf{Mi Perfil:} datos del operador (avatar, nombre, correo) y su zona asignada.
+    \item \textbf{Mis rutas:} lista de las rutas asignadas al operador con filtros por fecha (hoy, semana, mes). Cada ruta permite ver el detalle con el recorrido, las paradas numeradas en el mapa y las acciones de iniciar o finalizar la recolección.
+    \item \textbf{Políticas de Privacidad:} documento de privacidad conforme a la Ley N.° 29733.
+\end{itemize}
